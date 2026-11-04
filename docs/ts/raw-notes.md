@@ -654,3 +654,59 @@ const res: ApiPromise<{ flavor: string }> = {
 status: 200,
 data: { flavor: "ginger" },
 };
+
+---
+
+type declaration/.d.ts
+// explain
+
+axios
+import axios from "axios"
+import type {AxiosResponse} from "axios"
+interface Todo {
+userId: number;
+id: number;
+title: string;
+completed: boolean;
+}
+
+const fetchData = async () => {
+try {
+const respose: AxiosResponse<Todo> await axios.get("https://jsonplaceholder.typicode.com/todos/1")
+console.log("Todo", respose.data)
+} catch (error) {
+if (axios.isAxiosError(error)) {
+console.log("Axios Error", error.message)
+if (error.response) {
+console.log(error.response.status)
+}
+}
+}
+}
+
+with fetch
+interface Todo {
+userId: number;
+id: number;
+title: string;
+completed: boolean;
+}
+
+const fetchData = async () => {
+try {
+const respose= await fetch("https://jsonplaceholder.typicode.com/todos/1")
+if (!response.ok) {
+throw new Error(`http error ${response.status}`)
+
+    }
+    const data = await .....
+
+} catch (error) {
+
+}
+}
+
+ts in react:
+give various examples....
+
+in states, in props, children, forms, events, hooks or in other as needed........

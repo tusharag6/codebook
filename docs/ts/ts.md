@@ -162,3 +162,6 @@ Follow these notes sequentially to master TypeScript from core fundamentals to a
 | 8 | [Interfaces & type aliases](interfaces-and-type-aliases.md) | Comparing `interface` and `type`, declaration merging, class `implements`, and index signatures. |
 | 9 | [Classes & object-oriented TypeScript](classes-and-oop.md) | Parameter properties, access modifiers (`public`, `protected`, `private`), `#private` fields, getters/setters, and abstract classes. |
 | 10 | [Generics & advanced types](generics.md) | Generic functions, classes, interfaces, constraints with `extends`, `keyof`, and production API wrappers. |
+| 11 | [Declaration files & .d.ts](declaration-files-and-dts.md) | Ambient declarations (`declare`), DefinitelyTyped (`@types`), untyped packages, assets, and type augmentation. |
+| 12 | [Network requests & typed APIs](network-requests-and-apis.md) | Typing Axios and Fetch, handling HTTP errors with `axios.isAxiosError`, and generic API client wrappers. |
+| 13 | [TypeScript in React](typescript-in-react.md) | Component props, `ReactNode` children, `useState`, synthetic events, forms, hooks (`useRef`, `useReducer`, `useContext`), and generic components. |
