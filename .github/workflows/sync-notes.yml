@@ -1,0 +1,78 @@
+name: Sync notes
+
+# Manual only. Only people with write access to this repository can run it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch learning-labs
+        uses: actions/checkout@v4
+        with:
+          repository: tusharag6/learning-labs
+          token: ${{ secrets.LABS_TOKEN }}
+          path: _labs
+          sparse-checkout: labs
+          persist-credentials: false
+
+      - name: Copy notes
+        run: |
+          node scripts/sync-notes.mjs _labs
+          rm -rf _labs
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      # Committed only after a successful build. A GITHUB_TOKEN push does not
+      # start deploy.yml, so this workflow deploys the result itself.
+      - name: Commit notes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "docs: sync notes from learning-labs"
+          git push
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
