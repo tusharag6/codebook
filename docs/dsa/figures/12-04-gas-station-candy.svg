@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Circular Reset (Gas Station) &amp; Two-Pass (Candy)</text>
+  <text x="20" y="46" class="m">Handle global deficits or two-sided neighbor rules in linear time</text>
+  <rect x="20" y="68" width="310" height="86" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="92" class="h b">Gas Station Reset</text>
+  <text x="36" y="114" class="c">total &lt; 0  -&gt; return -1</text>
+  <text x="36" y="132" class="c o">tank &lt; 0   -&gt; start = i + 1; tank = 0</text>
+  <text x="36" y="148" class="m">No station in [start..i] can survive i.</text>
+  <rect x="350" y="68" width="310" height="86" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="366" y="92" class="h g">Candy: [1, 3, 4, 5, 2]</text>
+  <text x="366" y="114" class="c">L -&gt; R pass: [1, 2, 3, 4, 1]</text>
+  <text x="366" y="132" class="c g">R -&gt; L max:  [1, 2, 3, 4, 1] (sum=11)</text>
+  <text x="366" y="148" class="m">Use max() so left slope stays valid.</text>
+  <rect x="20" y="166" width="640" height="26" rx="5" fill="#171717" stroke="#3a3a3a"/>
+  <text x="36" y="184" class="o">In Candy, equal ratings do NOT require equal candies: [1, 2, 2] -&gt; [1, 2, 1].</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Rabin-Karp Rolling Hash Step (O(1) Slide)</text>
+  <text x="20" y="46" class="m">Window moves from [a b c] to [b c d] with base B and prime MOD</text>
+  <rect x="20" y="68" width="188" height="72" rx="6" fill="#3a2310" stroke="#fb923c"/>
+  <text x="114" y="92" class="h o" text-anchor="middle">1. Drop Left</text>
+  <text x="114" y="114" class="c" text-anchor="middle">h - a * B^(M-1)</text>
+  <text x="114" y="130" class="m" text-anchor="middle">(+ MOD) % MOD</text>
+  <rect x="246" y="68" width="188" height="72" rx="6" fill="#1b2d4d" stroke="#6ea8fe"/>
+  <text x="340" y="92" class="h b" text-anchor="middle">2. Shift &amp; Add</text>
+  <text x="340" y="114" class="c" text-anchor="middle">(h * B + d) % MOD</text>
+  <text x="340" y="130" class="m" text-anchor="middle">use long long!</text>
+  <rect x="472" y="68" width="188" height="72" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="566" y="92" class="h g" text-anchor="middle">3. Verify Match</text>
+  <text x="566" y="114" class="c" text-anchor="middle">h == patHash ?</text>
+  <text x="566" y="130" class="m" text-anchor="middle">compare chars</text>
+  <text x="227" y="108" class="c m" text-anchor="middle">-&gt;</text>
+  <text x="453" y="108" class="c m" text-anchor="middle">-&gt;</text>
+  <rect x="20" y="156" width="640" height="32" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="36" y="177" class="m">Single hash can collide — always verify substring or use double hashing.</text>
+</svg>

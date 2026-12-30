@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Largest BST in Binary Tree: Bottom-Up Summary Tuple</text>
+  <text x="20" y="46" class="m">Return {is_bst, mn, mx, size} in one O(N) postorder pass</text>
+  <rect x="20" y="68" width="200" height="86" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="92" class="h b">Null Base Case</text>
+  <text x="36" y="114" class="c">is_bst = true, sz = 0</text>
+  <text x="36" y="136" class="c">mn = +INF, mx = -INF</text>
+  <rect x="240" y="68" width="215" height="86" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="256" y="92" class="h g">Valid BST Subtree</text>
+  <text x="256" y="114" class="c">L.ok &amp;&amp; R.ok &amp;&amp;</text>
+  <text x="256" y="136" class="c">L.mx &lt; val &lt; R.mn</text>
+  <rect x="475" y="68" width="185" height="86" rx="6" fill="#3a2310" stroke="#fb923c"/>
+  <text x="491" y="92" class="h o">Invalid Subtree</text>
+  <text x="491" y="114" class="c">is_bst = false</text>
+  <text x="491" y="136" class="m">Blocks all ancestors!</text>
+  <rect x="20" y="164" width="640" height="46" rx="5" fill="#171717" stroke="#3a3a3a"/>
+  <text x="34" y="182" class="c">When valid: sz = 1 + L.sz + R.sz · best = max(best, sz)</text>
+  <text x="34" y="200" class="c">mn = min(L.mn, val) · mx = max(R.mx, val)</text>
+</svg>

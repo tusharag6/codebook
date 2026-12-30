@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Egg Drop State Flip: Max Floors Testable in m Moves, e Eggs</text>
+  <text x="20" y="46" class="m">dp[m][e] = 1 + dp[m-1][e-1] (breaks below) + dp[m-1][e] (survives above)</text>
+  <g transform="translate(52,66)">
+    <rect x="0" y="0" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="45" y="19" class="m" text-anchor="middle">m \ e</text>
+    <rect x="94" y="0" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="139" y="19" class="c" text-anchor="middle">e = 1</text>
+    <rect x="188" y="0" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="233" y="19" class="c" text-anchor="middle">e = 2</text>
+    <rect x="282" y="0" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="327" y="19" class="c" text-anchor="middle">e = 3</text>
+    <rect x="0" y="32" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="45" y="51" class="c" text-anchor="middle">m = 1</text>
+    <rect x="94" y="32" width="90" height="28" rx="3" fill="#17253a" stroke="#6ea8fe"/><text x="139" y="51" class="c b" text-anchor="middle">1</text>
+    <rect x="188" y="32" width="90" height="28" rx="3" fill="#17253a" stroke="#6ea8fe"/><text x="233" y="51" class="c b" text-anchor="middle">1</text>
+    <rect x="282" y="32" width="90" height="28" rx="3" fill="#17253a" stroke="#6ea8fe"/><text x="327" y="51" class="c b" text-anchor="middle">1</text>
+    <rect x="0" y="64" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="45" y="83" class="c" text-anchor="middle">m = 2</text>
+    <rect x="94" y="64" width="90" height="28" rx="3" fill="#2b2112" stroke="#fb923c"/><text x="139" y="83" class="c o" text-anchor="middle">2</text>
+    <rect x="188" y="64" width="90" height="28" rx="3" fill="#2b2112" stroke="#fb923c"/><text x="233" y="83" class="c o" text-anchor="middle">3</text>
+    <rect x="282" y="64" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="327" y="83" class="c" text-anchor="middle">3</text>
+    <rect x="0" y="96" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="45" y="115" class="c" text-anchor="middle">m = 3</text>
+    <rect x="94" y="96" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="139" y="115" class="c" text-anchor="middle">3</text>
+    <rect x="188" y="96" width="90" height="28" rx="3" fill="#163022" stroke="#4ade80"/><text x="233" y="115" class="c g" text-anchor="middle">6</text>
+    <rect x="282" y="96" width="90" height="28" rx="3" fill="#1e1e1e" stroke="#565656"/><text x="327" y="115" class="c" text-anchor="middle">7</text>
+  </g>
+  <rect x="444" y="66" width="212" height="124" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="460" y="90" class="c g">Example: dp[3][2]</text>
+  <text x="460" y="114" class="c">= 1 + dp[2][1] + dp[2][2]</text>
+  <text x="460" y="136" class="c">= 1 + 2 + 3 = 6 floors</text>
+  <text x="460" y="164" class="m">Stop at first m where</text>
+  <text x="460" y="180" class="m">dp[m][k] &gt;= n.</text>
+  <text x="20" y="205" class="m">1D loop direction: iterate e backward (k down to 1) to read previous move m - 1.</text>
+</svg>

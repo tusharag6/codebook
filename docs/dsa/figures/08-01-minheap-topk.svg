@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Bounded Min-Heap (size K = 3) for Top-K Largest</text>
+  <text x="20" y="46" class="m">Stream = [3, 1, 5, 12, 2] · Root is the smallest of the top 3 (eviction gate)</text>
+  <rect x="20" y="68" width="148" height="90" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="94" y="92" class="c b" text-anchor="middle">push 3, 1, 5</text>
+  <text x="94" y="118" class="c" text-anchor="middle">top = 1</text>
+  <text x="94" y="140" class="m" text-anchor="middle">heap: {1, 3, 5}</text>
+  <rect x="186" y="68" width="152" height="90" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="262" y="92" class="c g" text-anchor="middle">push 12 -&gt; size 4</text>
+  <text x="262" y="118" class="c o" text-anchor="middle">pop min (1)</text>
+  <text x="262" y="140" class="m" text-anchor="middle">heap: {3, 5, 12}</text>
+  <rect x="356" y="68" width="148" height="90" rx="6" fill="#3a2310" stroke="#fb923c"/>
+  <text x="430" y="92" class="c o" text-anchor="middle">push 2 -&gt; size 4</text>
+  <text x="430" y="118" class="c o" text-anchor="middle">pop min (2)</text>
+  <text x="430" y="140" class="m" text-anchor="middle">heap: {3, 5, 12}</text>
+  <rect x="522" y="68" width="138" height="90" rx="6" fill="#1b2d4d" stroke="#6ea8fe"/>
+  <text x="591" y="92" class="c b" text-anchor="middle">Result</text>
+  <text x="591" y="118" class="c g" text-anchor="middle">top() == 3</text>
+  <text x="591" y="140" class="m" text-anchor="middle">3rd largest!</text>
+  <text x="20" y="190" class="m">C++ note: priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; builds a min-heap (O(N log K)).</text>
+</svg>

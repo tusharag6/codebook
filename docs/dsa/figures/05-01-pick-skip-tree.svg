@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="230" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Subsets II: Skip Duplicate Siblings Only</text>
+  <text x="20" y="46" class="m">Sorted nums = [1, 2, 2] · Guard: if (i &gt; idx &amp;&amp; nums[i] == nums[i-1]) continue</text>
+  <rect x="275" y="64" width="130" height="28" rx="5" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="340" y="83" class="c b" text-anchor="middle">idx=0: []</text>
+  <line x1="305" y1="92" x2="120" y2="122" stroke="#565656"/>
+  <line x1="340" y1="92" x2="340" y2="122" stroke="#565656"/>
+  <line x1="375" y1="92" x2="560" y2="122" stroke="#fb923c" stroke-dasharray="4 3"/>
+  <rect x="45" y="122" width="150" height="30" rx="5" fill="#163022" stroke="#4ade80"/>
+  <text x="120" y="142" class="c g" text-anchor="middle">i=0 pick 1 -&gt; [1]</text>
+  <rect x="265" y="122" width="150" height="30" rx="5" fill="#163022" stroke="#4ade80"/>
+  <text x="340" y="142" class="c g" text-anchor="middle">i=1 pick 2 -&gt; [2]</text>
+  <rect x="475" y="122" width="175" height="30" rx="5" fill="#3a2310" stroke="#fb923c"/>
+  <text x="562" y="142" class="c o" text-anchor="middle">i=2 skip dup 2!</text>
+  <line x1="340" y1="152" x2="340" y2="174" stroke="#4ade80"/>
+  <rect x="240" y="174" width="200" height="28" rx="5" fill="#1b2d4d" stroke="#6ea8fe"/>
+  <text x="340" y="193" class="c" text-anchor="middle">i=2 == idx -&gt; keep [2,2]</text>
+  <text x="20" y="218" class="m">Invariant: i == idx picks the first copy at a new depth; i &gt; idx skips duplicate siblings.</text>
+</svg>

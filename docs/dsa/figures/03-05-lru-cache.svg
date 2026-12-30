@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">LRU Cache: O(1) Hashmap + Sentinel Doubly Linked List</text>
+  <text x="20" y="46" class="m">Most recently used near HEAD · Least recently used (evict target) near TAIL</text>
+  <rect x="24" y="74" width="76" height="40" rx="6" fill="#1b2d4d" stroke="#6ea8fe"/><text x="62" y="99" class="c b" text-anchor="middle">HEAD</text>
+  <rect x="132" y="74" width="122" height="40" rx="6" fill="#163022" stroke="#4ade80"/><text x="193" y="99" class="c g" text-anchor="middle">k=2, v=20 (MRU)</text>
+  <rect x="286" y="74" width="122" height="40" rx="6" fill="#1e1e1e" stroke="#565656"/><text x="347" y="99" class="c" text-anchor="middle">k=5, v=50</text>
+  <rect x="440" y="74" width="114" height="40" rx="6" fill="#3a2310" stroke="#fb923c"/><text x="497" y="99" class="c o" text-anchor="middle">k=1, v=10 (LRU)</text>
+  <rect x="582" y="74" width="74" height="40" rx="6" fill="#1b2d4d" stroke="#6ea8fe"/><text x="619" y="99" class="c b" text-anchor="middle">TAIL</text>
+  <line x1="100" y1="94" x2="132" y2="94" stroke="#6ea8fe" stroke-width="2"/>
+  <line x1="254" y1="94" x2="286" y2="94" stroke="#565656" stroke-width="2"/>
+  <line x1="408" y1="94" x2="440" y2="94" stroke="#565656" stroke-width="2"/>
+  <line x1="554" y1="94" x2="582" y2="94" stroke="#fb923c" stroke-width="2"/>
+  <rect x="24" y="138" width="632" height="54" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="40" y="160" class="c">unordered_map&lt;int, Node*&gt;:  { 2 -&gt; Node*,  5 -&gt; Node*,  1 -&gt; Node* }</text>
+  <text x="40" y="179" class="m">On evict: erase(tail-&gt;prev-&gt;key) BEFORE deleting tail-&gt;prev (prevents use-after-free).</text>
+</svg>

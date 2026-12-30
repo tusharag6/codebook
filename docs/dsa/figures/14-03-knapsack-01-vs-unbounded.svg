@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}.r{fill:#f87171}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">1D Knapsack Loop Direction: Item x = 3, Target = 6</text>
+  <text x="20" y="46" class="m">Start state before x = 3: dp = [1, 0, 0, 0, 0, 0, 0] (only sum 0 is reachable)</text>
+  <rect x="20" y="64" width="308" height="122" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="36" y="88" class="h g">0/1 Knapsack: Loop BACKWARD</text>
+  <text x="36" y="108" class="c">for (s = 6; s &gt;= 3; --s)</text>
+  <text x="36" y="132" class="m">s=6 reads old dp[3]=0 -&gt; 0</text>
+  <text x="36" y="150" class="m">s=3 reads old dp[0]=1 -&gt; 1</text>
+  <text x="36" y="172" class="c g">dp = [1, 0, 0, 1, 0, 0, 0] (used ONCE)</text>
+  <rect x="352" y="64" width="308" height="122" rx="6" fill="#2b2112" stroke="#fb923c"/>
+  <text x="368" y="88" class="h o">Unbounded: Loop FORWARD</text>
+  <text x="368" y="108" class="c">for (s = 3; s &lt;= 6; ++s)</text>
+  <text x="368" y="132" class="m">s=3 sets NEW dp[3]=1</text>
+  <text x="368" y="150" class="m">s=6 reads NEW dp[3]=1 -&gt; 1!</text>
+  <text x="368" y="172" class="c o">dp = [1, 0, 0, 1, 0, 0, 1] (used TWICE)</text>
+  <text x="20" y="204" class="m">Single-character change (--s vs ++s) decides whether items can be reused.</text>
+</svg>

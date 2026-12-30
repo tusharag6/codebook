@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Regex DP: Two Transitions When p[j-1] == '*'</text>
+  <text x="20" y="46" class="m">x* matches EITHER 0 copies of x OR 1+ copies (when x matches s[i-1])</text>
+  <g transform="translate(46,66)">
+    <rect x="0" y="0" width="160" height="44" rx="6" fill="#17253a" stroke="#6ea8fe"/>
+    <text x="80" y="20" class="c b" text-anchor="middle">dp[i][j - 2]</text>
+    <text x="80" y="36" class="m" text-anchor="middle">use 0 copies of x</text>
+    <rect x="190" y="0" width="160" height="44" rx="6" fill="#1e1e1e" stroke="#565656"/>
+    <text x="270" y="20" class="c" text-anchor="middle">dp[i][j - 1]</text>
+    <text x="270" y="36" class="m" text-anchor="middle">(skipped by x*)</text>
+    <rect x="380" y="0" width="190" height="44" rx="6" fill="#2b2112" stroke="#fb923c"/>
+    <text x="475" y="20" class="c o" text-anchor="middle">dp[i - 1][j]</text>
+    <text x="475" y="36" class="m" text-anchor="middle">match 1+ copies (if match)</text>
+    <rect x="380" y="68" width="190" height="46" rx="6" fill="#163022" stroke="#4ade80" stroke-width="2"/>
+    <text x="475" y="88" class="c g" text-anchor="middle">dp[i][j]</text>
+    <text x="475" y="105" class="m" text-anchor="middle">current state</text>
+    <path d="M160 22 Q240 91 378 91" fill="none" stroke="#6ea8fe" stroke-width="2" stroke-dasharray="5,3"/>
+    <line x1="475" y1="44" x2="475" y2="66" stroke="#fb923c" stroke-width="2.5"/>
+  </g>
+  <text x="20" y="196" class="m">Base row trap: dp[0][j] = dp[0][j-2] when p[j-1] == '*' so "" matches "a*b*".</text>
+</svg>

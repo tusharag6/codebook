@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Postorder Split: Return One Branch vs Update Global Best</text>
+  <text x="20" y="46" class="m">Used by Diameter of Binary Tree and Binary Tree Maximum Path Sum</text>
+  <rect x="20" y="68" width="305" height="104" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="36" y="92" class="h g">Update best (bend allowed)</text>
+  <text x="36" y="116" class="c">best = max(best, val + L + R)</text>
+  <text x="36" y="140" class="m">Left + node + Right forms a</text>
+  <text x="36" y="158" class="m">complete path turning at this node.</text>
+  <rect x="355" y="68" width="305" height="104" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="371" y="92" class="h b">Return to parent (straight only)</text>
+  <text x="371" y="116" class="c">return val + max(L, R)</text>
+  <text x="371" y="140" class="m">Parent cannot extend through both</text>
+  <text x="371" y="158" class="m">children without creating a Y-fork.</text>
+  <text x="20" y="198" class="o">Negative values trap: clamp L = max(0, dfs(left)), R = max(0, dfs(right)); init best = INT_MIN.</text>
+</svg>

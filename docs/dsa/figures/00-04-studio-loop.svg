@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 170" width="680" height="170">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.w{fill:#fff}</style>
+  <rect x="0" y="0" width="680" height="170" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Studio C++20 Loop (Sample Check -&gt; Real Judge Submit)</text>
+  <rect x="20" y="54" width="142" height="62" rx="7" fill="#1e1e1e" stroke="#565656"/>
+  <text x="91" y="80" class="h" text-anchor="middle">1. Edit .hpp</text>
+  <text x="91" y="100" class="m" text-anchor="middle">replace TODO_STUB</text>
+  <line x1="164" y1="85" x2="188" y2="85" stroke="#b0b0b0" stroke-width="1.8"/>
+  <rect x="190" y="54" width="142" height="62" rx="7" fill="#a85a04"/>
+  <text x="261" y="80" class="h w" text-anchor="middle">2. Run CHECK</text>
+  <text x="261" y="100" class="c w" text-anchor="middle">g++ + ASan/UBSan</text>
+  <line x1="334" y1="85" x2="358" y2="85" stroke="#b0b0b0" stroke-width="1.8"/>
+  <rect x="360" y="54" width="142" height="62" rx="7" fill="#2563c9"/>
+  <text x="431" y="80" class="h w" text-anchor="middle">3. Judge Submit</text>
+  <text x="431" y="100" class="m w" text-anchor="middle">LeetCode / TUF</text>
+  <line x1="504" y1="85" x2="528" y2="85" stroke="#b0b0b0" stroke-width="1.8"/>
+  <rect x="530" y="54" width="130" height="62" rx="7" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="595" y="80" class="h" text-anchor="middle">4. notes.md</text>
+  <text x="595" y="100" class="m" text-anchor="middle">cue + invariant</text>
+  <text x="20" y="148" class="m">Passing local samples proves your wiring, not hidden judge cases. Always submit on the real judge.</text>
+</svg>

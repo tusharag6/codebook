@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">LCS 2D Prefix Table vs LIS Patience-Sorting Tails</text>
+  <rect x="20" y="44" width="308" height="156" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="36" y="66" class="h b">LCS("abcde", "ace") = 3</text>
+  <text x="36" y="90" class="c">    "" a  c  e</text>
+  <text x="36" y="109" class="c">""  0  0  0  0</text>
+  <text x="36" y="128" class="c g">a   0  1  1  1   (match a)</text>
+  <text x="36" y="147" class="c">b   0  1  1  1</text>
+  <text x="36" y="166" class="c g">c   0  1  2  2   (match c)</text>
+  <text x="36" y="185" class="c g">e   0  1  2  3   (match e)</text>
+  <rect x="352" y="44" width="308" height="156" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="368" y="66" class="h o">LIS tails via lower_bound</text>
+  <text x="368" y="88" class="m">nums = [10, 9, 2, 5, 3, 7, 101, 18]</text>
+  <text x="368" y="110" class="c">x=10,9,2 -&gt; [2]</text>
+  <text x="368" y="129" class="c">x=5      -&gt; [2, 5]</text>
+  <text x="368" y="148" class="c o">x=3      -&gt; [2, 3] (replace 5)</text>
+  <text x="368" y="167" class="c">x=7,101  -&gt; [2, 3, 7, 101]</text>
+  <text x="368" y="186" class="c g">x=18     -&gt; [2, 3, 7, 18] (len=4)</text>
+</svg>

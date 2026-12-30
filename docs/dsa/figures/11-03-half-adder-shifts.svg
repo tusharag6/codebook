@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Half-Adder Loop: Sum Without + or -</text>
+  <text x="20" y="46" class="m">Example: 5 (0101) + 7 (0111) · Split into sum (XOR) and carry (AND &lt;&lt; 1)</text>
+  <rect x="24" y="68" width="192" height="72" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="120" y="92" class="c b" text-anchor="middle">Step 1: (0101, 0111)</text>
+  <text x="120" y="112" class="c" text-anchor="middle">sum = 0010 (2)</text>
+  <text x="120" y="128" class="c o" text-anchor="middle">carry = 1010 (10)</text>
+  <rect x="244" y="68" width="192" height="72" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="340" y="92" class="c b" text-anchor="middle">Step 2: (0010, 1010)</text>
+  <text x="340" y="112" class="c" text-anchor="middle">sum = 1000 (8)</text>
+  <text x="340" y="128" class="c o" text-anchor="middle">carry = 0100 (4)</text>
+  <rect x="464" y="68" width="192" height="72" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="560" y="92" class="c g" text-anchor="middle">Step 3: (1000, 0100)</text>
+  <text x="560" y="112" class="c g" text-anchor="middle">sum = 1100 (12)</text>
+  <text x="560" y="128" class="c g" text-anchor="middle">carry = 0 -&gt; DONE!</text>
+  <rect x="24" y="156" width="632" height="32" rx="6" fill="#3a2310" stroke="#fb923c"/>
+  <text x="40" y="177" class="o">For a 32-bit left operand after promotion, use shift counts 0 through 31.</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Copy Random Pointer in O(1) Extra Space</text>
+  <rect x="20" y="48" width="640" height="44" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="34" y="75" class="c b">1. Interleave:</text>
+  <rect x="164" y="57" width="64" height="26" rx="4" fill="#1e1e1e" stroke="#6ea8fe"/><text x="196" y="75" class="c" text-anchor="middle">A</text>
+  <rect x="252" y="57" width="64" height="26" rx="4" fill="#163022" stroke="#4ade80"/><text x="284" y="75" class="c g" text-anchor="middle">A'</text>
+  <rect x="340" y="57" width="64" height="26" rx="4" fill="#1e1e1e" stroke="#6ea8fe"/><text x="372" y="75" class="c" text-anchor="middle">B</text>
+  <rect x="428" y="57" width="64" height="26" rx="4" fill="#163022" stroke="#4ade80"/><text x="460" y="75" class="c g" text-anchor="middle">B'</text>
+  <text x="536" y="75" class="m">orig-&gt;next is clone</text>
+  <line x1="228" y1="70" x2="250" y2="70" stroke="#565656" stroke-width="1.5"/>
+  <line x1="316" y1="70" x2="338" y2="70" stroke="#565656" stroke-width="1.5"/>
+  <line x1="404" y1="70" x2="426" y2="70" stroke="#565656" stroke-width="1.5"/>
+  <rect x="20" y="102" width="640" height="44" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="34" y="129" class="c o">2. Wire random:</text>
+  <text x="164" y="129" class="c">clone-&gt;random = orig-&gt;random ? orig-&gt;random-&gt;next : nullptr</text>
+  <rect x="20" y="156" width="640" height="42" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="34" y="182" class="c g">3. Detach:</text>
+  <text x="164" y="182" class="c">Restore A -&gt; B -&gt; null  AND  extract A' -&gt; B' -&gt; null</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Word Search II: Grid Backtracking + Trie Pruning</text>
+  <text x="20" y="46" class="m">Dictionary: ["eat", "oath"] · Step onto neighbor ONLY when Trie edge exists</text>
+  <rect x="30" y="68" width="52" height="44" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="56" y="95" class="c" text-anchor="middle">o</text>
+  <rect x="86" y="68" width="52" height="44" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="112" y="95" class="c" text-anchor="middle">a</text>
+  <rect x="142" y="68" width="52" height="44" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="168" y="95" class="c" text-anchor="middle">a</text>
+  <rect x="30" y="116" width="52" height="44" rx="4" fill="#163022" stroke="#4ade80"/><text x="56" y="143" class="c g" text-anchor="middle">e</text>
+  <rect x="86" y="116" width="52" height="44" rx="4" fill="#163022" stroke="#4ade80"/><text x="112" y="143" class="c g" text-anchor="middle">a</text>
+  <rect x="142" y="116" width="52" height="44" rx="4" fill="#163022" stroke="#4ade80"/><text x="168" y="143" class="c g" text-anchor="middle">t</text>
+  <rect x="234" y="68" width="420" height="92" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="252" y="92" class="h b">Single DFS checks all words together</text>
+  <text x="252" y="114" class="c">1. next[ch] == -1  -&gt; prune immediately in O(1)</text>
+  <text x="252" y="133" class="c g">2. wordIdx != -1 -&gt; record, clear, keep going</text>
+  <text x="252" y="152" class="c o">3. mark cell '#', recurse 4 dirs, restore cell</text>
+  <text x="20" y="186" class="m">Do NOT return early on match — longer words may share the same prefix.</text>
+</svg>

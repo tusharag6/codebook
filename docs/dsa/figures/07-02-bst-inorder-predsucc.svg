@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">BST Inorder Order &amp; Successor / Predecessor Walk</text>
+  <text x="20" y="46" class="m">Sorted inorder keys: [2, 4, 6, 8, 10] · Search key = 5</text>
+  <rect x="20" y="68" width="110" height="36" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="75" y="91" class="c" text-anchor="middle">2</text>
+  <rect x="142" y="68" width="110" height="36" rx="5" fill="#1b2d4d" stroke="#6ea8fe"/><text x="197" y="91" class="c b" text-anchor="middle">4 (pred)</text>
+  <rect x="264" y="68" width="110" height="36" rx="5" fill="#3a2310" stroke="#fb923c"/><text x="319" y="91" class="c o" text-anchor="middle">key = 5</text>
+  <rect x="386" y="68" width="110" height="36" rx="5" fill="#163022" stroke="#4ade80"/><text x="441" y="91" class="c g" text-anchor="middle">6 (succ)</text>
+  <rect x="508" y="68" width="110" height="36" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="563" y="91" class="c" text-anchor="middle">8, 10</text>
+  <rect x="20" y="124" width="310" height="68" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="148" class="h b">Predecessor (largest &lt; key)</text>
+  <text x="36" y="170" class="c">val &lt; key: pred = cur, go right</text>
+  <text x="36" y="185" class="m">val &gt;= key: go left</text>
+  <rect x="350" y="124" width="310" height="68" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="366" y="148" class="h g">Successor (smallest &gt; key)</text>
+  <text x="366" y="170" class="c">val &gt; key: succ = cur, go left</text>
+  <text x="366" y="185" class="m">val &lt;= key: go right</text>
+</svg>

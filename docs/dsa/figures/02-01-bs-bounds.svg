@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Half-Open lower_bound Invariant: [l, r)</text>
+  <text x="20" y="46" class="m">nums = [2, 4, 4, 7, 9], target = 4 · Find first index i with nums[i] &gt;= 4</text>
+  <rect x="60" y="76" width="84" height="38" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="102" y="100" class="c" text-anchor="middle">2</text>
+  <rect x="156" y="76" width="84" height="38" rx="5" fill="#163022" stroke="#4ade80"/><text x="198" y="100" class="c g" text-anchor="middle">4</text>
+  <rect x="252" y="76" width="84" height="38" rx="5" fill="#1b2d4d" stroke="#6ea8fe"/><text x="294" y="100" class="c" text-anchor="middle">4</text>
+  <rect x="348" y="76" width="84" height="38" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="390" y="100" class="c" text-anchor="middle">7</text>
+  <rect x="444" y="76" width="84" height="38" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="486" y="100" class="c" text-anchor="middle">9</text>
+  <rect x="540" y="76" width="84" height="38" rx="5" fill="#171717" stroke="#4a4a4a" stroke-dasharray="4 3"/><text x="582" y="100" class="c m" text-anchor="middle">end (5)</text>
+  <text x="102" y="68" class="m" text-anchor="middle">i=0</text>
+  <text x="198" y="68" class="c g" text-anchor="middle">i=1 (ans)</text>
+  <text x="294" y="68" class="c b" text-anchor="middle">mid=2</text>
+  <text x="390" y="68" class="m" text-anchor="middle">i=3</text>
+  <text x="486" y="68" class="m" text-anchor="middle">i=4</text>
+  <text x="582" y="68" class="m" text-anchor="middle">r=n=5</text>
+  <rect x="20" y="132" width="310" height="54" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="34" y="154" class="c b">nums[mid] &gt;= target  =&gt;  r = mid</text>
+  <text x="34" y="173" class="m">Keep mid; first valid could be mid itself.</text>
+  <rect x="350" y="132" width="310" height="54" rx="6" fill="#1e1e1e" stroke="#fb923c"/>
+  <text x="364" y="154" class="c o">nums[mid] &lt; target   =&gt;  l = mid + 1</text>
+  <text x="364" y="173" class="m">Discard mid; strictly too small.</text>
+</svg>

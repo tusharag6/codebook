@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Combination Sum: Recurse Index Controls Reuse</text>
+  <text x="20" y="46" class="m">Sorted positive candidates = [2, 3, 6], target = 6</text>
+  <rect x="20" y="68" width="305" height="96" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="92" class="h b">Reuse Allowed (Comb Sum I)</text>
+  <text x="36" y="114" class="c">dfs(i, rem - cand[i])</text>
+  <text x="36" y="136" class="m">Index stays at i: [2, 2, 2] hits 0</text>
+  <text x="36" y="154" class="c g">valid: [2,2,2], [3,3], [6]</text>
+  <rect x="355" y="68" width="305" height="96" rx="6" fill="#1e1e1e" stroke="#fb923c"/>
+  <text x="371" y="92" class="h o">Single Use (Comb Sum II)</text>
+  <text x="371" y="114" class="c">dfs(i + 1, rem - cand[i])</text>
+  <text x="371" y="136" class="m">Advances past i + skips sibling dups</text>
+  <text x="371" y="154" class="c g">valid: [6] only</text>
+  <rect x="20" y="176" width="640" height="28" rx="5" fill="#171717" stroke="#3a3a3a"/>
+  <text x="34" y="195" class="c o">Early prune (sorted &amp; positive): if (cand[i] &gt; rem) break;</text>
+</svg>

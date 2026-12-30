@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 190" width="680" height="190">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="190" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">atoi State Pipeline: Order &amp; Clamp</text>
+  <text x="20" y="46" class="m">Example input: "   -042abc"  -&gt;  -42</text>
+  <rect x="20" y="68" width="142" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="91" y="92" class="h b" text-anchor="middle">1. Spaces</text>
+  <text x="91" y="114" class="c m" text-anchor="middle">skip ' '</text>
+  <rect x="186" y="68" width="142" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="257" y="92" class="h o" text-anchor="middle">2. Sign</text>
+  <text x="257" y="114" class="c m" text-anchor="middle">one +/- max</text>
+  <rect x="352" y="68" width="142" height="68" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="423" y="92" class="h g" text-anchor="middle">3. Digits</text>
+  <text x="423" y="114" class="c m" text-anchor="middle">val*10 + d</text>
+  <rect x="518" y="68" width="142" height="68" rx="6" fill="#3a2310" stroke="#fb923c"/>
+  <text x="589" y="92" class="h o" text-anchor="middle">4. Clamp</text>
+  <text x="589" y="114" class="c m" text-anchor="middle">[MIN, MAX]</text>
+  <text x="174" y="106" class="c m" text-anchor="middle">-&gt;</text>
+  <text x="340" y="106" class="c m" text-anchor="middle">-&gt;</text>
+  <text x="506" y="106" class="c m" text-anchor="middle">-&gt;</text>
+  <text x="20" y="166" class="o">Stop on first non-digit · Check overflow in long long BEFORE clamping to int.</text>
+</svg>

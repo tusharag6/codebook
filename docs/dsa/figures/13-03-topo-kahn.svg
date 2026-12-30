@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Kahn's Topological Sort (Indegree Queue)</text>
+  <text x="20" y="46" class="m">Edges: 0 -&gt; 1, 0 -&gt; 2, 1 -&gt; 3, 2 -&gt; 3 · Push nodes only when indegree hits 0</text>
+  <line x1="90" y1="115" x2="178" y2="82" stroke="#6ea8fe" stroke-width="2"/>
+  <line x1="90" y1="115" x2="178" y2="148" stroke="#6ea8fe" stroke-width="2"/>
+  <line x1="210" y1="82" x2="292" y2="115" stroke="#6ea8fe" stroke-width="2"/>
+  <line x1="210" y1="148" x2="292" y2="115" stroke="#6ea8fe" stroke-width="2"/>
+  <circle cx="72" cy="115" r="22" fill="#163022" stroke="#4ade80" stroke-width="2"/>
+  <text x="72" y="114" class="c" text-anchor="middle">0</text>
+  <text x="72" y="129" class="m" text-anchor="middle">in=0</text>
+  <circle cx="194" cy="80" r="22" fill="#1e1e1e" stroke="#6ea8fe" stroke-width="2"/>
+  <text x="194" y="79" class="c" text-anchor="middle">1</text>
+  <text x="194" y="94" class="m" text-anchor="middle">in=1</text>
+  <circle cx="194" cy="150" r="22" fill="#1e1e1e" stroke="#6ea8fe" stroke-width="2"/>
+  <text x="194" y="149" class="c" text-anchor="middle">2</text>
+  <text x="194" y="164" class="m" text-anchor="middle">in=1</text>
+  <circle cx="310" cy="115" r="22" fill="#1e1e1e" stroke="#fb923c" stroke-width="2"/>
+  <text x="310" y="114" class="c" text-anchor="middle">3</text>
+  <text x="310" y="129" class="m" text-anchor="middle">in=2</text>
+  <rect x="366" y="64" width="294" height="118" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="382" y="88" class="c">init q = [0]</text>
+  <text x="382" y="109" class="c b">pop 0 -&gt; in[1]=0, in[2]=0, q=[1, 2]</text>
+  <text x="382" y="130" class="c o">pop 1 -&gt; in[3]=1 (wait for node 2)</text>
+  <text x="382" y="151" class="c g">pop 2 -&gt; in[3]=0 -&gt; q=[3] -&gt; pop 3</text>
+  <text x="382" y="172" class="c g">order: [0, 1, 2, 3] (size == 4)</text>
+  <text x="20" y="200" class="m">Cycle rule: if order.size() &lt; n when queue empties, a directed cycle exists.</text>
+</svg>

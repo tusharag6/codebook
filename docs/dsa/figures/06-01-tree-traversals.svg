@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 225" width="680" height="225">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="225" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">BFS Level Bands &amp; Morris O(1)-Space Thread</text>
+  <text x="20" y="46" class="m">Morris temporarily links inorder predecessor.right back to cur, then clears it</text>
+  <rect x="20" y="64" width="320" height="122" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="84" class="h b">BFS Snapshot (sz = q.size())</text>
+  <rect x="34" y="96" width="290" height="24" rx="4" fill="#1b2d4d"/><text x="44" y="112" class="c">level 0: [4]</text>
+  <rect x="34" y="124" width="290" height="24" rx="4" fill="#171717"/><text x="44" y="140" class="c">level 1: [2, 6]</text>
+  <rect x="34" y="152" width="290" height="24" rx="4" fill="#1b2d4d"/><text x="44" y="168" class="c">level 2: [1, 3, 7]</text>
+  <rect x="360" y="64" width="300" height="122" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="376" y="84" class="h g">Morris Thread (cur = 4)</text>
+  <line x1="510" y1="112" x2="455" y2="146" stroke="#565656"/>
+  <line x1="455" y1="146" x2="485" y2="168" stroke="#565656"/>
+  <path d="M 498 166 Q 560 155 524 114" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="510" cy="112" r="14" fill="#163022" stroke="#4ade80"/><text x="510" y="117" class="c g" text-anchor="middle">4</text>
+  <circle cx="455" cy="146" r="14" fill="#1e1e1e" stroke="#6ea8fe"/><text x="455" y="151" class="c b" text-anchor="middle">2</text>
+  <circle cx="485" cy="168" r="13" fill="#3a2310" stroke="#fb923c"/><text x="485" y="173" class="c o" text-anchor="middle">3</text>
+  <text x="556" y="144" class="c o">thread</text>
+  <text x="556" y="160" class="m">3-&gt;right = 4</text>
+  <text x="20" y="208" class="m">On return to 4 via thread: set pred-&gt;right = nullptr, record 4, move cur = cur-&gt;right.</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Rotated Sorted Array: One Half Is Always Sorted</text>
+  <text x="20" y="46" class="m">nums = [4, 5, 6, 7, 0, 1, 2] · Compare nums[l] &lt;= nums[mid] to pick the sorted half</text>
+  <rect x="26" y="72" width="348" height="62" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="200" y="88" class="c g" text-anchor="middle">SORTED left half: nums[l]=4 &lt;= nums[mid]=7</text>
+  <rect x="38" y="96" width="76" height="30" rx="4" fill="#1e1e1e" stroke="#4ade80"/><text x="76" y="116" class="c" text-anchor="middle">4 (l)</text>
+  <rect x="122" y="96" width="76" height="30" rx="4" fill="#1e1e1e" stroke="#4ade80"/><text x="160" y="116" class="c" text-anchor="middle">5</text>
+  <rect x="206" y="96" width="76" height="30" rx="4" fill="#1e1e1e" stroke="#4ade80"/><text x="244" y="116" class="c" text-anchor="middle">6</text>
+  <rect x="290" y="96" width="76" height="30" rx="4" fill="#1b2d4d" stroke="#6ea8fe"/><text x="328" y="116" class="c b" text-anchor="middle">7 (mid)</text>
+  <rect x="388" y="72" width="266" height="62" rx="6" fill="#3a2310" stroke="#fb923c" stroke-dasharray="5 3"/>
+  <text x="521" y="88" class="c o" text-anchor="middle">Pivot inside right half</text>
+  <rect x="400" y="96" width="76" height="30" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="438" y="116" class="c" text-anchor="middle">0</text>
+  <rect x="484" y="96" width="76" height="30" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="522" y="116" class="c" text-anchor="middle">1</text>
+  <rect x="568" y="96" width="76" height="30" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="606" y="116" class="c" text-anchor="middle">2 (r)</text>
+  <rect x="26" y="150" width="628" height="44" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="40" y="169" class="c">If 4 &lt;= target &lt; 7: keep left (r = mid - 1)   else: jump right (l = mid + 1)</text>
+  <text x="40" y="186" class="m">Duplicates trap: when nums[l] == nums[mid] == nums[r], do ++l; --r;</text>
+</svg>

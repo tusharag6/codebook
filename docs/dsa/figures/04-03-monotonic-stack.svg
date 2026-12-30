@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Monotonic Decreasing Stack: Next Greater Element</text>
+  <text x="20" y="46" class="m">nums = [2, 1, 5, 3, 6] · Store indices waiting for a strictly larger value</text>
+  <rect x="34" y="76" width="84" height="36" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="76" y="99" class="c" text-anchor="middle">2 (i=0)</text>
+  <rect x="130" y="76" width="84" height="36" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="172" y="99" class="c" text-anchor="middle">1 (i=1)</text>
+  <rect x="226" y="76" width="84" height="36" rx="5" fill="#163022" stroke="#4ade80"/><text x="268" y="99" class="c g" text-anchor="middle">5 (i=2)</text>
+  <rect x="322" y="76" width="84" height="36" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="364" y="99" class="c" text-anchor="middle">3 (i=3)</text>
+  <rect x="418" y="76" width="84" height="36" rx="5" fill="#1b2d4d" stroke="#6ea8fe"/><text x="460" y="99" class="c b" text-anchor="middle">6 (i=4)</text>
+  <rect x="526" y="72" width="130" height="72" rx="6" fill="#171717" stroke="#fb923c"/>
+  <text x="591" y="92" class="c o" text-anchor="middle">At i=2 (val 5):</text>
+  <text x="591" y="112" class="c" text-anchor="middle">pop 1 -&gt; ans=5</text>
+  <text x="591" y="130" class="c" text-anchor="middle">pop 0 -&gt; ans=5</text>
+  <text x="34" y="142" class="c g">ans = [5, 5, 6, 6, -1]</text>
+  <rect x="34" y="158" width="622" height="38" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="345" y="182" class="m" text-anchor="middle">Each index is pushed once and popped at most once =&gt; total work &lt;= 2N = O(N) time.</text>
+</svg>

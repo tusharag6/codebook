@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Trie Structure: Shared Prefixes &amp; isEnd Flag</text>
+  <text x="20" y="46" class="m">Inserted: "app" and "apple" · Stored in std::vector&lt;Node&gt; arena (root = 0)</text>
+  <rect x="24" y="84" width="68" height="44" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="58" y="103" class="c b" text-anchor="middle">root</text>
+  <text x="58" y="119" class="m" text-anchor="middle">id=0</text>
+  <text x="110" y="99" class="c m" text-anchor="middle">'a'</text>
+  <line x1="92" y1="106" x2="128" y2="106" stroke="#6ea8fe" stroke-width="1.5"/>
+  <rect x="128" y="84" width="64" height="44" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="160" y="103" class="c" text-anchor="middle">"a"</text>
+  <text x="160" y="119" class="m" text-anchor="middle">end:0</text>
+  <text x="210" y="99" class="c m" text-anchor="middle">'p'</text>
+  <line x1="192" y1="106" x2="228" y2="106" stroke="#565656" stroke-width="1.5"/>
+  <rect x="228" y="84" width="64" height="44" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="260" y="103" class="c" text-anchor="middle">"ap"</text>
+  <text x="260" y="119" class="m" text-anchor="middle">end:0</text>
+  <text x="310" y="99" class="c m" text-anchor="middle">'p'</text>
+  <line x1="292" y1="106" x2="328" y2="106" stroke="#565656" stroke-width="1.5"/>
+  <rect x="328" y="84" width="76" height="44" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="366" y="103" class="c g" text-anchor="middle">"app"</text>
+  <text x="366" y="119" class="c g" text-anchor="middle">end:1</text>
+  <text x="422" y="99" class="c m" text-anchor="middle">'l'</text>
+  <line x1="404" y1="106" x2="440" y2="106" stroke="#565656" stroke-width="1.5"/>
+  <rect x="440" y="84" width="76" height="44" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="478" y="103" class="c" text-anchor="middle">"appl"</text>
+  <text x="478" y="119" class="m" text-anchor="middle">end:0</text>
+  <text x="534" y="99" class="c m" text-anchor="middle">'e'</text>
+  <line x1="516" y1="106" x2="552" y2="106" stroke="#565656" stroke-width="1.5"/>
+  <rect x="552" y="84" width="96" height="44" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="600" y="103" class="c g" text-anchor="middle">"apple"</text>
+  <text x="600" y="119" class="c g" text-anchor="middle">end:1</text>
+  <rect x="24" y="152" width="624" height="40" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="40" y="177" class="o">search("ap") = false   ·   starts_with("ap") = true   ·   search("app") = true</text>
+</svg>

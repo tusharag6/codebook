@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Kosaraju's Algorithm: Two-Pass SCC Isolation</text>
+  <text x="20" y="46" class="m">Pass 1 finishes source SCC last · Pass 2 on reversed graph G^T traps each DFS</text>
+  <rect x="20" y="64" width="308" height="114" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="36" y="84" class="c b">Pass 1 on G: finish order stack</text>
+  <rect x="38" y="96" width="122" height="58" rx="6" fill="#17253a" stroke="#6ea8fe"/>
+  <text x="99" y="122" class="c" text-anchor="middle">0-&gt;1-&gt;2-&gt;0</text>
+  <text x="99" y="140" class="m" text-anchor="middle">SCC 1 (source)</text>
+  <line x1="160" y1="125" x2="196" y2="125" stroke="#fb923c" stroke-width="2.5"/>
+  <text x="178" y="116" class="c o" text-anchor="middle">-&gt;</text>
+  <rect x="196" y="96" width="114" height="58" rx="6" fill="#1e1e1e" stroke="#b0b0b0"/>
+  <text x="253" y="122" class="c" text-anchor="middle">3 &lt;-&gt; 4</text>
+  <text x="253" y="140" class="m" text-anchor="middle">SCC 2 (sink)</text>
+  <text x="36" y="170" class="m">Edge 2 -&gt; 3 leaks in G without reversing.</text>
+  <rect x="352" y="64" width="308" height="114" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="368" y="84" class="c g">Pass 2 on G^T: pop latest finish first</text>
+  <rect x="370" y="96" width="122" height="58" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="431" y="122" class="c g" text-anchor="middle">0&lt;-1&lt;-2&lt;-0</text>
+  <text x="431" y="140" class="m" text-anchor="middle">trapped! (SCC #1)</text>
+  <line x1="492" y1="125" x2="528" y2="125" stroke="#4ade80" stroke-width="2.5"/>
+  <text x="510" y="116" class="c g" text-anchor="middle">&lt;-</text>
+  <rect x="528" y="96" width="114" height="58" rx="6" fill="#2b2112" stroke="#fb923c"/>
+  <text x="585" y="122" class="c o" text-anchor="middle">3 &lt;-&gt; 4</text>
+  <text x="585" y="140" class="m" text-anchor="middle">SCC #2</text>
+  <text x="368" y="170" class="m">Reversed edge traps DFS inside SCC 1.</text>
+  <text x="20" y="200" class="m">Total time: O(V + E) for both DFS passes and building G^T.</text>
+</svg>

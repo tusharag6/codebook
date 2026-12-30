@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Construct (Pre + In) &amp; Lossless Serialize</text>
+  <text x="20" y="46" class="m">preorder[preIdx++] picks root; inorder map splits left and right ranges in O(1)</text>
+  <rect x="20" y="64" width="640" height="58" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="88" class="c b">preorder: [3, 9, 20, 15, 7]   -&gt;   root = 3</text>
+  <text x="36" y="110" class="c">inorder:  [9]  |  3  |  [15, 20, 7]   (left first, then right!)</text>
+  <rect x="20" y="136" width="640" height="52" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="36" y="158" class="h g">Single-Traversal Serialize (Preorder + "#" null sentinel)</text>
+  <text x="36" y="178" class="c">"3,9,#,#,20,15,#,#,7,#,#"   -&gt;   unique decode with delimiter + cursor</text>
+  <text x="20" y="206" class="o">Always pass preIdx by reference (int&amp;) so recursive calls advance the shared cursor.</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 195" width="680" height="195">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="195" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Kadane's Decision at Every Index i</text>
+  <text x="20" y="46" class="m">cur = max(nums[i], cur + nums[i])   ·   best = max(best, cur)</text>
+  <rect x="20" y="66" width="295" height="72" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="90" class="h b">Extend previous subarray</text>
+  <text x="36" y="112" class="m">cur &gt; 0 helps the next element</text>
+  <text x="36" y="128" class="c">cur = cur + nums[i]</text>
+  <rect x="365" y="66" width="295" height="72" rx="6" fill="#1e1e1e" stroke="#fb923c"/>
+  <text x="381" y="90" class="h o">Restart at nums[i]</text>
+  <text x="381" y="112" class="m">cur &lt;= 0 only drags the sum down</text>
+  <text x="381" y="128" class="c">cur = nums[i]</text>
+  <text x="20" y="168" class="g">All-negative trap: initialize cur = best = nums[0], NEVER 0!</text>
+</svg>

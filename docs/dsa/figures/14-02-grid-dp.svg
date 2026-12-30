@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Grid DP: Minimum Path Sum (Right or Down Only)</text>
+  <text x="20" y="46" class="m">dp[r][c] = grid[r][c] + min(dp[r-1][c], dp[r][c-1])</text>
+  <text x="118" y="68" class="m" text-anchor="middle">Input grid</text>
+  <g transform="translate(38,76)">
+    <rect x="0" y="0" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="26" y="21" class="c g" text-anchor="middle">1</text>
+    <rect x="56" y="0" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="82" y="21" class="c g" text-anchor="middle">3</text>
+    <rect x="112" y="0" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="138" y="21" class="c g" text-anchor="middle">1</text>
+    <rect x="0" y="36" width="52" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="26" y="57" class="c" text-anchor="middle">1</text>
+    <rect x="56" y="36" width="52" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="82" y="57" class="c" text-anchor="middle">5</text>
+    <rect x="112" y="36" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="138" y="57" class="c g" text-anchor="middle">1</text>
+    <rect x="0" y="72" width="52" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="26" y="93" class="c" text-anchor="middle">4</text>
+    <rect x="56" y="72" width="52" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="82" y="93" class="c" text-anchor="middle">2</text>
+    <rect x="112" y="72" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="138" y="93" class="c g" text-anchor="middle">1</text>
+  </g>
+  <text x="242" y="132" class="h b" text-anchor="middle">-&gt;</text>
+  <text x="366" y="68" class="m" text-anchor="middle">DP table (prefix row 0 &amp; col 0)</text>
+  <g transform="translate(286,76)">
+    <rect x="0" y="0" width="52" height="32" rx="4" fill="#17253a" stroke="#6ea8fe"/><text x="26" y="21" class="c b" text-anchor="middle">1</text>
+    <rect x="56" y="0" width="52" height="32" rx="4" fill="#17253a" stroke="#6ea8fe"/><text x="82" y="21" class="c b" text-anchor="middle">4</text>
+    <rect x="112" y="0" width="52" height="32" rx="4" fill="#17253a" stroke="#6ea8fe"/><text x="138" y="21" class="c b" text-anchor="middle">5</text>
+    <rect x="0" y="36" width="52" height="32" rx="4" fill="#17253a" stroke="#6ea8fe"/><text x="26" y="57" class="c b" text-anchor="middle">2</text>
+    <rect x="56" y="36" width="52" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="82" y="57" class="c" text-anchor="middle">7</text>
+    <rect x="112" y="36" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="138" y="57" class="c g" text-anchor="middle">6</text>
+    <rect x="0" y="72" width="52" height="32" rx="4" fill="#17253a" stroke="#6ea8fe"/><text x="26" y="93" class="c b" text-anchor="middle">6</text>
+    <rect x="56" y="72" width="52" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="82" y="93" class="c" text-anchor="middle">8</text>
+    <rect x="112" y="72" width="52" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="138" y="93" class="c g" text-anchor="middle">7</text>
+  </g>
+  <rect x="480" y="76" width="180" height="104" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="496" y="98" class="c o">Top-row / left-col:</text>
+  <text x="496" y="116" class="m">only 1 direction in</text>
+  <text x="496" y="140" class="c g">Answer: dp[2][2] = 7</text>
+  <text x="496" y="160" class="m">Path: 1-&gt;3-&gt;1-&gt;1-&gt;1</text>
+  <text x="20" y="196" class="m">1D optimization: scan left-to-right so dp[c-1] is current row and dp[c] is previous row.</text>
+</svg>

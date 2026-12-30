@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="230" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">C++20 STL Container Cheat Map</text>
+  <text x="20" y="46" class="m">Pick the container by the operation you run inside the tightest loop.</text>
+  <rect x="20" y="64" width="150" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="34" y="86" class="c b">vector&lt;T&gt;</text>
+  <text x="34" y="104" class="m">Index: O(1)</text>
+  <text x="34" y="120" class="m">Push back: O(1)*</text>
+  <rect x="184" y="64" width="156" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="198" y="86" class="c g">unordered_map</text>
+  <text x="198" y="104" class="m">Lookup: O(1) avg</text>
+  <text x="198" y="120" class="o">Worst: O(N) hash!</text>
+  <rect x="354" y="64" width="150" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="368" y="86" class="c b">map / set</text>
+  <text x="368" y="104" class="m">Lookup: O(log N)</text>
+  <text x="368" y="120" class="m">Always sorted</text>
+  <rect x="518" y="64" width="142" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="532" y="86" class="c g">priority_queue</text>
+  <text x="532" y="104" class="m">Top: O(1)</text>
+  <text x="532" y="120" class="m">Push/pop: O(log N)</text>
+  <rect x="20" y="148" width="640" height="62" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="34" y="172" class="h o">Trap:</text>
+  <text x="74" y="172" class="c">if (mp[k] == 0)</text>
+  <text x="206" y="172" class="m">inserts k with value 0 into the map.</text>
+  <text x="34" y="196" class="h g">Fix:</text>
+  <text x="74" y="196" class="c">if (auto it = mp.find(k); it != mp.end())</text>
+  <text x="415" y="196" class="m">or use mp.contains(k) (C++20).</text>
+</svg>

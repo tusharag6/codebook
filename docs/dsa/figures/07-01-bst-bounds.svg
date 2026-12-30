@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Global BST Bounds vs Broken Local Check</text>
+  <text x="20" y="46" class="m">Every node must satisfy strict ancestor interval: lo &lt; node.val &lt; hi</text>
+  <line x1="150" y1="88" x2="90" y2="132" stroke="#565656"/>
+  <line x1="150" y1="88" x2="215" y2="132" stroke="#565656"/>
+  <line x1="215" y1="132" x2="175" y2="174" stroke="#fb923c" stroke-width="2"/>
+  <circle cx="150" cy="88" r="15" fill="#1e1e1e" stroke="#6ea8fe"/><text x="150" y="93" class="c b" text-anchor="middle">5</text>
+  <circle cx="90" cy="132" r="15" fill="#163022" stroke="#4ade80"/><text x="90" y="137" class="c g" text-anchor="middle">2</text>
+  <circle cx="215" cy="132" r="15" fill="#1e1e1e" stroke="#6ea8fe"/><text x="215" y="137" class="c b" text-anchor="middle">6</text>
+  <circle cx="175" cy="174" r="15" fill="#3a2310" stroke="#fb923c"/><text x="175" y="179" class="c o" text-anchor="middle">4</text>
+  <text x="242" y="136" class="m">(5, +inf)</text>
+  <text x="198" y="178" class="c o">4 &lt;= 5 FAIL!</text>
+  <rect x="330" y="68" width="330" height="120" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="346" y="92" class="h g">LCA in BST (O(H) Split Point)</text>
+  <text x="346" y="116" class="c b">p, q &lt; cur  -&gt;  go left</text>
+  <text x="346" y="138" class="c o">p, q &gt; cur  -&gt;  go right</text>
+  <text x="346" y="160" class="c g">else        -&gt;  cur is LCA!</text>
+  <text x="346" y="178" class="m">Handles p or q equal to cur automatically.</text>
+</svg>

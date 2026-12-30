@@ -1,0 +1,90 @@
+---
+mdx:
+  format: md
+---
+
+# Lesson 04 — What can Redis tell you about one key?
+
+> **Chapter 11** · **Phase 1** · **Estimated time**: 20 min
+
+## 1. PulseShop incident
+
+PulseShop has moved its public descriptions into Redis, so that all app servers share one cache. An engineer asks for the size guide and gets nothing back. One colleague says that it expired. Another says that Redis threw it out. A third says that nobody ever stored it.
+
+All three can be right. Which questions would you put to the server?
+
+## 2. Why a cache of its own?
+
+Until now your cache lived in the memory of one program. A restart empties it, and other servers cannot see it. **Redis** is a separate server that keeps named values in memory. Programs send it commands over the network and wait for the reply. A program does that through a **client**, a library that sends the command and turns the reply into a JavaScript value.
+
+## 3. Four commands
+
+`redis-cli` is a small program for typing commands by hand. This is a session about a museum, recorded on Redis 7. Lines after `>` are typed, the others are replies. Your `PTTL` numbers will be slightly lower depending on how fast you type.
+
+```text
+> SET museum:notice "open late" EX 20
+OK
+> GET museum:notice
+"open late"
+> PTTL museum:notice
+(integer) 19547
+```
+
+After 20 seconds:
+
+```text
+> GET museum:notice
+(nil)
+> PTTL museum:notice
+(integer) -2
+> SET museum:motto ""
+OK
+> GET museum:motto
+""
+> PTTL museum:motto
+(integer) -1
+```
+
+- `(nil)` means that no such key exists. The JavaScript library returns `null`.
+- An empty string is a stored value. It is a hit.
+- `PTTL` answers -2 for “no such key” and -1 for “exists, no deadline”.
+- `EX` counts seconds and `PX` counts milliseconds. The value and its lifetime are stored in the same step.
+
+![The key museum:notice exists for 20 seconds. After that GET returns nil and PTTL returns minus 2. The key museum:motto is stored later with an empty text. It exists, and PTTL returns minus 1 because it has no deadline.](../figures/11-04-key-life.svg "The dashed box is a key that does not exist. The empty text below it is a key that does.")
+
+A fourth command, `INFO stats`, prints counters for the whole server. `expired_keys` counts keys removed because of their deadline. `evicted_keys` counts keys removed because memory was short. On a fresh container where only `museum:notice` expired, `INFO stats` reports `expired_keys:1` and `evicted_keys:0`.
+
+## 4. When memory runs short
+
+Redis treats an overdue key as absent as soon as a command touches it. A background sweep removes overdue keys that nobody reads, so `expired_keys` can rise later than the deadline.
+
+`maxmemory` is the limit at which Redis has to free memory before it accepts more data. The setting `maxmemory-policy` says how. With `allkeys-lru`, any key can be removed. Redis samples some keys at random and keeps a small pool of good candidates to approximate recency. The exact oldest entry need not leave. The threshold is also an imperfect estimate of total process memory.
+
+**Synthetic example.** You store 100 large values without a deadline and read the counters before and after.
+
+| Counter | Before | After |
+| --- | --- | --- |
+| `expired_keys` | 1 | 1 |
+| `evicted_keys` | 0 | 37 |
+
+Thirty-seven keys left because of memory and none because of a deadline. The counters do not say which keys. A `GET` that returns `(nil)` does not say why.
+
+## 5. Trade-offs and misconceptions
+
+- **Memcached** is another cache server for simple values. Redis adds data types, such as sorted sets that keep members ordered by a score, and can write its data to disk. For short strings that may be lost, both fit. Choose by the operations and the failure behavior you need.
+- **A cache server can forget at any time.** Our lab switches storage on disk off, so a restart leaves it empty.
+- **One server is not a ring.** This Chapter’s lab uses a single Redis. Redis Cluster divides keys among servers with 16,384 numbered slots, a different scheme from the ring in Lesson 02.
+
+## 6. Knowledge Check
+
+1. `GET guide` returned a text a moment ago. Now it returns `(nil)` and `PTTL` returns -2. Name two possible causes, and say which counter would support each.
+2. `GET guide` returns `""`. Should your program ask the database? Explain.
+3. PulseShop wants a list of the ten best-selling products, always sorted by sales. Does that change the choice between Memcached and Redis? Why?
+
+## 7. Micro-exercise
+
+Predict every reply first. With Docker Desktop running, start a disposable server with `docker run --rm -d --name redis-tryout redis:7-alpine`. Open a prompt with `docker exec -it redis-tryout redis-cli`. Store one key with a deadline and one without. Check `GET`, `PTTL` and `INFO stats`. Type `exit`, then clean up with `docker stop redis-tryout`. Without Docker, compare your predictions with the session above. Write down one reply that surprised you.
+
+## 8. Feedback and correction
+
+Send your predictions, the replies and your answers with `READY`. The instructor will check that you keep “expired”, “evicted” and “never stored” apart.

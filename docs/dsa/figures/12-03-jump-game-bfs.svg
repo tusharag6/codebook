@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Jump Game II: Layer-by-Layer Reachability</text>
+  <text x="20" y="46" class="m">nums = [2, 3, 1, 1, 4] · Stop loop at n - 2 (index 3) to avoid extra jump</text>
+  <rect x="34" y="72" width="110" height="58" rx="6" fill="#1b2d4d" stroke="#6ea8fe"/>
+  <text x="89" y="96" class="c b" text-anchor="middle">i=0: val=2</text>
+  <text x="89" y="116" class="m" text-anchor="middle">Jump 0 (cur=0)</text>
+  <rect x="160" y="72" width="232" height="58" rx="6" fill="#3a2310" stroke="#fb923c"/>
+  <text x="276" y="96" class="c o" text-anchor="middle">i=1 (val=3)   ·   i=2 (val=1)</text>
+  <text x="276" y="116" class="m" text-anchor="middle">Jump 1 layer (curEnd = 2)</text>
+  <rect x="408" y="72" width="238" height="58" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="527" y="96" class="c g" text-anchor="middle">i=3 (val=1)   ·   i=4 (goal)</text>
+  <text x="527" y="116" class="c g" text-anchor="middle">Jump 2 reaches index 4!</text>
+  <rect x="34" y="148" width="612" height="38" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="50" y="172" class="c">When i == curEnd: ++jumps; curEnd = farthest;   (O(N) time, O(1) space)</text>
+</svg>

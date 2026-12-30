@@ -1,0 +1,101 @@
+---
+mdx:
+  format: md
+---
+
+# Lesson 03 — How do you take one item out of the middle?
+
+> **Chapter 10** · **Phase 1** · **Estimated time**: 25 min
+
+## 1. PulseShop incident
+
+PulseShop keeps delivery stops in an array, in driving order. When a customer cancels, the program finds the stop, removes it and moves every later stop one place forward. With 12 stops nobody notices. A list of 30,000 entries now does this hundreds of times per second, and the removal itself has become slow.
+
+The removed stop had only two neighbours. Why did thousands of others have to move?
+
+## 2. Why is an array awkward here?
+
+An array keeps items at numbered positions. “Give me item 500” is quick. Removing item 500 changes the number of every later item, and that is work for each of them. Finding an item by its name is separate work. Without a better way, you look at one item after another. Both jobs are O(n), as in Lesson 02.
+
+If the order changes often, store who stands beside whom instead of a number.
+
+## 3. Items that know their neighbours
+
+A **linked list** keeps each item in its own small object, called a **node**. In a **doubly linked list** every node refers to the node before it and the node after it. The first node has nothing before it and the last has nothing after it, so those references are `null`. The list itself remembers which node is first and which is last.
+
+A **reference** is what a JavaScript variable holds when you assign an object to it. No copy is made. Two variables can refer to the same node.
+
+```ts
+type Stop = { name: string; previous: Stop | null; next: Stop | null };
+
+const north: Stop = { name: "north", previous: null, next: null };
+const market: Stop = { name: "market", previous: north, next: null };
+north.next = market;
+
+let here: Stop | null = north;
+while (here) {
+  console.log(here.name); // north, then market
+  here = here.next;
+}
+```
+
+A **hash map** finds the value for a key without looking through all entries. JavaScript’s `Map` works this way, and a value can be a reference to a node. A map can answer “where is it?”. A list can answer “who is beside it?”.
+
+How quick is a map? Two words describe its cost. An **expected** cost assumes that the keys spread well inside the map. An **amortized** cost spreads a rare expensive step, such as growing the map, over many cheap ones. “Expected amortized O(1)” means that the average cost per call does not grow with the number of entries, under those two conditions.
+
+## 4. Remove one stop
+
+The order is north, market, museum, harbor. You hold a reference to the museum node and remove it.
+
+```text
+Middle removal (remove museum):
+Before:  first -> [north] <-> [market] <-> [museum] <-> [harbor] <- last
+After:   first -> [north] <-> [market] <--------------> [harbor] <- last
+                  market.next = harbor;   harbor.previous = market
+
+End removal (remove harbor):
+Before:  first -> [north] <-> [market] <-> [harbor] <- last
+After:   first -> [north] <-> [market] <- last
+                  market.next = null;     last = market
+
+Single-node removal (remove only stop):
+Before:  first -> [solo] <- last
+After:   first -> null    last -> null
+```
+
+| Node | Before: previous, next | After: previous, next |
+| --- | --- | --- |
+| north | null, market | null, market |
+| market | north, **museum** | north, **harbor** |
+| museum | market, harbor | no longer in the list |
+| harbor | **museum**, null | **market**, null |
+
+Two references change, in a list of four or of 30,000. In an array of 30,000, removing item 10,000 moves 20,000 others.
+
+![Four linked nodes: north, market, museum, harbor. After the removal market.next points past museum to harbor, and harbor.previous points back to market. The other references stay as they were.](../figures/10-03-unlink.svg "Blue shows the only two references that change. Everything to the left of market and to the right of harbor stays untouched.")
+
+The ends need care. Remove harbor next. There is no node after it, so the list’s own record of its last node has to change to market, and `market.next` becomes `null`. Removing the first node works the same way in reverse: update `first` to the next node and clear that node’s `previous`. When only one node remains, removing it leaves both `first` and `last` as `null`.
+
+To check a list, walk it twice, forward from the first node and backward from the last. The two walks must print the same names in opposite order.
+
+## 5. Trade-offs and misconceptions
+
+- **There is no quick “item 500”.** You have to walk there from one end.
+- **Finding counts too.** Walking the list to find the museum is O(n), even if the removal afterwards is not.
+- **A forgotten reference hides.** One walk still looks right, and the fault shows up later.
+- **A removed node keeps its old references.** Set both again before you use the node elsewhere.
+- **Each node costs memory** for two references in addition to its content.
+
+## 6. Knowledge Check
+
+1. Insert park between market and museum in the original four stops. List every reference that has to be set or changed.
+2. A teammate removes museum and updates only `next` references. What does the forward walk print, and what does the backward walk print?
+3. You know only the name “museum”, and you have no map. What does the removal cost with 30,000 stops, and which part of the work causes that?
+
+## 7. Micro-exercise
+
+Save the example as `stops.ts` in a folder outside the repository and start it with `node stops.ts`. Add museum, then print both walks. Remove market by assigning references by hand, then print both walks again. You are done when the walks mirror each other both times. On paper, say what the list’s first and last become when its only stop is removed.
+
+## 8. Feedback and correction
+
+Send your output and answers with `READY`. The instructor will check both ends of the list and ask which reference you would forget first.

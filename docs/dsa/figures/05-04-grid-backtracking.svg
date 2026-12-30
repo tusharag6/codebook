@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="220" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Partition Cuts &amp; Grid Mark-Restore</text>
+  <text x="20" y="46" class="m">Same backtrack contract: commit choice -&gt; recurse -&gt; restore exact prior state</text>
+  <rect x="20" y="66" width="320" height="126" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="36" y="88" class="h b">Palindrome Partition: s = "aab"</text>
+  <text x="36" y="114" class="c g">["a", "a", "b"]   all palindromes</text>
+  <text x="36" y="138" class="c g">["aa", "b"]       "aa" valid -&gt; cut</text>
+  <text x="36" y="162" class="c o">["a", "ab"]       pruned at "ab"</text>
+  <text x="36" y="180" class="m">Only recurse when s[idx..end] passes</text>
+  <rect x="365" y="66" width="295" height="126" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="381" y="88" class="h g">Grid DFS: Mark -&gt; Explore -&gt; Restore</text>
+  <rect x="390" y="102" width="44" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="412" y="123" class="c g" text-anchor="middle">A</text>
+  <rect x="440" y="102" width="44" height="32" rx="4" fill="#163022" stroke="#4ade80"/><text x="462" y="123" class="c g" text-anchor="middle">B</text>
+  <rect x="490" y="102" width="44" height="32" rx="4" fill="#171717" stroke="#565656"/><text x="512" y="123" class="c m" text-anchor="middle">C</text>
+  <rect x="390" y="140" width="44" height="32" rx="4" fill="#171717" stroke="#565656"/><text x="412" y="161" class="c m" text-anchor="middle">S</text>
+  <rect x="440" y="140" width="44" height="32" rx="4" fill="#3a2310" stroke="#fb923c"/><text x="462" y="161" class="c o" text-anchor="middle">#</text>
+  <rect x="490" y="140" width="44" height="32" rx="4" fill="#171717" stroke="#565656"/><text x="512" y="161" class="c m" text-anchor="middle">E</text>
+  <text x="550" y="124" class="c">1. save c</text>
+  <text x="550" y="144" class="c o">2. mark #</text>
+  <text x="550" y="164" class="c g">3. restore</text>
+  <text x="20" y="209" class="m">Unmarking on exit lets alternate paths revisit the cell without leaking state.</text>
+</svg>

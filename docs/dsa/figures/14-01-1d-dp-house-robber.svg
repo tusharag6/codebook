@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" width="680" height="205">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="205" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">1D DP: House Robber Transition (skip vs take)</text>
+  <text x="20" y="46" class="m">dp[i] = max(dp[i-1], dp[i-2] + nums[i]) · nums = [2, 7, 9, 3, 1]</text>
+  <text x="28" y="88" class="m">nums</text>
+  <text x="28" y="136" class="m">dp</text>
+  <g transform="translate(86,66)">
+    <rect x="0" y="0" width="84" height="34" rx="4" fill="#1e1e1e" stroke="#565656"/>
+    <text x="42" y="22" class="c" text-anchor="middle">2 (i=0)</text>
+    <rect x="108" y="0" width="84" height="34" rx="4" fill="#1e1e1e" stroke="#565656"/>
+    <text x="150" y="22" class="c" text-anchor="middle">7 (i=1)</text>
+    <rect x="216" y="0" width="84" height="34" rx="4" fill="#2b2112" stroke="#fb923c"/>
+    <text x="258" y="22" class="c o" text-anchor="middle">9 (i=2)</text>
+    <rect x="324" y="0" width="84" height="34" rx="4" fill="#1e1e1e" stroke="#565656"/>
+    <text x="366" y="22" class="c" text-anchor="middle">3 (i=3)</text>
+    <rect x="432" y="0" width="84" height="34" rx="4" fill="#163022" stroke="#4ade80"/>
+    <text x="474" y="22" class="c g" text-anchor="middle">1 (i=4)</text>
+    <rect x="0" y="48" width="84" height="36" rx="4" fill="#17253a" stroke="#6ea8fe"/>
+    <text x="42" y="71" class="c b" text-anchor="middle">2</text>
+    <rect x="108" y="48" width="84" height="36" rx="4" fill="#17253a" stroke="#6ea8fe"/>
+    <text x="150" y="71" class="c b" text-anchor="middle">7</text>
+    <rect x="216" y="48" width="84" height="36" rx="4" fill="#2b2112" stroke="#fb923c"/>
+    <text x="258" y="71" class="c o" text-anchor="middle">11</text>
+    <rect x="324" y="48" width="84" height="36" rx="4" fill="#1e1e1e" stroke="#565656"/>
+    <text x="366" y="71" class="c" text-anchor="middle">11</text>
+    <rect x="432" y="48" width="84" height="36" rx="4" fill="#163022" stroke="#4ade80"/>
+    <text x="474" y="71" class="c g" text-anchor="middle">12</text>
+  </g>
+  <path d="M128 150 Q236 180 344 150" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="236" y="176" class="m" text-anchor="middle">take: dp[0] + nums[2] = 11</text>
+  <text x="20" y="196" class="m">House Robber II (circle): take max(rob[0..n-2], rob[1..n-1]).</text>
+</svg>

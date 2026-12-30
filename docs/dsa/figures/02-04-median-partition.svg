@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Partition Cut: Median of Two Sorted Arrays</text>
+  <text x="20" y="46" class="m">Always binary search cut i on shorter array A; force j = (n + m + 1)/2 - i</text>
+  <text x="24" y="84" class="c b">A (n)</text>
+  <rect x="90" y="64" width="160" height="32" rx="4" fill="#1b2d4d" stroke="#6ea8fe"/><text x="170" y="85" class="c" text-anchor="middle">... | l1 = A[i-1]</text>
+  <line x1="264" y1="56" x2="264" y2="150" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 3"/>
+  <rect x="278" y="64" width="180" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="368" y="85" class="c" text-anchor="middle">r1 = A[i] | ...</text>
+  <text x="24" y="130" class="c o">B (m)</text>
+  <rect x="90" y="110" width="160" height="32" rx="4" fill="#3a2310" stroke="#fb923c"/><text x="170" y="131" class="c" text-anchor="middle">... | l2 = B[j-1]</text>
+  <rect x="278" y="110" width="240" height="32" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="398" y="131" class="c" text-anchor="middle">r2 = B[j] | ...</text>
+  <text x="536" y="85" class="m">Sentinels:</text>
+  <text x="536" y="105" class="c m">i/j == 0 -&gt; -INF</text>
+  <text x="536" y="123" class="c m">i/j == len -&gt; +INF</text>
+  <rect x="24" y="160" width="632" height="42" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="340" y="180" class="c g" text-anchor="middle">Valid cut:  l1 &lt;= r2  AND  l2 &lt;= r1</text>
+  <text x="340" y="196" class="m" text-anchor="middle">If l1 &gt; r2: cut i too far right (r = i - 1)   ·   Else: cut i too far left (l = i + 1)</text>
+</svg>

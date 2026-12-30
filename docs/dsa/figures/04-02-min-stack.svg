@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="210" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Min Stack: Augmented (value, minSoFar) Frames</text>
+  <text x="20" y="46" class="m">Each slot remembers the minimum of itself and everything below it in O(1)</text>
+  <rect x="30" y="70" width="230" height="106" rx="6" fill="#171717" stroke="#565656"/>
+  <text x="145" y="90" class="c b" text-anchor="middle">After push(-2, 0, -3)</text>
+  <rect x="48" y="98" width="194" height="22" rx="4" fill="#3a2310" stroke="#fb923c"/><text x="145" y="113" class="c o" text-anchor="middle">top: (-3, min=-3)</text>
+  <rect x="48" y="124" width="194" height="22" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="145" y="139" class="c" text-anchor="middle">( 0, min=-2)</text>
+  <rect x="48" y="150" width="194" height="22" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="145" y="165" class="c" text-anchor="middle">(-2, min=-2)</text>
+  <text x="300" y="126" class="c g" text-anchor="middle">pop() ==&gt;</text>
+  <rect x="340" y="70" width="310" height="106" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="495" y="90" class="c g" text-anchor="middle">getMin() instantly returns -2</text>
+  <rect x="372" y="124" width="246" height="22" rx="4" fill="#1b2d4d" stroke="#6ea8fe"/><text x="495" y="139" class="c b" text-anchor="middle">new top: ( 0, min=-2)</text>
+  <rect x="372" y="150" width="246" height="22" rx="4" fill="#1e1e1e" stroke="#565656"/><text x="495" y="165" class="c" text-anchor="middle">(-2, min=-2)</text>
+  <text x="30" y="196" class="m">Safe at INT_MIN / INT_MAX with zero arithmetic encoding overflow risk.</text>
+</svg>

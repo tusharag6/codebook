@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 195" width="680" height="195">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="195" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">n &amp; (n - 1): Clear Lowest Set Bit</text>
+  <text x="20" y="46" class="m">Example: n = 12 (binary 1100) · Subtracting 1 flips lowest 1 and trailing 0s</text>
+  <rect x="24" y="68" width="186" height="68" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="117" y="92" class="c b" text-anchor="middle">n = 1100  (12)</text>
+  <text x="117" y="114" class="m" text-anchor="middle">lowest 1 is at bit 2</text>
+  <rect x="247" y="68" width="186" height="68" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="340" y="92" class="c" text-anchor="middle">n - 1 = 1011  (11)</text>
+  <text x="340" y="114" class="m" text-anchor="middle">trailing bits flipped</text>
+  <rect x="470" y="68" width="186" height="68" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="563" y="92" class="c g" text-anchor="middle">n &amp; (n-1) = 1000</text>
+  <text x="563" y="114" class="c g" text-anchor="middle">now 1 set bit left</text>
+  <text x="228" y="106" class="c m" text-anchor="middle">&amp;</text>
+  <text x="451" y="106" class="c m" text-anchor="middle">=</text>
+  <text x="20" y="168" class="o">Power of two iff n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0. Always guard n &gt; 0 first!</text>
+</svg>

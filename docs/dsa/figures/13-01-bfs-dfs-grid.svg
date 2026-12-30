@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Multi-Source BFS: Rotten Oranges Wave Expansion</text>
+  <text x="20" y="46" class="m">Seed BOTH sources (t = 0) into the queue before popping · Mark visited at PUSH time</text>
+  <g transform="translate(36,64)">
+    <rect x="0" y="0" width="56" height="36" rx="4" fill="#5c1f1f" stroke="#f87171"/>
+    <text x="28" y="23" class="c" text-anchor="middle">t=0</text>
+    <rect x="62" y="0" width="56" height="36" rx="4" fill="#a85a04" stroke="#fb923c"/>
+    <text x="90" y="23" class="c" text-anchor="middle">t=1</text>
+    <rect x="124" y="0" width="56" height="36" rx="4" fill="#1e3a5f" stroke="#6ea8fe"/>
+    <text x="152" y="23" class="c" text-anchor="middle">t=2</text>
+    <rect x="186" y="0" width="56" height="36" rx="4" fill="#a85a04" stroke="#fb923c"/>
+    <text x="214" y="23" class="c" text-anchor="middle">t=1</text>
+    <rect x="0" y="42" width="56" height="36" rx="4" fill="#a85a04" stroke="#fb923c"/>
+    <text x="28" y="65" class="c" text-anchor="middle">t=1</text>
+    <rect x="62" y="42" width="56" height="36" rx="4" fill="#1e1e1e" stroke="#565656"/>
+    <text x="90" y="65" class="m" text-anchor="middle">empty</text>
+    <rect x="124" y="42" width="56" height="36" rx="4" fill="#a85a04" stroke="#fb923c"/>
+    <text x="152" y="65" class="c" text-anchor="middle">t=1</text>
+    <rect x="186" y="42" width="56" height="36" rx="4" fill="#5c1f1f" stroke="#f87171"/>
+    <text x="214" y="65" class="c" text-anchor="middle">t=0</text>
+    <rect x="0" y="84" width="56" height="36" rx="4" fill="#1e3a5f" stroke="#6ea8fe"/>
+    <text x="28" y="107" class="c" text-anchor="middle">t=2</text>
+    <rect x="62" y="84" width="56" height="36" rx="4" fill="#1e3a5f" stroke="#6ea8fe"/>
+    <text x="90" y="107" class="c" text-anchor="middle">t=2</text>
+    <rect x="124" y="84" width="56" height="36" rx="4" fill="#1e1e1e" stroke="#565656"/>
+    <text x="152" y="107" class="m" text-anchor="middle">empty</text>
+    <rect x="186" y="84" width="56" height="36" rx="4" fill="#a85a04" stroke="#fb923c"/>
+    <text x="214" y="107" class="c" text-anchor="middle">t=1</text>
+  </g>
+  <rect x="310" y="64" width="346" height="120" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="326" y="88" class="h">Queue Trace</text>
+  <text x="326" y="110" class="c">t=0: push (0,0) and (1,3)</text>
+  <text x="326" y="130" class="c o">t=1: rot 5 adjacent fresh cells</text>
+  <text x="326" y="150" class="c b">t=2: rot final 3 fresh cells</text>
+  <text x="326" y="172" class="c g">fresh == 0 -&gt; stop and return 2</text>
+  <text x="20" y="202" class="m">Grid check: mark grid[nr][nc] = 2 immediately when pushed, never on pop.</text>
+</svg>

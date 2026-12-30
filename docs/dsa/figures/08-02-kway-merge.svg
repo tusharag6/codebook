@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">K-Way Merge: One Frontier Node per List in Min-Heap</text>
+  <text x="20" y="46" class="m">Heap size stays &lt;= K · Pop smallest, append to output, push its -&gt;next</text>
+  <rect x="20" y="68" width="215" height="32" rx="5" fill="#1e1e1e" stroke="#6ea8fe"/><text x="34" y="89" class="c b">L1: [1] -&gt; 4 -&gt; 5</text>
+  <rect x="20" y="108" width="215" height="32" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="34" y="129" class="c">L2: [1] -&gt; 3 -&gt; 4</text>
+  <rect x="20" y="148" width="215" height="32" rx="5" fill="#1e1e1e" stroke="#565656"/><text x="34" y="169" class="c">L3: [2] -&gt; 6</text>
+  <line x1="235" y1="84" x2="290" y2="124" stroke="#6ea8fe" stroke-width="2"/>
+  <line x1="235" y1="124" x2="290" y2="124" stroke="#565656"/>
+  <line x1="235" y1="164" x2="290" y2="124" stroke="#565656"/>
+  <rect x="290" y="82" width="165" height="84" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="372" y="108" class="h g" text-anchor="middle">Min-Heap (K=3)</text>
+  <text x="372" y="130" class="c" text-anchor="middle">{1, 1, 2}</text>
+  <text x="372" y="150" class="m" text-anchor="middle">pop 1 -&gt; push 4</text>
+  <line x1="455" y1="124" x2="500" y2="124" stroke="#4ade80" stroke-width="2"/>
+  <rect x="500" y="88" width="160" height="72" rx="6" fill="#1e1e1e" stroke="#fb923c"/>
+  <text x="580" y="114" class="h o" text-anchor="middle">Merged Output</text>
+  <text x="580" y="138" class="c" text-anchor="middle">1 -&gt; ...</text>
+  <text x="20" y="202" class="o">Comparator polarity: return a-&gt;val &gt; b-&gt;val builds a min-heap (strict weak order: never &gt;=).</text>
+</svg>

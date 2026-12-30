@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="215" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">In-Place Swap Permutations on [1, 2, 3]</text>
+  <text x="20" y="46" class="m">Fix slot idx=0 by swapping with i in [0, 2], recurse, then swap back</text>
+  <rect x="20" y="70" width="196" height="92" rx="6" fill="#1e1e1e" stroke="#6ea8fe"/>
+  <text x="118" y="94" class="c b" text-anchor="middle">swap(0, 0)</text>
+  <text x="118" y="118" class="c" text-anchor="middle">[1 | 2, 3]</text>
+  <text x="118" y="140" class="m" text-anchor="middle">fixed: 1 · free: 2, 3</text>
+  <text x="118" y="155" class="c g" text-anchor="middle">unswap -&gt; [1,2,3]</text>
+  <rect x="242" y="70" width="196" height="92" rx="6" fill="#1e1e1e" stroke="#fb923c"/>
+  <text x="340" y="94" class="c o" text-anchor="middle">swap(0, 1)</text>
+  <text x="340" y="118" class="c" text-anchor="middle">[2 | 1, 3]</text>
+  <text x="340" y="140" class="m" text-anchor="middle">fixed: 2 · free: 1, 3</text>
+  <text x="340" y="155" class="c g" text-anchor="middle">unswap -&gt; [1,2,3]</text>
+  <rect x="464" y="70" width="196" height="92" rx="6" fill="#1e1e1e" stroke="#4ade80"/>
+  <text x="562" y="94" class="c g" text-anchor="middle">swap(0, 2)</text>
+  <text x="562" y="118" class="c" text-anchor="middle">[3 | 2, 1]</text>
+  <text x="562" y="140" class="m" text-anchor="middle">fixed: 3 · free: 2, 1</text>
+  <text x="562" y="155" class="c g" text-anchor="middle">unswap -&gt; [1,2,3]</text>
+  <text x="20" y="192" class="o">Trap: swap breaks sorted order in [idx..n-1] — use used[] or a set for duplicates.</text>
+</svg>

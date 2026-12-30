@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 190" width="680" height="190">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="190" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Hashing Complement Pattern: Insert AFTER Lookup</text>
+  <text x="20" y="46" class="m">nums = [3, 2, 4], target = 6 · Avoid pairing element with itself!</text>
+  <rect x="20" y="66" width="196" height="72" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="34" y="88" class="c b">i=0, x=3</text>
+  <text x="34" y="108" class="m">need 6-3 = 3 in seen?</text>
+  <text x="34" y="126" class="m">No -&gt; insert {3: 0}</text>
+  <rect x="242" y="66" width="196" height="72" rx="6" fill="#1e1e1e" stroke="#565656"/>
+  <text x="256" y="88" class="c b">i=1, x=2</text>
+  <text x="256" y="108" class="m">need 6-2 = 4 in seen?</text>
+  <text x="256" y="126" class="m">No -&gt; insert {2: 1}</text>
+  <rect x="464" y="66" width="196" height="72" rx="6" fill="#163022" stroke="#4ade80"/>
+  <text x="478" y="88" class="c g">i=2, x=4</text>
+  <text x="478" y="108" class="m">need 6-4 = 2 in seen?</text>
+  <text x="478" y="126" class="c g">YES -&gt; return {1, 2}</text>
+  <text x="20" y="166" class="o">Invariant: seen holds ONLY indices j &lt; i, so x can never match itself.</text>
+</svg>

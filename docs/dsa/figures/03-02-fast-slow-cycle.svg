@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220">
+  <style>text{font:13px "Segoe UI",system-ui,sans-serif;fill:#f3f3f3}.h{font-weight:600;font-size:14px}.m{fill:#b0b0b0;font-size:12px}.c{font-family:Consolas,monospace;font-size:12px}.o{fill:#fb923c}.b{fill:#6ea8fe}.g{fill:#4ade80}</style>
+  <rect x="0" y="0" width="680" height="220" rx="8" fill="#101010"/>
+  <text x="20" y="28" class="h">Floyd's Tortoise &amp; Hare: Cycle Entry Proof</text>
+  <text x="20" y="46" class="m">Phase 1: slow (+1), fast (+2) meet in cycle · Phase 2: head (+1), meet (+1) hit entry</text>
+  <rect x="34" y="96" width="68" height="34" rx="5" fill="#1b2d4d" stroke="#6ea8fe"/><text x="68" y="118" class="c b" text-anchor="middle">head</text>
+  <line x1="102" y1="113" x2="178" y2="113" stroke="#6ea8fe" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="140" y="102" class="c b" text-anchor="middle">mu steps</text>
+  <rect x="180" y="96" width="76" height="34" rx="5" fill="#163022" stroke="#4ade80"/><text x="218" y="118" class="c g" text-anchor="middle">entry</text>
+  <line x1="256" y1="113" x2="296" y2="113" stroke="#4ade80" stroke-width="2"/>
+  <circle cx="352" cy="113" r="54" fill="none" stroke="#fb923c" stroke-width="2"/>
+  <rect x="372" y="76" width="66" height="30" rx="5" fill="#3a2310" stroke="#fb923c"/><text x="405" y="96" class="c o" text-anchor="middle">meet</text>
+  <text x="352" y="184" class="c o" text-anchor="middle">cycle length = lambda</text>
+  <rect x="466" y="74" width="194" height="104" rx="6" fill="#171717" stroke="#3a3a3a"/>
+  <text x="480" y="98" class="c">2(mu + k) = mu + k + m*L</text>
+  <text x="480" y="118" class="c g">=&gt; mu = m*L - k</text>
+  <text x="480" y="142" class="m">Walking mu steps from</text>
+  <text x="480" y="158" class="m">head OR meet lands</text>
+  <text x="480" y="174" class="m">at exact entry node.</text>
+  <text x="34" y="206" class="m">Guard order: while (fast != nullptr &amp;&amp; fast-&gt;next != nullptr) — compare pointers, never values.</text>
+</svg>
