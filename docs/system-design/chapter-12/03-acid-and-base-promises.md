@@ -1,5 +1,5 @@
 ---
-sidebar_label: "03 · Acid and base promises"
+sidebar_label: "03 · ACID and base promises"
 mdx:
   format: md
 ---
