@@ -51,7 +51,7 @@ export default function NoteList({ notes }: { notes: ListedNote[] }) {
         type="search"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder={`Search ${notes.length} note titles`}
+        placeholder="Search note titles"
         aria-label="Search note titles"
         className="mb-4 w-full max-w-3xl rounded-[6px] border border-input bg-card px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
@@ -88,7 +88,7 @@ export default function NoteList({ notes }: { notes: ListedNote[] }) {
                   className="absolute inset-0 rounded-[6px] bg-slate-950 dark:bg-[var(--ax-btn-bg)]"
                 />
               )}
-              <span className="relative z-10">{key ?? `All (${notes.length})`}</span>
+              <span className="relative z-10">{key ?? "All"}</span>
             </Link>
           );
         })}
@@ -126,15 +126,13 @@ function Shelf({ notes, topics, onPick }: { notes: ListedNote[]; topics: string[
             <button
               type="button"
               onClick={() => onPick(name)}
-              aria-label={`${name}, ${count} ${count === 1 ? "note" : "notes"}`}
               style={{ backgroundColor: SPINES[i % SPINES.length], width: 34 + count / 4, height: 210 + (i % 4) * 18 }}
               className={cn(
-                "flex rotate-180 cursor-pointer items-center justify-between rounded border-b-8 border-double border-white/50 px-2 py-3 text-white shadow-sm transition-[translate] [writing-mode:vertical-rl] hover:-translate-y-2 motion-reduce:transition-none",
+                "flex rotate-180 cursor-pointer items-center rounded border-b-8 border-double border-white/50 px-2 py-3 text-white shadow-sm transition-[translate] [writing-mode:vertical-rl] hover:-translate-y-2 motion-reduce:transition-none",
                 FOCUS_RING
               )}
             >
               <span>{name}</span>
-              <span className="text-sm opacity-80">{count}</span>
             </button>
           </li>
         );
@@ -164,15 +162,12 @@ function Subject({ name, notes }: { name: string; notes: ListedNote[] }) {
             <ul className="divide-y divide-border">
               {tracks.map((track) => {
                 const [, number, title] = (track.chapter ?? track.title).match(/^(\d+) · (.+)$/) ?? [null, null, track.chapter ?? track.title];
-                const lessons = track.chapter ? inSide.filter((n) => n.chapter === track.chapter).length : 0;
                 return (
                   <li key={track.href}>
                     <Link href={track.chapterHref ?? track.href} prefetch={false} className={cn("group flex items-baseline gap-4 py-3", FOCUS_RING_LINK)}>
                       {number && <span className="font-mono text-xs text-muted-foreground">{number}</span>}
                       <span className="flex-1 group-hover:underline underline-offset-4">{title}</span>
-                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                        {lessons ? <><span aria-hidden="true">×{lessons}</span><span className="sr-only">{lessons} lessons</span></> : track.readingTime}
-                      </span>
+                      {!track.chapter && <span className="shrink-0 font-mono text-xs text-muted-foreground">{track.readingTime}</span>}
                     </Link>
                   </li>
                 );
