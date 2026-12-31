@@ -36,6 +36,29 @@ for (const track of Object.keys(TRACKS)) {
   if (pages.size === before) throw new Error(`No lessons found for ${track} in ${labs}`);
 }
 
+// Sidebar names for lessons come from the file name: 03-tls-and-trust.md -> "03 · TLS and trust".
+const SPELLING = Object.fromEntries(
+  `1D 2D API BFS BST CPU DFS DNS DP DSU GCD GDB HTTP ID IDs KMP LCA LCM LCS LFU LIS LRU MCM mmap nCr PACELC SQL STL TLS TTL TopK Vitest
+   Dijkstra Kadane Kahn Karp Kosaraju Morris Rabin Linux C`
+    .split(/\s+/)
+    .map((word) => [word.toLowerCase(), word]),
+);
+function lessonLabel(file) {
+  const [, number, slug] = file.match(/^(\d+)-(.+)\.md$/) ?? [];
+  if (!number) return;
+  const words = slug.split('-').map((word) => SPELLING[word] ?? word).join(' ');
+  return `${number} · ${words[0].toUpperCase()}${words.slice(1)}`;
+}
+
+// Chapter names come from the Topic column of each track's ROADMAP.md table.
+function topics(track) {
+  const roadmap = fs.readFileSync(path.join(labs, track, 'ROADMAP.md'), 'utf8');
+  const found = new Map();
+  for (const [, number, topic] of roadmap.matchAll(/^\| *\*\*(\d+)\*\* *\| *\*\*(.+?)\*\*/gm))
+    if (!found.has(number)) found.set(number, topic.replace(/`/g, ''));
+  return found;
+}
+
 // Links between copied pages are repointed; links to anything left behind become plain text.
 function rewrite(markdown, from, to) {
   const relative = (target) => path.posix.relative(path.posix.dirname(to), target);
@@ -77,17 +100,21 @@ Object.entries(TRACKS).forEach(([track, label], i) => {
   fs.cpSync(path.join(labs, track, 'figures'), path.join(docs, track, 'figures'), {recursive: true});
 });
 
+const names = Object.fromEntries(Object.keys(TRACKS).map((track) => [track, topics(track)]));
 for (const dir of chapters) {
-  const tasks = path.join(labs, dir, 'TASKS.md');
-  const heading = fs.existsSync(tasks) && fs.readFileSync(tasks, 'utf8').match(/^# (.+)/)?.[1];
-  const number = dir.split('-').pop();
-  category(dir, heading ? heading.trim().replace(/ Tasks$/, '') : `Chapter ${number}`, Number(number) + 1);
+  const [track, chapter] = dir.split('/');
+  const number = chapter.split('-').pop();
+  const topic = names[track].get(number);
+  category(dir, topic ? `${number} · ${topic}` : `Chapter ${number}`, Number(number) + 1);
 }
 
 for (const [from, to] of pages) {
   const markdown = fs.readFileSync(path.join(labs, from), 'utf8').replace(/\r\n/g, '\n');
+  const name = path.posix.basename(to);
+  const label = name === '00-reading.md' ? 'Further reading' : lessonLabel(name);
+  const sidebar = label ? `sidebar_label: ${JSON.stringify(label)}\n` : '';
   // format: md keeps characters such as < and { from being read as JSX.
-  write(to, `---\nmdx:\n  format: md\n---\n\n${rewrite(markdown, from, to)}`);
+  write(to, `---\n${sidebar}mdx:\n  format: md\n---\n\n${rewrite(markdown, from, to)}`);
 }
 
 console.log(`Synced ${pages.size} pages in ${chapters.length} chapters.`);
