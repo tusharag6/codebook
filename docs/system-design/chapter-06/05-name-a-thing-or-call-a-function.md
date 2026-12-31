@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 05 — Name a thing or call a function
 
-> **Chapter 06** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 06** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 Checkout asks the stock service to set two mugs aside. One team owns both programs. Each side wrote its own JSON code by hand. On Tuesday a developer renames `count` to `quantity` in the stock service and forgets checkout. Every reservation fails for ten minutes, and both programs had passed their tests.
 
 ## 2. Why is there more than one way to ask?
+
+Two ways to get a coffee. At a shelf, you take the thing called "coffee" and pay. At a counter, you say "make me a coffee with milk". The first is organised around things, the second around actions.
 
 So far you have designed an API for strangers. Forty companies call it from code you will never see. Checkout and stock are different. One team can read, change and deploy both.
 
@@ -32,13 +34,25 @@ RPC            ReserveStock(sku: "MUG-1", count: 2)                reservation R
 message StockRequest { string sku = 1; int32 count = 2; }
 ```
 
+A **compiler** turns source code into a runnable program and reports mistakes before it runs. A **typed language**, such as TypeScript, checks field names at that step. **Binary** data is packed into compact bytes instead of readable text.
+
 A tool turns this file into code for each program's language. If checkout uses a field that the definition does not have, the compiler complains in a typed language. That would have caught the rename.
 
 The numbers matter. The binary data that travels between the programs contains 1 and 2 instead of `sku` and `count`. This makes messages small, and a renamed field changes nothing for programs already running.
 
-gRPC also defines **deadlines**. A call can carry the time by which the answer must arrive. It runs over HTTP/2. Code in a web page cannot control HTTP/2 closely enough for it, so browsers need a variant called gRPC-Web and usually a proxy that translates.
+gRPC also defines **deadlines** (Chapter 03, Lesson 05). A call can carry the time by which the answer must arrive. It runs over HTTP/2. Code in a web page cannot control HTTP/2 closely enough for it, so browsers need a variant called gRPC-Web and usually a proxy that translates.
 
 **What the function call hides.** `ReserveStock(...)` looks local. It can still be slow, fail or finish without telling you. After a passed deadline the reservation may exist or not.
+
+### How the definition catches mistakes
+
+1. The team writes the definition file.
+2. A tool reads it and generates a `StockRequest` type in each program's language.
+3. Checkout's code uses that type.
+4. A developer renames `count` to `quantity` in the definition and regenerates.
+5. When checkout regenerates its types and runs the type check, lines that still say `count` fail before release.
+
+This protects only code that is regenerated and checked again. A program already running still holds its old definition. Hand-written JSON has no automatic step 5, so it needs a test that runs both programs together.
 
 ## 4. A number is used twice
 
@@ -56,7 +70,7 @@ Nothing fails. This is the worst row from Lesson 04 again: same shape, other mea
 
 ![New checkout code sends field 2 with the value 7, meaning warehouse 7. The message contains only the numbers. The old stock code reads field 2 as a count and reserves 7 mugs.](../figures/06-05-number-reuse.svg "The message carries no names, only numbers. Each side looks up 2 in its own copy of the definition.")
 
-So a shared definition does not remove the rules for changing a contract. It moves them. A rename becomes harmless, and a number becomes permanent.
+So a shared definition does not remove the rules for changing a contract. It moves them. Keeping a field's number, type and meaning keeps the binary messages compatible across a rename, although generated source code and any JSON form of the message still use names. A number, once retired, must stay retired.
 
 How do you choose?
 

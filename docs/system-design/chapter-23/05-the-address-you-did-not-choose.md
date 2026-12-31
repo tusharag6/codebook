@@ -5,11 +5,13 @@ mdx:
 
 # Lesson 05 — The address you did not choose
 
-> **Chapter 23** · **Phase 1** · **Estimated time**: 15 min
+> **Chapter 23** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
 Sellers can add a product photo by pasting its address. The app server downloads the photo. One seller's upload fails with the message "Not an image. The page is titled Refund console". That console is an internal page. Nobody outside the company network can open it. The app server just did.
+
+So a visitor types an address, and a machine inside PulseShop's network opens it. An **internal** page is one that only machines inside that network can reach.
 
 ## 2. Why is your own server the target?
 
@@ -17,17 +19,23 @@ In Lesson 04 another site used the buyer's browser. Here a visitor uses your ser
 
 This is **server-side request forgery**, or SSRF. A visitor supplies an address, and your server makes the request with its own reach. The visitor never needs a password for the internal page if that page trusts everybody inside the network.
 
+A feature as harmless as "add a photo from a link" is enough. So are link previews and any field where a visitor gives a callback address.
+
 ![A seller outside the network cannot reach the refund console. The seller gives an address to the app server, which is inside the network, and the app server opens the refund console or the metadata service.](../figures/23-05-deputy.svg "The wall stops the seller. It does not stop the app server, and the seller chooses where the app server goes.")
 
 ## 3. Decide where your server may go
 
 The best defence is that visitors do not supply addresses at all. If photos live in one known store, accept only a photo ID and build the address yourself. If a few partners host photos, keep a list of their exact names.
 
+A list of allowed names is called an **allowlist**. It is the deny-by-default rule of Lesson 02 applied to addresses.
+
 Sometimes any public address must work. Then these steps belong together, because each one closes a gap that the others leave.
+
+A **host name** is the readable name in an address, such as `cups.example`. Looking it up in DNS, as in Chapter 02, gives numeric **IP addresses**, in the IPv4 form such as `10.0.0.8` or the IPv6 form such as `::1`.
 
 1. Allow only addresses that start with `http` or `https`. Other kinds can read local files or talk to other programs.
 2. Look up the host name yourself and check every address it returns.
-3. Refuse any address that is not public. The table lists the usual ones.
+3. Refuse any address that is not **public**, meaning not reachable from the open internet. The table lists the usual ones.
 4. Connect to the address you just checked, not to the name. Keep the original name for the HTTPS certificate check.
 5. Do not follow a **redirect**, a reply that sends the caller to another address. If you must, repeat all steps for it.
 
@@ -35,7 +43,7 @@ Sometimes any public address must work. Then these steps belong together, becaus
 | --- | --- | --- |
 | Loopback | `127.0.0.1`, `::1` | The server itself |
 | Private | `10.0.0.8` | Machines inside your network |
-| Link-local and cloud addresses | `169.254.169.254`, on AWS also `fd00:ec2::254` | The cloud's **metadata service**, which can hand a machine its own credentials |
+| Link-local and cloud addresses | `169.254.169.254`, on AWS also `fd00:ec2::254` | The cloud's **metadata service**, which can hand a machine its own **credentials**, the proof of identity that lets their holder act as that machine |
 | IPv4 written inside IPv6 | `::ffff:127.0.0.1` | Any of the above in another spelling |
 
 **Assumptions and limits.** This is a teaching list, not the complete set of special addresses. Use a maintained library for the classification. Also limit time and size, and block the downloading machine from internal addresses in the network itself. Then a mistake in the code reaches nothing.
@@ -52,6 +60,8 @@ Sometimes any public address must work. Then these steps belong together, becaus
 | `http://pots.example/a.jpg`, whose address changes | Accepted | Refund console |
 
 The text of an address does not say where it leads. The last row survives even a check of the looked-up address, if the app looks it up twice.
+
+**Reading the times.** The first lookup is used for the check and the second for the connection, 50 ms later. The owner of `pots.example` answers them differently. This trick is often called **DNS rebinding**.
 
 ```text
 12:00:00.000  check      pots.example -> 203.0.113.20   public, accepted

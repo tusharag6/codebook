@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 01 — How can a cache with expiry run out of space?
 
-> **Chapter 10** · **Phase 1** · **Estimated time**: 15 min
+> **Chapter 10** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
@@ -15,9 +15,13 @@ You have two reports to reconcile. One describes how long a copy is eligible for
 
 ## 2. Why a deadline cannot promise free space
 
+A **crawler** is a program that visits web pages one after another, as search engines do. A **process** is one running program with its own memory. A cache inside it can use only what the machine gives that program.
+
 The TTL from Chapter 09 limits the age of one copy. It does not limit how many other copies arrive while that one is still valid. If the cache accepts every fill, a short burst can use more memory than the machine has. An expired copy may even keep its space until something cleans it up.
 
 So a cache needs a second rule, one about space. **Eviction** means throwing out a stored item to make room. An **admission policy** decides whether a new item gets in at all. A full cache can evict something, turn the new item away or answer with an error. Products differ, so look up what yours does. For a product card, a refused fill is no disaster. The shopper still gets the answer that came from the origin.
+
+**What goes wrong without a space rule.** A program that asks for more memory than the machine has becomes very slow, or the operating system stops it. Then the whole cache is gone at once, and every request reaches the database. Throwing out single items early is far cheaper than that.
 
 ## 3. Work out what has to fit
 
@@ -33,9 +37,13 @@ You can limit a cache in two ways. A **count limit** says “at most 3,000 cards
 
 How big does the cache have to be? Not as big as the catalog. The **working set** is the group of items that are needed during some period, for example one minute. If shoppers keep returning to the same 200 products, a small cache serves them well, even with a million products in the database.
 
+**A small example.** A card's text is 3,000 bytes, its key is 20 bytes and the cache needs about 200 bytes of notes for it. Its real cost is about 3,220 bytes, not 3,000. These numbers are invented; the real **overhead** (memory used beyond the text itself) depends on the language and the cache product.
+
+**Payload against weight.** One KiB is 1,024 bytes and one MiB is 1,024 KiB. With a count limit of 3,000, cards of 1 KiB need 3,000 KiB (about 2.9 MiB) and cards of 100 KiB need 300,000 KiB (about 293 MiB), under the same limit. That is why a count limit is safe only when you know that sizes are similar or capped.
+
 ## 4. Budget a minute of first visits
 
-**Theoretical estimate.** Use synthetic fixed sizes. One KiB is 1,024 bytes and one MiB is 1,024 KiB. Assume one empty process with a 16 MiB budget, including a 4 MiB reserve for activity outside the entries. Each distinct fill costs exactly 3 KiB for the value plus 1 KiB for its key and management. Ignore further waste and cleanup delays.
+**Theoretical estimate.** Use synthetic fixed sizes. Assume one empty process with a 16 MiB budget, including a 4 MiB reserve for activity outside the entries. Each distinct fill costs exactly 3 KiB for the value plus 1 KiB for its key and management. Ignore further waste and cleanup delays.
 
 | Quantity | Calculation |
 | --- | --- |
@@ -51,11 +59,15 @@ Imagine a smooth stream with the first arrival just after time zero. The next ad
 
 Now one team adds photos to cards. A single new 12 KiB entry could displace three 4 KiB entries under a full byte budget. A one-for-one replacement would break that budget. If a candidate alone exceeds the entire budget, removing every resident still cannot make it fit.
 
+**Where 38.4 s comes from.** The cache has room for 3,072 cards and receives 80 new ones each second. Dividing cards by cards per second leaves seconds: `3,072 cards / 80 cards per second = 38.4 s`. No card is older than 38.4 s at that point, and the TTL is 60 s, so none has expired. The next new card needs somebody to leave, or has to be turned away.
+
+In general, if expired copies are freed promptly, the average number of still-valid entries at a steady rate is about **new distinct names per second × lifetime in seconds**. Bursts need spare room. It is the same kind of rule as the one for busy connections in Chapter 03.
+
 ## 5. Trade-offs and misconceptions
 
 - **A limit on entries is not a limit on the process.** Network buffers, temporary copies and memory kept for later come on top. Find out what your product’s limit counts, and measure the whole process separately.
 - **Many evictions can be harmless.** A crawler brings in thousands of cards that nobody wants again. Losing those costs nothing. Losing a bestseller does. Compare the misses of returning shoppers before and during the crawl.
-- **Count two kinds of removal apart.** “Its time was up” and “we needed the room” call for different repairs.
+- **Count two kinds of removal apart.** **Expiry** is about age (“its time was up”). Eviction is about room (“we needed the space”), and can remove a copy that was still valid. They call for different repairs.
 
 ## 6. Knowledge Check
 

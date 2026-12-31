@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 03 — Is the product too popular or is the copy missing?
 
-> **Chapter 11** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 11** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -15,6 +15,8 @@ Start with the same product name and two intervals. In the first, no usable copy
 
 ## 2. Why do these problems look alike?
 
+Hot keys and stampedes both begin with many shoppers wanting the same thing. The difference is whether the cache has it.
+
 A **hot key** is one key with so many requests that its owner struggles. Say one product gets 9,000 reads per second and its server can do 6,000. Every read is a hit, and the server is still overloaded. Move the key to another server of the same size, and the problem moves with it.
 
 A **cache stampede** is different. The copy is missing, and many requests notice at the same time. The first one is already fetching a new copy, but the answer is not back yet. The others see the same gap and start the same fetch. One popular key can cause this when it expires. So can thousands of ordinary keys that expire together.
@@ -23,11 +25,15 @@ A third case can hide behind the same busy database. **Cache penetration** means
 
 In short, a hot key means too many reads of a copy that exists. A stampede means too many fetches of a copy that is missing for a moment. Penetration means repeated fetches for something that will never have a copy.
 
+**Why it matters.** The database was sized for the few reads that miss. A burst of identical misses or a flood for missing products asks it to do work the cache was meant to absorb. If it slows down, waiting requests pile up in the app as well (Chapter 03).
+
 ## 3. Count overlapping work for one key
 
 A stampede lasts from the moment the copy becomes unusable until a new one is in place. Suppose a fetch takes 80 ms and a request arrives every 10 ms, starting at 0 ms. Eight requests, at 0, 10, 20 and so on up to 70 ms, arrive before the first fetch is done. If nobody coordinates them, the database does the same work eight times. That may slow it down. Then the gap grows, and even more requests get in.
 
 ![Eight requests arrive every 10 milliseconds from 0 to 70. Each starts its own fetch of 80 milliseconds. The first copy is ready only at 80, so all eight fetches run.](../figures/11-03-gap.svg "Theoretical estimate. Every bar is the same database work. The first one would have been enough.")
+
+**Counting eight.** Arrivals are at 0, 10, ..., 70 ms. The first fetch ends at 80 ms. An arrival before 80 sees no copy. A rule of thumb for the pile-up is **arrivals per second × fetch duration in seconds**: here `100 × 0.08 = 8`.
 
 **Request coalescing** stops the repeats. One request fetches, and the others wait for its answer. In Chapter 04 you met this at the edge as request collapsing.
 
@@ -36,6 +42,21 @@ Ask three questions before you rely on it.
 1. **Who can see whom?** A group inside one process knows nothing about a fetch in another process.
 2. **Who may share?** Only requests that are allowed to get the same answer. A description in English and one in Hindi are two different keys.
 3. **What if the fetch fails or hangs?** Each waiting request needs a deadline, and the number of waiting requests needs a limit. If all of them try again at once, the burst is back.
+
+**Coalescing in words.**
+
+```text
+a request misses for key K
+if a fetch for K is already running here:
+    wait for that fetch and use its answer
+otherwise:
+    start the fetch, and remember that it is running
+    if it succeeds, store the answer and give it to the waiting requests
+    if it fails, tell the waiting requests
+    in both cases, then forget that it is running
+```
+
+The last line matters. If a failed fetch stays on the list, later requests keep getting that old failure instead of trying again. If a hung fetch stays there, they wait without end.
 
 ## 4. Follow a cold burst through three processes
 

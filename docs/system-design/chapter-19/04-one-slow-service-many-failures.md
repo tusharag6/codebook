@@ -5,11 +5,13 @@ mdx:
 
 # Lesson 04 — How one slow service stopped checkout
 
-> **Chapter 19** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 19** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
 The split went ahead. Checkout now calls orders, orders calls stock, and stock calls suppliers. On Friday the supplier service becomes slow. Within three minutes checkout is down, although suppliers matter for only one order in fifty. The orders service has every one of its open calls in use, and its processor is almost idle.
+
+An **open call** is a request that has been sent and not yet answered. A program allows only so many at once. Waiting for an answer needs almost no processor time, which is why the processor looks idle.
 
 ## 2. Why did splitting make it worse?
 
@@ -23,7 +25,9 @@ Two effects make it worse than adding up. Waiting callers hold their own memory 
 
 **Slowness fills the callers.** The orders service can have 50 calls to stock open at the same time. Think of them as 50 places. Normally a call takes 20 ms, so 50 places can carry 50 ÷ 0.02 = 2,500 calls/s. Now stock needs 5 s. The same 50 places carry 10 calls/s.
 
-**Retries multiply.** Each caller makes up to three attempts in total. Follow one click when the last service fails every time:
+Think of a car park with 50 spaces. How many cars it serves in an hour depends on how long each one stays. In the same way, `places in use = calls arriving each second × seconds each call takes`. With 200 calls/s of 0.02 s each, only 4 places are in use.
+
+**Retries multiply.** Each caller makes up to three attempts in total, meaning the first try and two retries. Follow one click when the last service fails every time:
 
 ```text
 checkout  --3 attempts-->  orders  --3 each-->  stock  --3 each-->  suppliers
@@ -36,17 +40,19 @@ This needs failures that come back quickly, or callers that stop waiting and try
 
 ## 4. Friday, second by second
 
-**Theoretical trace**, with synthetic numbers. Orders receives 200 requests/s. Each needs one call to stock, which normally takes 20 ms in total. Only 2% of them really depend on a supplier, but stock asks suppliers every time. All 50 places are free at the start.
+**Theoretical trace**, with synthetic numbers. Orders receives 200 requests/s. Each needs one call to stock, which normally takes 20 ms in total. Only 2% of them really depend on a supplier, but stock asks suppliers every time. No place is stuck at the start.
 
 | Time | Suppliers | Places in use at orders | What the buyer sees |
 | --- | --- | --- | --- |
 | before 0 s | answers in 10 ms | about 4 | normal |
 | 0 s | starts to need 5 s | about 4 | normal |
 | 0.25 s | slow | 50, all taken | new requests have no place |
-| 1 s | slow | 50 | about 190 of 200 requests/s wait or fail |
-| 10 s | slow | 50 | errors, and buyers press the button again |
+| 1 s | slow | 50 | new requests wait or fail, because no slow call has finished yet |
+| 10 s | slow | 50 | only about 10 of 200 requests/s get through, and buyers press the button again |
 
 It took a quarter of a second to fill the places: 50 ÷ 200 = 0.25 s. Memory and processor of orders look idle the whole time. The graph that shows the problem is the number of calls in progress.
+
+Once the places are full, one becomes free only when a slow call ends. A new request then has to wait for that, or be refused.
 
 ![Fifty places for open calls. Before the fault about 4 are in use. A quarter of a second after suppliers became slow all 50 are taken.](../figures/19-04-places.svg "Each square is one call that orders has open to stock. Processor and memory look idle in both pictures.")
 
@@ -54,8 +60,10 @@ Look at the 98% of requests that needed no supplier information. They failed bec
 
 There are three separate ways to cut this chain. Each one has a cost.
 
+Each attacks a different number. A time limit changes how long a place is held. Separate places change which requests can be harmed. Removing the wait changes whether a place is needed for suppliers at all.
+
 - **A short time limit** on the call to suppliers, for example 200 ms. A place is free again after 0.2 s instead of 5 s. Some calls that would have succeeded are given up.
-- **Separate places** for calls that need suppliers. When they are full, the others still work. Some places are then empty when you could use them.
+- **Separate places** for calls that need suppliers, while all other requests skip the supplier call. When those places are full, the others still work. Some places are then empty when you could use them.
 - **Do not wait at all.** Stock answers from its own data and learns supplier changes from events. The answer may be a little old.
 
 Chapter 21 builds tools for the first two. The third is a change of design, and it is the only one that also shortens the chain.
@@ -73,7 +81,7 @@ Chapter 21 builds tools for the first two. The third is a change of design, and 
 
 1. Checkout has five attempts in total, orders two and stock two. How many calls can one click cause at suppliers? Which layer would you allow to retry, and why that one?
 2. Stock now answers in 400 ms instead of 20 ms, and orders still receives 200 requests/s with 50 places. Does orders keep up? Show the calculation, and give the longest answer time at which it would.
-3. Apply the 200 ms time limit to the Friday trace. How many calls/s can the 50 places now carry in the worst case, and is that enough for all 200 requests/s?
+3. Give each call from orders to stock a time limit of 200 ms in the Friday trace. How many calls/s can the 50 places now carry in the worst case, and is that enough for all 200 requests/s?
 
 ## 7. Micro-exercise
 

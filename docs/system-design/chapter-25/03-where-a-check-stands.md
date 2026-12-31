@@ -5,15 +5,19 @@ mdx:
 
 # Lesson 03 — What does this part hide from the next one?
 
-> **Chapter 25** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 25** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 During a small sale one shopper paid, lost the reply in a tunnel and pressed Buy again. The page said "too many requests". They complained that the shop took their money and refused to say for what. Another shopper saw "sold out" while eleven units were free. The cache, the allowance and the repeat check had each passed all their tests that morning. The **allowance** is the rate limiter of Chapter 07. The **repeat check** is the store of remembered answers from Chapter 08.
 
+All three parts are things that stand in front of the record of stock and orders. Each one can answer or refuse a shopper before that record is ever asked.
+
 ## 2. Why does position change a promise?
 
 Each part you built makes a promise about **the requests that reach it**. A repeat check promises the same answer for the same request. It cannot keep that promise for a request that was turned away one step earlier.
+
+For example, airport security checks bags and the gate checks boarding passes. If security turns somebody away by mistake, the gate's promise to let every ticket holder board is never even tested.
 
 So a combined system has rules that no single part owns. They come from the order of the parts. Unit tests do not see them, because a unit test starts where the part starts.
 
@@ -23,11 +27,17 @@ Two words you need again here. An **idempotency key** is a text the buyer's page
 
 Put two neighbouring parts side by side, A in front of B, and ask:
 
+"In front of" means earlier in the path of a request. If A is in front of B, every request meets A first, and B sees only what A lets through.
+
 1. **What can A stop?** List the requests that never reach B. Is any of them one that B had promised to handle?
 2. **What does A answer by itself?** Such an answer carries A's knowledge, which may be older or poorer than B's. Is that good enough for *this* answer?
 3. **What does A spend?** An allowance, a slot, a delivery attempt or a lock. Does the request still pay when B then refuses it or turns out to be broken?
 
+A **slot** is one of a fixed number of places for work in progress. A **lock** stops others from changing the same record. A **delivery attempt** is one of the limited times a queue will hand out a message.
+
 The second question depends on the answer, not only on the data. A stored stock number may be fine for a page that says "only a few left". The same number may be unacceptable when it takes a sale away from someone. Judge "yes" and "no" separately, because the harm differs.
+
+A wrong "yes" promises goods that do not exist. A wrong "no" sends away a buyer who could have had them.
 
 The limit of this method: it finds problems between neighbours. A problem that needs three parts and an unlucky delay can slip through. That is why you also run the whole system under random faults.
 
@@ -46,7 +56,11 @@ time    cache says   record says   event
 6.5 s   0            2             a shopper presses Buy
 ```
 
+In this trace the **record** is the database row that decides how many units exist, and the **cache** holds a copy of that number. An **unpaid hold** is stock set aside for a shopper who has not paid. When its time runs out, the units return.
+
 Look at 0.5 s. If the number in the cache may say yes, 37 sales have no unit behind them. If the record gets the last word, all 37 are refused correctly. The stale number then cost some wasted work and no wrong promise.
+
+**Why 37.** Forty shoppers saw "3 left". Three of them bought, so `40 − 3 = 37` press Buy on stock that is gone.
 
 Look at 6.5 s. If the number may say no by itself, a real unit is refused. That lasts until the stored number ends. Whether it is acceptable is a business decision about a few seconds of lost sales against a crowd reaching the database. Nobody made that decision in the incident. The position of the cache made it for them.
 
@@ -62,6 +76,8 @@ time    call           allowance left   result
 ```
 
 The third call was harmless. It would have created nothing. Yet the shopper most in need of an answer is the one who got none. The allowance was meant for people making many purchases, and it counted copies of one.
+
+The repeat check would have recognised key K7 and returned "order 118". It never saw the call, because the allowance in front of it said no first.
 
 Moving the allowance behind the repeat check has a cost as well. Now every copy reaches the store that remembers answers, and nothing limits how often. Somebody sending the same key a thousand times per second becomes that store's problem. Neither order is free. You choose which harm you prefer and what protects the part that is now in front.
 

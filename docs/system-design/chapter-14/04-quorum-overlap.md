@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 04 — What do two replies prove?
 
-> **Chapter 14** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 14** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
 PulseShop keeps three copies of a pickup code. A write waits for two machines to confirm. A read waits for two replies. A teammate concludes that nobody can ever see an older code after a newer one. During a test, one driver gets code 52 and then code 51.
 
 Start with a smaller claim you can check on paper. If the write succeeded, must at least one machine that confirmed it also have answered the next read? Cover the code values in the incident report. Leave only the machine names visible.
+
+Keeping the claim small matters. "Some machine is in both groups" can be proved by counting. "The driver never sees an old code" cannot, and the next Lesson shows why.
 
 ## 2. Why count replies?
 
@@ -33,7 +35,11 @@ Call the machines confirming a particular write its **write set**. The machines 
 
 Keep the assigned group fixed. Imagine trying to answer the read using only machines outside the write set. Once A and B have confirmed, only C remains. C alone cannot supply two distinct replies. Even if both responders are chosen by someone trying to avoid the write set, they must include A or B.
 
+**Listing the cases.** With A, B and C and two replies needed, the reader can hear from {A, B}, {A, C} or {B, C}. Each of those contains A or B, the two machines that confirmed the write.
+
 That is the argument behind `W + R > N`. If the two sets had no member in common, they would need at least W plus R different machines. The group contains only N. This reasoning holds for any larger qualifying set too.
+
+**With numbers.** For `N = 3`, `W = 2`, `R = 2`: two sets with no common member would need `2 + 2 = 4` machines, and there are only 3.
 
 Equality deserves a test. With five assigned machines, three write responders could be A, B and C. Two read responders could be D and E. At equality the sets can miss each other. They could also overlap by chance. The question is what every allowed selection must do.
 
@@ -52,6 +58,8 @@ Equality deserves a test. With five assigned machines, three write responders co
 16 ms   B replies with 52. The read has enough replies.
 ```
 
+**Why C still says 51.** The write needed only two confirmations. Nothing in this trace has delivered 52 to C yet, and that is allowed.
+
 The reader spent 6 ms collecting its two replies. The shared machine is B. Both the new and the old code appear in the evidence. Counting responders cannot tell you which code the application returned. A rule that trusts the first reply even after collecting both could choose 51.
 
 Try the same names with B unreachable before the read. If A and C both answer, the intersection moves from B to A. Losing one machine has changed the route without changing the counting proof.
@@ -64,6 +72,8 @@ Try the same names with B unreachable before the read. If A and C both answer, t
 - **Higher thresholds cost progress.** With `W` = 3 of 3, one stopped machine blocks every write.
 
 The next Lesson looks at the order of the calls, to test what a driver really saw.
+
+**Choosing W and R.** A larger `W` makes writes slower and less able to proceed when machines are down, and lets reads ask fewer. A larger `R` does the same the other way round. With three copies, `W = 2` and `R = 2` let both reads and writes continue with one machine missing.
 
 ## 6. Knowledge Check
 

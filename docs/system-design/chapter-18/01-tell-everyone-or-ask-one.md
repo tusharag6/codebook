@@ -5,17 +5,23 @@ mdx:
 
 # Lesson 01 — Who else needs to know about this order?
 
-> **Chapter 18** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 18** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
 The order handler now calls four other parts after each payment: labels, receipts, stock and search. This is the shop before the queue from Chapter 17. Marketing asks for a fifth call, to a rewards service. The change takes two weeks, because the order team must learn the rewards API, handle its errors and release on its schedule. On launch day the rewards service is down and orders fail.
 
+An **API** is the set of requests a service offers to other programs. To add the call, the order team has to learn that set, write code for it and release the order service again.
+
 ## 2. Why should the order code know so little?
 
 The order handler knows something useful: "order 101 was paid". It should not need to know who cares. Every extra call adds a name, an address, an error path and another way for an order to fail.
 
+An **error path** is the code that decides what to do when a call fails: try again, give up or undo something. With four calls the order team owns four of these decisions, for systems it does not run. It is also why the rewards outage reached the buyer: the order could not finish until a call with no bearing on payment succeeded.
+
 Turn it around. The order code announces the fact once. Each interested part listens for itself. Adding rewards then changes the rewards service only.
+
+Compare five phone calls with one announcement over a station loudspeaker. The person speaking does not need a list of who is listening, and a new listener needs no change on the speaker's side.
 
 ## 3. Three ways to pass something on
 
@@ -24,6 +30,8 @@ A **synchronous call** asks one known receiver and waits for the answer. Use it 
 A **queue**, from Chapter 17, hands each message to **one** worker of a group. It suits a job that must be done once, such as "make a label for order 101". If you start a second worker, the two share the jobs.
 
 **Publish/subscribe**, or **pub/sub**, hands each message to **every** interested part. A sender **publishes** to a named **topic**, such as `orders.paid`. Each **subscriber** to that topic gets its own copy. Copying one message to many subscribers is called **fan-out**.
+
+The **broker**, from Chapter 17, is still the service in the middle. It keeps the list of subscribers for each topic and makes the copies.
 
 What you publish is usually an **event**, a statement about something that already happened:
 
@@ -39,6 +47,8 @@ Compare it with a **command**, a request that someone act:
 
 An event has no required receiver. It is fine if nobody listens. A command that nobody carries out is a failure. If the sender needs a certain thing to happen, it is sending a command, whatever the message is called.
 
+Take the two examples. If no service subscribes to `order.paid`, the order is still paid and the event is still true. If the shop must make a label for every paid order, publishing the event does not by itself guarantee that. The duty needs an owner. If no worker ever takes `make-label`, a buyer waits for a parcel that will not be sent. Someone must own that message and notice when it is not done.
+
 ## 4. One order, both patterns
 
 ![The order code publishes to the topic orders.paid. The topic copies each event into three queues: labels, receipts and stock. Two label workers share the labels queue. Receipts and stock have one worker each.](../figures/18-01-fanout.svg "The topic copies: every line gets each event. A queue shares: the two label workers split one line between them.")
@@ -50,6 +60,8 @@ The topic copies each event into one line per subscriber. Inside a line, workers
 | Labels, two workers | 3, for example 2 and 1 | 3 labels |
 | Receipts, one worker | 3 | 3 emails |
 | Stock counter | 3 | 3 updates |
+
+**Reading the table.** The topic made nine copies from three events, one per event for each of the three lines. Adding the second label worker changed who does the label work, not how many labels were made.
 
 **Theoretical estimate.** At 30 orders/s with three subscribers the broker takes in 30 events/s and hands out 90. Add rewards and it hands out 120. The order code still sends 30.
 

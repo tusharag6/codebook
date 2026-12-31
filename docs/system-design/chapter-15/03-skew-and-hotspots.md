@@ -5,11 +5,13 @@ mdx:
 
 # Lesson 03 — Why is one shard melting down?
 
-> **Chapter 15** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 15** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
 Every PulseShop seller shard holds 10,000 sellers. The capacity report is green. A popular musician posts a link to one store, and buyers of unrelated items from the same shard start timing out. Three other shards remain quiet.
+
+Both reports are true. One adds up what all the machines could do together. The other looks at the one machine that has to serve this store.
 
 Support reports that the database has plenty of capacity in total. The on-call engineer reports an overload. To reconcile those observations, ask what the capacity report counted and over what interval.
 
@@ -17,13 +19,19 @@ Support reports that the database has plenty of capacity in total. The on-call e
 
 **Skew** means a distribution is uneven. Name the quantity before calling a distribution skewed. Equal seller counts can hide very different numbers of products per seller. Equal storage in bytes can hide very different numbers of requests. Equal request counts can hide different processing costs.
 
+A **distribution** is how some quantity, such as requests, is spread over the machines.
+
 A **hotspot** is a concentration of activity that puts pressure on a limited resource. A **hot key** is a particular key receiving heavy traffic. A shard can also become hot because many moderately busy keys arrive together. The distinction matters. Moving half the keys may help in one case while doing little in the other. You met hot keys in Chapter 11, where another cached copy could help. Here the machine also owns the data, and another read copy takes no writes off it.
 
 Choose a time window that reflects the failure. A ten-second burst in an otherwise quiet hour can be invisible in requests per hour. Count attempted requests alongside completions. Once the machine is full, successful completions alone can hide growing demand.
 
+For example, 3,600 requests spread over an hour average 1 per second. If 3,000 of them arrived in the same ten seconds, the rate then was 300 per second, and the hourly figure hides it completely.
+
 ## 3. Compare a local peak with its baseline
 
 For equal machines one number says a lot: the load of the busiest shard divided by the average load of all shards. This is the **peak-to-mean ratio**.
+
+**Mean** is the ordinary average: add all the loads and divide by the number of shards. **Peak** is the largest of them.
 
 - 1 means that the load is perfectly even.
 - 3 means that the busiest shard has three times the average.
@@ -45,6 +53,8 @@ To find the cause, look at the keys. **Cardinality** is the number of different 
 | C | 100 | 0 | 100 |
 | D | 100 | 0 | 100 |
 
+**Offered** means asked for, whether or not the machine managed to do it.
+
 The four machines receive 1,000 requests, or 250 each on average. B receives 700, giving a ratio of 700 divided by 250, or 2.8. Across the fleet, capacity is 1,600. On B at least 300 requests cannot finish within that second. They might wait or be refused. The table cannot tell which.
 
 ![Bar chart of requests in one second. Shards A, C and D get 100 each. Shard B gets 700, of which 600 are for the musician's store. Each machine can finish 400.](../figures/15-03-hot.svg "Theoretical estimate. The orange part belongs to one store, and it is longer than one machine’s limit on its own.")
@@ -57,6 +67,8 @@ Now imagine moving the musician’s store to an empty machine with the same capa
 - **Sometimes a cache is the better answer.** If most requests read the same public description, reuse the reply. Do not do that for the last unit of stock.
 - **Hotspots can move.** With an increasing key, all of today’s rows land in the newest range. A report of stored rows, made at midnight, looks well balanced and shows nothing.
 - **Even is not the goal.** An even fleet can be overloaded everywhere. An uneven one can be far below every limit.
+
+**A diagnosis in three steps.** Which machine is at its limit, in which unit and time window? Is its load made of one key or many? Then choose: cache or split a single key, or move some of many keys elsewhere.
 
 ## 6. Knowledge Check
 

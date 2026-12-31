@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 07 — Your lock ran out while you slept
 
-> **Chapter 14** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 14** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. Yesterday’s prices, today’s sale
 
@@ -13,9 +13,13 @@ At 09:00 PulseShop starts a sale. A job writes the new price list into a shared 
 
 The log shows that worker A took the lock, and later worker B took the lock. At no moment did the lock have two owners.
 
+So the lock worked exactly as designed. The fault is in the belief that holding a lock a moment ago means holding it now.
+
 ## 2. Why must a lock run out?
 
 A **distributed lock** is a record in a shared store that says “this work belongs to A for now”. Workers ask for it before they start.
+
+A **worker** is a background program that does such a job. **Distributed** means the workers run on different machines, so they cannot use a lock inside one program's memory.
 
 If A loses power, nobody removes the record. So the record gets a time limit. In Chapter 08 you met such a claim with a time limit as a **lease**. (In Chapter 03 the word meant a borrowed database connection.)
 
@@ -30,6 +34,16 @@ The lock store cannot stop A. The file’s storage can, because every write has 
 Lesson 02 named this **fencing** and gave each new owner of a database a higher number. The same works here. Each time the lock is granted, the lock service hands out a number that is higher than all earlier ones, a **fencing token**. The worker sends its token with every request. The storage remembers the highest token it has seen. It refuses anything lower and accepts equal or higher, since one owner may write several times.
 
 This needs two things. The numbers must never go back, even when the lock service loses a machine. And the storage must compare and write in one step.
+
+In pseudocode, the storage does this as one step:
+
+```text
+# highest_seen starts at 0
+if request.token < highest_seen:
+    refuse
+highest_seen = request.token
+write the data
+```
 
 One limit remains. The storage only knows the tokens that have reached it. If B holds token 72 but has not contacted the storage yet, a late write with 71 is still accepted. So B should show its token when it reads the old file, before it calculates anything from it.
 
@@ -46,6 +60,8 @@ One limit remains. The storage only knows the tokens that have reached it. If B 
 38 s   B gives the lock back.
 45 s   A continues and writes its list, made from the old prices.
 ```
+
+**The key moment is 45 s.** From A's point of view almost nothing has happened since it read the list. It was paused, so it cannot know that 39 seconds went by and that B has finished the job.
 
 ![Three rows over 50 seconds. Worker A works until 6, is paused until 45 and then writes. The lock belongs to A with token 71 from 0 to 30 and to B with token 72 from 33 to 38. Worker B works from 33 to 38.](../figures/14-07-expired.svg "The lock never has two owners. A’s write arrives 15 seconds after its time ran out.")
 
@@ -85,6 +101,8 @@ They agree on one point. A pause after that last check can hurt every lock that 
 - Something may happen only once: use a unique constraint or an idempotency key, as in Chapter 08.
 - The work touches another system that can compare numbers: use a lock with a fencing token.
 - The other system cannot compare anything: the lock only lowers the risk. Plan how to find and repair the damage.
+
+**A short test for any design that uses a lock.** Imagine the holder freezing just before its write, for ten minutes, then carrying on. If something bad happens, say what stops it. If the only answer is the time limit, the design is not yet safe.
 
 ## 6. Knowledge Check
 

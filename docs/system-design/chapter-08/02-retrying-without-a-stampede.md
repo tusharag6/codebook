@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 02 — Trying again without a stampede
 
-> **Chapter 08** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 08** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -13,13 +13,15 @@ The payment service pauses for 5 seconds. Every checkout that fails is tried aga
 
 ## 2. Why are retries dangerous if they are harmless one by one?
 
+Imagine a phone line that drops for a moment at a ticket office. Everyone redials at once, so the line is jammed again, so everyone redials at once. Each caller behaves reasonably. Together they keep the line down.
+
 Assume for this Lesson that repeating a request does no damage to the data. It still costs work. A retry is extra load, and it arrives when the receiver is weakest. It is also synchronised, because everybody who failed together tries again together. Good retry behaviour must therefore answer three questions: whether, when and how often.
 
 ## 3. Whether, when, how often
 
 **Whether.** Retry when the same request might succeed later. A timeout, a refused connection or a 503 qualifies. A 422 for a wrong quantity does not, because the answer will not change. A 429 qualifies after the stated wait.
 
-**When.** Waiting longer after each failure is called **exponential backoff**. With a base of 200 ms the pauses are 200, 400, 800 ms and so on, up to a ceiling. The pauses alone still keep callers in step. Adding randomness is called **jitter**. A simple form picks a random pause between zero and the current value:
+**When.** **Exponential backoff** multiplies the planned pause by a fixed factor after each failure, usually up to a ceiling. With a base of 200 ms the pauses are 200, 400, 800 ms and so on, up to a ceiling. The pauses alone still keep callers in step. Adding randomness is called **jitter**. A simple form picks a random pause between zero and the current value:
 
 ```text
 failure 1   random between 0 and 200 ms    for example 130 ms
@@ -28,6 +30,18 @@ failure 3   random between 0 and 800 ms    for example 610 ms
 ```
 
 **How often.** Stop after a few attempts or when the caller's **deadline** is reached, the moment after which the answer is useless. A buyer who left after 15 seconds does not benefit from an attempt at second 40.
+
+### Why doubling, and why random
+
+**Doubling** backs off quickly: if the service is still down after a short pause, wait noticeably longer. A **ceiling** (for example 2 s) stops the pause growing without end.
+
+**Randomness** separates callers who failed at the same instant. Without it, all of them wait exactly 200 ms and arrive together again.
+
+```text
+pause range for failure n = 0 up to (200 ms × 2^(n−1)), never above the ceiling
+```
+
+`2^(n−1)` means 2 multiplied by itself `n−1` times: 1, 2, 4, 8.
 
 ## 4. Two ways load multiplies
 
@@ -56,7 +70,7 @@ One tap can become 27 calls, and only while the service is failing. Nobody wrote
 
 The repair is to retry at one level, usually the one that knows the deadline. The other levels report the failure upwards.
 
-**Where the model breaks.** "About 30" assumes that the callers choose their pauses independently. Restarting 300 apps with the same fixed random seed would bring them back in step. The estimate also ignores new checkouts, which continue to arrive during the pause.
+**Where the model breaks.** "About 30" assumes that the callers choose their pauses independently. Restarting 300 apps with the same fixed random seed would bring them back in step. (A **seed** is the starting value of a random number generator: same seed, same "random" numbers.) The estimate also ignores new checkouts, which continue to arrive during the pause.
 
 ## 5. Trade-offs and misconceptions
 
@@ -74,13 +88,13 @@ Limit the total as well. A **retry budget** allows retries only up to a share of
 - **"Exponential backoff solves it" is half true.** Without jitter the crowd returns together, only later each time.
 - **Backoff delays load and does not remove it.** If callers keep arriving faster than the service can work, only refusing helps. That is Chapter 07.
 - **The library may retry already.** Check the default settings before you add your own loop.
-- **A retry after "unknown" repeats an effect.** Everything above reduces load. It does not prevent the double charge from Lesson 01. For that the receiver has to recognise the repeat, which is the next Lesson.
+- **A retry after "unknown" may repeat an effect.** Everything above reduces load. It does not prevent the double charge from Lesson 01. For that the receiver has to recognise the repeat, which is the next Lesson.
 
 ## 6. Knowledge Check
 
 1. A request passes through four levels, and each makes up to 2 attempts. How many calls can reach the last service? What is the number if only the first level retries?
 2. The payment service handles 100 calls per second and normally receives 80. During a fault each call is attempted 3 times. What arrives per second, and why might the service not recover even after the fault is gone?
-3. A buyer's deadline is 10 seconds. One attempt times out after 4 seconds. Using a base of 500 ms with jitter, how many attempts fit, and what do you tell the buyer at the end?
+3. A buyer's deadline is 10 seconds. Every attempt times out after 4 seconds without a reply, and the first two random pauses are 300 ms and 800 ms. Start an attempt only if its full 4 seconds fit. How many attempts fit, and what can you truthfully tell the buyer?
 
 ## 7. Micro-exercise
 

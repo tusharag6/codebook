@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 02 — What does a healthy network still cost?
 
-> **Chapter 16** · **Phase 1** · **Estimated time**: 15 min
+> **Chapter 16** · **Phase 1** · **Estimated time**: 20 min
 
 ## 1. PulseShop incident
 
@@ -13,11 +13,17 @@ Yesterday’s split is over. PulseShop’s two regions are exchanging every mess
 
 The team quotes CAP to defend the extra delay. You need a more specific explanation. Which message is the caller waiting for, and what knowledge does the reply provide?
 
+CAP cannot be the explanation, because it speaks only about times when messages are being lost, and none are.
+
 ## 2. Why the ordinary case needs another question
 
 **Latency** is the elapsed time between two events you name, here the caller starting a request and receiving its answer. A functioning network still takes time to move information. If a result depends on a remote decision, the request may have to wait for a message to travel out and another to return.
 
+Information cannot arrive instantly. A distant building adds travel time even when nothing is broken.
+
 Daniel Abadi proposed **PACELC** to separate the questions. Read the letters as two clauses.
+
+Read aloud: **if** there is a Partition, choose Availability or Consistency; **Else**, choose Latency or Consistency.
 
 - **P, A or C.** During a partition, what happens to availability and consistency for this operation?
 - **E, L or C.** Else, during ordinary communication, how do latency and consistency affect each other?
@@ -42,6 +48,8 @@ A **round trip** is the journey of a message to a destination and a response bac
 | Distant authority alone | 18 + 5 + 54 + 6 | 83 ms |
 | Try nearby, then ask distant authority | 18 + 5 + 4 + 54 + 6 | 87 ms |
 
+**The terms in each sum.** 18 is travel between the caller and the application, 5 is the application's own work, 4 is a nearby database call, 54 is the long round trip and 6 is the distant database's work.
+
 Suppose a recent desk change is still travelling to the nearby copy. The shortest path can give the previous desk. If the contract requires the latest completed change, the 27 ms response alone does not demonstrate success. The distant path misses the stated budget by 8 ms under these assumptions.
 
 ![Stacked bars of one lookup. The nearby copy takes 27 milliseconds. The distant authority takes 83. Trying nearby first and then distant takes 87. The budget is 75.](../figures/16-02-budget.svg "Theoretical estimate. Travel 18 ms, application 5 ms, nearby call 4 ms, distant round trip 54 ms, distant database 6 ms. Nearly all the difference is one long journey.")
@@ -53,6 +61,8 @@ Now suppose two independent calls start together after application work. Waiting
 - **Fast is only good if the answer is allowed.** Yesterday’s sales total may be fine for a chart. It is not fine for a desk that has just been changed. Write down how old an answer may be, and at which moment you measure.
 - **A strong guarantee has no fixed price.** The price depends on the distance, the workload and the design. Spanner, Google’s distributed database, offers historical reads and ways to make strong reads faster in chosen regions. A strong read there includes every change completed before it starts.
 - **An example is not a measurement.** The table uses fixed numbers. Real calls vary, and the slow ones matter most. Measure time and freshness together, once in normal operation and once with the link cut on purpose.
+
+**Making the trade visible.** For each operation write two numbers: how long the caller may wait, and how old the answer may be. If no path meets both, the requirements conflict, and somebody has to decide which to relax.
 
 ## 6. Knowledge Check
 

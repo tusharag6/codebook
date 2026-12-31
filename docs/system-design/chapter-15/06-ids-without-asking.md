@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 06 — Who hands out the next return number?
 
-> **Chapter 15** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 15** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. Two returns, one number
 
 Seller 407 moves from shard A to shard B on a Tuesday night. The copy stops at return 5510. Shard B already has a return 5510. It belongs to another seller, and it is about a broken lamp instead of a pair of boots.
 
 Nobody made a mistake. Each shard numbered its own returns, 1, 2, 3 and so on. Each number was unique on its shard. Now support must tell two buyers which parcel "5510" is.
+
+A number is only unique within the group that hands it out. Once records from two groups meet, as they do in a move, the groups' numbers collide.
 
 ## 2. Why not ask one machine?
 
@@ -25,9 +27,13 @@ How can two machines pick numbers at the same moment, without talking, and never
 
 They can, if the numbers were divided before anyone picked. Then no two machines can ever choose from the same set.
 
+The idea is the same as two shop tills with separate receipt books: one uses numbers 1,000 to 1,999 and the other 2,000 to 2,999, and neither has to phone the other.
+
 **Divide by blocks.** A central counter hands out 1,000 numbers at a time. Machine A gets 4,000 to 4,999 and uses them from memory.
 
 **Divide by machine and time.** Build each number out of three parts. Twitter published this layout in 2010 under the name **Snowflake**. A bit is a 0 or a 1, and *n* bits can hold 2ⁿ different values.
+
+The three parts are written next to each other to make one long number, like a date written as year, month, day. A **64-bit** number uses 64 bits of space, and here they are `1 unused + 41 time + 10 machine + 12 counter = 64`.
 
 ![A 64-bit number. One bit is unused, 41 bits hold the time in milliseconds, 10 bits hold the machine number and 12 bits hold a counter within the millisecond.](../figures/15-06-layout.svg "The time comes first, so numbers sort by time. The machine number is what keeps two machines apart.")
 
@@ -36,6 +42,8 @@ They can, if the numbers were divided before anyone picked. Then no two machines
 - **Counter.** It starts at 0 in each new millisecond. 2¹² = 4,096 values, so one machine can create at most 4,096 × 1,000 = 4,096,000 numbers per second. When a millisecond is used up, the machine waits for the next one.
 
 Two machines differ in the middle part. Two numbers from one machine differ in the time or the counter.
+
+**Reading one ID.** Machine 7, in millisecond 98, creating its first number, produces a value made of 98, then 7, then 0. No other machine can produce it, because none has machine number 7. Machine 7 cannot produce it again while its clock moves forward.
 
 **Divide by luck.** A **UUID** is a 128-bit identifier with a standard format. Version 4 fills 122 of the bits at random. Two equal ones are so unlikely that most systems accept the risk. Version 7 puts the time in milliseconds into the first 48 bits and, in its simplest form, random bits into the 74 that are free.
 
@@ -72,6 +80,8 @@ Twitter's program remembered the last time it had used. While the clock showed s
 - **A gap is not a lost record.** Failed transactions and crashed machines leave gaps. Do not count records by subtracting numbers.
 - **JavaScript can damage a large number.** A `number` is exact for whole numbers only up to 2⁵³ − 1. Send a 64-bit ID as text.
 - **An ID is not a secret.** It can show when a record was created. Check the reader's permission every time.
+
+**What to use by default.** With one database, its sequence is simple and fine. When several machines must create IDs without asking each other, UUID version 7 needs no setup at the cost of 16 bytes. Choose the 8-byte layouts when size matters and you can manage machine numbers.
 
 ## 6. Knowledge Check
 

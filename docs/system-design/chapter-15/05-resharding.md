@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 05 — What happens while a seller moves?
 
-> **Chapter 15** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 15** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
@@ -13,15 +13,21 @@ At 09:00 PulseShop begins moving a large seller’s records from shard A to shar
 
 You need to decide whether the report can be trusted and where the next write belongs. A successful file copy answers neither question.
 
+A **dashboard** is a screen of measurements about the system. "Copy finished" measures the job, not whether the data on the two machines now matches.
+
 ## 2. Why move a seller while the store is open?
 
 A has reached its storage limit. B has room. The seller keeps receiving orders and accepting returns, so the team cannot assume that the records will stay still during the copy. If copying takes an hour, stopping the store for the whole move costs an hour of sales.
+
+Moving a seller means moving all of that seller's rows, and then telling every caller to use B.
 
 Imagine copying one return at 09:01, then receiving a correction to it at 09:02 on A. A copy job can finish every row on its list and still leave B with the wrong amount. You need to account for every change that could affect the new owner, including changes that remove data. You also need a rule for where a caller should go while two copies exist.
 
 ## 3. Moving data changes the question of ownership
 
 **Rebalancing** moves work or data between owners. **Resharding** changes the division itself, for example by splitting one range into two. During a move the same row can exist twice. So two questions need an answer at every moment: which copy counts for a reader, and which copy may a writer change?
+
+**Ownership** says which machine's copy is the real one right now. Having a copy of a row does not make a machine its owner.
 
 A move has three parts, and each can go wrong in its own way.
 
@@ -45,6 +51,8 @@ How much has to move? That depends on the placement rule. You measured this in C
 10 ms   Report combines the answers.
 ```
 
+**Counting the rows.** At 3 ms the report gets 31 and 32. Return 32 then moves. At 8 ms the report asks B, which now owns it, and gets 32 again along with 90. That is four rows for three returns.
+
 The report received four rows for three returns. Each machine told the truth at the instant it was asked. Reversing the read order, with B read before the move and A afterward, could miss 32 entirely. Removing repeated identifiers from a result cannot recover a missing row.
 
 ![Return 32 moves from shard A to shard B at 5 milliseconds. The report reads A at 3, when A still owns 32, and B at 8, when B already owns it.](../figures/15-05-twice.svg "The report meets return 32 on both sides of the move. Each machine told the truth at its own moment.")
@@ -58,6 +66,8 @@ Catching up takes longer than dividing that backlog by the replay rate because n
 - **“The copy finished without errors” says little.** The job copied its list. Corrections made meanwhile may be missing. Compare both sides at the same point of the history.
 - **The move competes with customers.** A faster copy takes network, disk and processor time away from normal requests. A slower copy lets more changes pile up. Watch the customers’ waiting time and the remaining work together.
 - **Each lookup can be right and the report still wrong.** In the trace both machines told the truth, at different moments. If a report must describe one instant, that has to be arranged separately.
+
+**A safe habit.** Decide before you start what will make you stop, such as a mismatch between the two copies or customer response times above a limit, and who has the authority to stop. Deciding during an incident is harder.
 
 ## 6. Knowledge Check
 

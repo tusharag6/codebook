@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 07 — Can 1,800 people press Like at once?
 
-> **Chapter 15** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 15** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. The button that slowed down the shop
 
@@ -13,9 +13,13 @@ A singer wears a PulseShop jacket on television. Within a minute, 1,800 people p
 
 The database is not short of memory or disk. Nearly all of its connections are waiting for the same thing: one row that says `likes = 48210`.
 
+A **connection** is one open line from the application to the database, and there is a limited number of them (Chapter 03). When all are waiting on one row, none is left for anybody else.
+
 ## 2. Why can one row not go faster?
 
 To add 1, a transaction changes the row. Until it commits, every other transaction that wants to change this row must wait. The changes happen one after the other, however many machines send them.
+
+The waiting comes from the **row lock** of Chapter 12: the first transaction to change the row holds it until it commits.
 
 **Theoretical estimate.** Suppose each transaction holds the row for 5 ms.
 
@@ -23,6 +27,8 @@ To add 1, a transaction changes the row. Until it commits, every other transacti
 1,000 ms / 5 ms = 200 changes per second, at most
 1,800 wanted − 200 finished = 1,600 more waiting every second, if nobody gives up
 ```
+
+**Reading the sums.** One change at a time, 5 ms each, gives 200 in a second (1,000 ms). The other 1,600 wait, and in the next second another 1,600 join them.
 
 Each waiting request also holds a database connection. That is why pages without a Like button suffer too.
 
@@ -32,7 +38,11 @@ Lesson 02 named a limit: no placement rule splits a single key. The jacket is on
 
 Adding has a useful property. The order does not matter, and you can add parts separately and join them later. So you do not need *the* number while you count. You need it only when somebody looks.
 
+`3 + 4 + 5` gives 12 in any order. "Set the price to 10" and "set the price to 12" do not commute: the order decides the result. Splitting into slots works for the first kind of change and not for the second.
+
 Give the jacket 16 rows instead of one. Each row is a **slot** and holds a part of the count. A like picks one slot at random and adds 1 there. To show the count, add up all 16. This is a **sharded counter**, also called a slotted counter.
+
+For example, with four slots holding 12, 9, 15 and 11, the count shown is `12 + 9 + 15 + 11 = 47`. A new like changes only one of the four numbers.
 
 ![Four likes on one row run one after the other and finish at 20 milliseconds. On four slots all four run at the same time and finish at 5.](../figures/15-07-slots.svg "Theoretical estimate, 5 ms for each change, and each like happens to pick a different slot. The work is the same. Only the waiting disappears.")
 
@@ -63,6 +73,8 @@ You moved the cost from the writer to the reader, and then exchanged it for age.
 - **Giving each slot its own allowance is a different design.** Ten slots with 50 pieces each can never sell more than 500. But a buyer can be refused by an empty slot while another still has pieces. Then you have to move pieces between slots.
 - **More slots are not free.** Every reader or summing job touches all of them, also for the thousands of products that nobody likes today. Start with one row. Split only the counters that need it.
 - **It counts events, not people.** "How many *different* visitors?" is another question, because the same person can appear in two slots.
+
+**Signs that you need it, and that you do not.** You need it when transactions queue on one row and its changes are all additions. You do not need it for a product that gets a like a minute, or for a number that must be checked before each change.
 
 ## 6. Knowledge Check
 

@@ -5,13 +5,17 @@ mdx:
 
 # Lesson 06 — When every row is right and the rule is wrong
 
-> **Chapter 12** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 12** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 PulseShop requires at least one refund approver on shift. Mia and Leo are both on. At 17:00 both tap "end my shift". Each request checks that another approver is still on, sees one, and signs its own person off. Ten minutes later a refund needs approval and nobody is on shift.
 
+Each request runs the same three steps: count the approvers on shift, check that another one remains, sign yourself off.
+
 The team had already moved to Repeatable Read after the store credit bug. No update was lost this time. Mia's row is correct. Leo's row is correct. The rule about both rows is broken.
+
+**On shift** is stored as one row per person with an on or off value. The rule, at least one approver on, is not stored anywhere. It exists only in the application's check.
 
 ## 2. Why protecting rows is not enough
 
@@ -21,11 +25,17 @@ In Lesson 05, both transactions changed the same row, so the database could spot
 
 **Write skew** is this pattern: two transactions read overlapping data, each makes a decision from it, and each writes something the other one did not notice. It appears wherever a rule covers several rows, such as limits per customer, room bookings or minimum staffing.
 
+**Telling the two bugs apart.** In a lost update, two transactions write the same row and one change disappears. In write skew, they write different rows (or insert new ones), every change survives, and the rule across the rows breaks. Ask "did they write the same row?" first.
+
+An **anomaly** is a result that could not happen if the transactions had taken turns. Lost update and write skew are two kinds.
+
 ## 3. Serializable: some order must explain it
 
 The strictest level, **Serializable**, makes one promise. The committed transactions must have the same effect as running them **one at a time in some order**. Such an order is a **serial order**.
 
 This gives you a test you can do on paper. Take the committed transactions and what each one read. If you can find an order that gives every read the value it really saw, and ends in the real final state, the history is serializable. If no order works, an anomaly got through.
+
+The test asks a modest question: is there **any** story in which they took turns and saw exactly what they really saw? It does not ask which of them started first.
 
 PostgreSQL enforces this with **Serializable Snapshot Isolation**. Transactions still work from a snapshot and do not wait for each other's reads. The database also remembers what each one read. When the pattern of reads and writes could be one that no order explains, it stops a transaction with SQLSTATE `40001`.
 
@@ -49,12 +59,16 @@ Try L, then M    L reads on, on    -> Leo=off
 
 Neither order explains what happened, so Serializable may not let both commit. One is stopped with `40001`. Its application code runs the **whole transaction** again. The second try reads fresh rows, sees that nobody else is on shift, and refuses politely.
 
+**Reading the trace.** "M" is Mia's transaction and "L" is Leo's. In the first attempt we pretend M ran completely before L. Then L would have found Mia already off. The real L saw her on, so this story is not what happened. The second attempt fails in the mirror-image way.
+
 Running it again from the start is essential. If the code repeated only the failed write, it would reuse the decision made from the old read.
+
+In code, "the whole transaction" means: `BEGIN`, every read, every decision and every write, then `COMMIT`, all inside the loop. Anything read before the loop started is out of date by the second attempt.
 
 A retry needs care:
 
 - **Repeat only failures that say so.** `40001` means serialization failure. `40P01` means deadlock. Once rolled back, both leave no committed changes behind. `40001` is safe to repeat. `40P01` is usually repeated too, up to a limit, but code that takes locks in opposite orders can cause it again. A broken rule, such as a duplicate ID, will fail the same way next time.
-- **Set a limit.** Under heavy contention a transaction can fail many times. After the limit, tell the user.
+- **Set a limit.** Under heavy **contention** (many transactions wanting the same data) a transaction can fail many times. After the limit, tell the user.
 - **Keep outside effects out.** An email sent inside the transaction is sent once per attempt.
 - **A lost connection during COMMIT is a different case.** You do not know whether it succeeded. That needs the idempotency key from Chapter 08.
 
@@ -68,9 +82,11 @@ A retry needs care:
 
 It is not free. Many transactions touching the same rows means many retries. A transaction that reads a whole table to find three rows is recorded as having read the whole table, so it clashes with far more work.
 
-There are other tools. If the rule fits a declared constraint, such as "one row per member", let the database check it. You can also lock one agreed row, such as the shift itself, before reading. That is easy to reason about, as long as every piece of code remembers to do it.
+There are other tools. If the rule fits a declared constraint, such as "one row per member", let the database check it. You can also lock one agreed row, such as the shift itself, before reading. Do this at Read Committed and read the staff in a later statement, so that the read sees what the earlier lock holder committed. A Repeatable Read snapshot can stay old even after the wait. That is easy to reason about, as long as every piece of code remembers to do it.
 
 Even careful databases have bugs. In 2020 the testing group Jepsen found a case in PostgreSQL 12.3 where Serializable let a forbidden pattern through. It was fixed in the next minor release. Keep a check on the rules that cost money.
+
+**What to watch in production.** Count how often transactions are stopped with `40001` and how often a retry limit is reached. A few retries are normal. A rising count means many requests are fighting over the same rows, and the fix is usually to shorten transactions or change what they read.
 
 ## 6. Knowledge Check
 

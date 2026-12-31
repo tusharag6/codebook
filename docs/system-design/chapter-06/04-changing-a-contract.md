@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 04 — Changing a contract without breaking anyone
 
-> **Chapter 06** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 06** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 A developer renames `total` to `total_amount` because it reads better. All tests pass. The next morning three partners report orders worth ₹0. Their code reads `total`, finds nothing and carries on. PulseShop reverts the change, and now the one partner that had already adapted breaks.
 
 ## 2. Why can't you just change it everywhere?
+
+It is like changing the shape of a wall socket. In your own home you can swap socket and plug the same afternoon. If millions of people own plugs, you cannot.
 
 Inside one program you rename a field, fix every use and deploy. Across companies there is no such moment. Forty partners deploy on forty schedules, and some have nobody left who understands the code. For a while, old and new callers will talk to the same server. The question is how to let both be right during that time.
 
@@ -33,10 +35,14 @@ Requests follow the opposite logic. Accepting something new is additive. Demandi
 
 | Change | Usually |
 | --- | --- |
-| New endpoint, new optional request field, new response field | Additive, if callers ignore fields they do not know |
+| New endpoint (address and method), new optional request field, new response field | Additive, if callers ignore fields they do not know |
 | Remove or rename a field, change its type or its unit | Breaking |
 | Make an optional request field required, tighten a limit | Breaking |
 | Add a new value to a status list | Depends. Code that handles every known value may fail on a new one. |
+
+A quick test for any change: **picture a partner whose program was written last year and never touched since.** Does it still do the right thing? If you cannot say yes, treat the change as breaking.
+
+A **paisa** is one hundredth of a rupee, so ₹499 is 49,900 paise. Storing money as a whole number of the smallest unit avoids rounding errors.
 
 ## 4. Moving a field in four steps
 
@@ -64,6 +70,8 @@ If a change cannot be cut up, run two contracts side by side. This is **versioni
 | Fixed per account | Set on the partner's first call | Partners do nothing. The server must translate for each old date. |
 
 **Where the model breaks.** Expanding does not help when the meaning of the whole operation changes, such as an order that may now have several payments. Two shapes of the same data can be kept in step. Two different ideas often cannot.
+
+Why not do it in one deploy? Because the partners' code changes on their schedule, not yours. In step 2 an old partner reads `total` and still works. A new partner reads `totalPaise` and works. Neither has to do anything at the same moment as you.
 
 ## 5. Trade-offs and misconceptions
 

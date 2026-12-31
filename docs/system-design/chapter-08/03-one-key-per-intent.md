@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 03 — One key for one intention
 
-> **Chapter 08** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 08** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 After the double charge, PulseShop adds a check. The app sends a random number with each order, and the server looks it up before charging. In testing it works every time. On sale day 14 buyers are charged twice again. In each case the two requests reached different servers within 30 milliseconds.
 
 ## 2. Why must the caller say "this is the same one"?
+
+A coat check gives you a numbered ticket. Ask twice with ticket 57 and the clerk knows it is the same coat. Two people with identical black coats hold different tickets. The ticket names the intention, not the contents.
 
 Two equal orders may be one purchase sent twice or two purchases. Only the buyer's side knows. So the caller has to attach a name to the intention: this tap on "Pay", however many times you hear about it. The server then has something to recognise.
 
@@ -55,19 +57,21 @@ Each server followed the rule. The rule has a gap between looking and saving, an
 
 Saving the key before the charge makes the gap smaller. It is not enough if looking and saving remain two steps, because B can still look between them.
 
-What you need is one step that asks and claims at once: "create this record, and tell me whether I was the one who created it". Exactly one server hears yes. That is an **atomic claim**. Databases offer it, for instance as an insert into a table that permits each key only once.
+What you need is one **atomic** step (one that happens as a single piece, with no other request in the middle) that asks and claims at once: "create this record, and tell me whether I was the one who created it". Exactly one server hears yes. That is an **atomic claim**. Databases offer it, for instance as an insert into a table that permits each key only once.
 
 ![Server A sends create K if absent and hears created, so A may do the work. Server B sends the same and hears already there, so B must not.](../figures/08-03-claim.svg "Asking and claiming are now one step. However close the two requests are, exactly one server hears “created”.")
 
 A second kind of atomic step changes a record that already exists: *replace it only if it still says what I read*. Two clerks both read "locker 5: free". The first clerk's change to "Asha" succeeds. The second clerk's change is refused, because the record no longer says "free". That clerk has to read again.
 
-**Where the model breaks.** The store has to be shared by all servers, and it must give all of them the same answer. A map inside one server protects only that server. So does a cache that may forget a key when memory is short.
+**Where the model breaks.** The store has to be shared by all servers, and it must give all of them the same answer. A map inside one server protects only that server. A shared cache can protect several servers, but if it throws away a live key to free memory, a later retry looks new.
+
+Why did tests pass? A test usually sends one request, waits, then sends the next. The second look-up happens long after the first save, so the gap is never tried. Bugs that need two things at the same moment need a test that sends two things at the same moment.
 
 ## 5. Trade-offs and misconceptions
 
 The claim costs one more write before the real work, and checkout now depends on the store that holds the keys. If that store is unavailable, you can refuse the order or risk a double charge. For payments, refusing is usually the cheaper mistake.
 
-- **The key does not identify the buyer or prove anything.** It only names an attempt. Permission is checked separately.
+- **The key does not identify the buyer or prove anything.** It names one intended action across all of its attempts. Permission is checked separately.
 - **A key made from the content is a trap.** If the key is a fingerprint of cart and amount, a buyer who orders the same thing next week is told that it already happened.
 - **A lock around the check is only as wide as the lock.** One that lives in a single process does nothing for the second server.
 - **B still needs an answer.** B may not do the work, but its caller is waiting. What B should say depends on what the record contains. That is the next Lesson.
@@ -75,7 +79,7 @@ The claim costs one more write before the real work, and checkout now depends on
 
 ## 6. Knowledge Check
 
-1. The app creates the key when the buyer taps "Pay". The buyer sees an error, goes back, changes the delivery address and taps "Pay" again. Same key or new key? Give the reason, and say what your choice does if the first attempt had succeeded.
+1. A buyer changes the delivery address after the first purchase got no reply. Before sending another purchase, what must the app find out about the first? Explain the risk of sending changed data with the old key, and of making a new key at once.
 2. Server A creates the record and then loses power before charging. What does B hear when it tries to claim, and what is wrong with the result?
 3. A test sends the same request twice, one after the other, and sees one charge. Why does this not prove that the incident is fixed? Describe a test that would.
 

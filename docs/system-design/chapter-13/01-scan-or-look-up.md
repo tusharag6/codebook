@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 01 — Read everything or look it up
 
-> **Chapter 13** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 13** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
@@ -19,11 +19,17 @@ PostgreSQL stores table rows in fixed blocks of 8 KiB called **pages**. This sto
 
 When you ask for `email = 'ann@example.com'`, nothing in the heap says where Ann's rows are. The database must look at every row. That is a **full scan**, also called a sequential scan. Its cost follows the size of the table, not the size of the answer.
 
+**KiB** means 1,024 bytes. With rows of about 80 bytes, one 8 KiB page holds about 100 of them. That is the figure section 4 assumes.
+
 An **index** is a second structure that stores chosen column values together with the position of each row. It is like the index at the back of a book. You look up the word, get page numbers, and open only those pages.
+
+The analogy also shows the cost. The publisher had to build the index, it takes pages of its own, and if the book is revised the index must be revised too. A database index is kept up to date on every insert, update and delete.
 
 `CREATE INDEX orders_email ON orders (email);` builds one. Your query stays the same.
 
 ## 3. The model: two costs and one ratio
+
+An **entry** in an index is one stored value with the position of one row, something like `ann@example.com -> page 41, row 7`.
 
 Reading through an index has two parts:
 
@@ -34,13 +40,15 @@ A full scan has one part: read every heap page once.
 
 **Selectivity** describes how much of the table a condition matches. This Lesson writes it as a fraction, matching rows divided by all rows. A condition that matches 20 of 1,000,000 rows is very selective. A condition that matches 300,000 of them is not.
 
+For the two searches in section 4: `20 / 1,000,000 = 0.00002`, or 2 rows in every 100,000. `300,000 / 1,000,000 = 0.3`, or 3 rows in every 10.
+
 The model assumes that the matches are spread evenly through the heap. That can be wrong. If you load orders by date, orders from one day sit next to each other, and even many matches live on few pages.
 
 Pages are read from memory or from disk. PostgreSQL keeps recently used pages in memory. The number of pages touched stays a useful measure either way, because it does not depend on how busy your laptop is.
 
 ## 4. The same index, two questions
 
-**Theoretical estimate.** The table has 1,000,000 orders with 100 rows per page, so 10,000 heap pages. Assume 3 index pages to find the first match and 250 index entries per page.
+**Theoretical estimate.** The table has 1,000,000 orders with 100 rows per page, so 10,000 heap pages. Assume 3 index pages to find the first match and 250 index entries per page, and that the 20 entries for one email sit on the same index page.
 
 | | Orders of one email | All orders with status "delivered" |
 | --- | --- | --- |
@@ -50,6 +58,8 @@ Pages are read from memory or from disk. PostgreSQL keeps recently used pages in
 | Heap pages through the index | at most 20 | nearly all 10,000 |
 | Total through the index | **at most 23** | **about 11,200** |
 | Total for a full scan | 10,000 | **10,000** |
+
+**Reading the table.** The scan costs the same for both questions, because it reads every page whatever you ask for. The index cost changes with the answer. For 20 rows it opens at most one heap page each. For 300,000 rows, at 250 entries per index page, it reads `300,000 / 250 = 1,200` index pages, and then nearly every heap page as well.
 
 Why nearly all pages in the second column? A page holds 100 rows, and each row has a 30% chance of matching. The chance that a page has no match at all is 0.7 multiplied by itself 100 times, which is close to zero. So the index saves no heap pages, and its own pages come on top.
 
@@ -70,6 +80,8 @@ This is why the database decides for each query. The part that decides is the **
 "A scan is always bad." A nightly report that needs most rows should scan. The problem is a scan that reads 1,000,000 rows to return 20, many times per second.
 
 The planner can also be wrong. Its statistics may be old, or two columns may depend on each other in a way it does not know. You will learn to check its estimate against reality in Lesson 04.
+
+**Before adding an index, ask:** which query is slow, how many rows it returns out of how many, how often it runs and how often the table is written. An index earns its place when the query returns a small share of a large table and runs often.
 
 ## 6. Knowledge Check
 

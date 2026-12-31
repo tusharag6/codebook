@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 02 — Where should a request go?
 
-> **Chapter 15** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 15** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
 Support enters seller 407 in the PulseShop console. The old tool asked one database for all that seller’s returns. The new tool asks every database, even though each return has exactly one owner. Adding a machine made every search send another request.
 
 You are given the seller number before sending the query. What else would you need to know to send it to the right place on the first try?
+
+A search that asks every database is not wrong, only expensive. It is what you are left with when the caller cannot tell where the answer lives.
 
 ## 2. Why a routing rule must work twice
 
@@ -27,6 +29,8 @@ Call the collection of possible key values the **key space**. Assume each seller
 | **Hash placement** | A repeatable calculation turns the key into a number, and the number decides | Spreading neighbours apart | Asking for an interval, because it is scattered |
 | **Directory placement** | A stored list names the owner of each key or group | Moving one seller without touching the others | The list must be reachable, kept correct and looked up |
 
+In everyday terms: range placement is an encyclopedia split into volumes A to F, G to M and so on. Hash placement deals cards to players by a fixed calculation. A directory is the list at a building's front desk that says which office each company is in.
+
 Each rule has one detail that people get wrong.
 
 - **Ranges need a rule for the edges.** `[200, 400)` includes 200 and excludes 400. The next interval starts with exactly 400. So every key has one owner, and none has two.
@@ -34,6 +38,8 @@ Each rule has one detail that people get wrong.
 - **Directories get copied.** A program may keep a local copy of the list to save a lookup. During a move that copy is out of date. Decide how the wrong request is noticed.
 
 All three need to know the current owners. All three also need an answer for the moment when the right owner cannot be reached.
+
+**How to choose.** If you often ask for keys in a row, such as one day's orders, ranges keep them together. If writes arrive in key order and would all hit one end, hashing spreads them. If a few large sellers need to be placed by hand, a directory lets you move them one at a time.
 
 ## 4. Trace a point and an interval
 
@@ -49,6 +55,8 @@ All three need to know the current owners. All three also need an answer for the
 
 For ranges, A owns 0 through 199, B owns 200 through 399 and C owns the remainder. For seller 407 each policy identifies one data owner. The directory policy might require an extra request to learn that owner.
 
+**Using each rule for seller 401.** Range: 401 lies between 400 and 599, so C. Hash: the given result is C. Directory: look up 401 in the stored list, which says B. The three layouts are alternatives, so they need not agree with each other.
+
 For the inclusive interval 398 through 401, the range policy needs B and C. The supplied hash placements touch all three. The listed directory entries need A and B. These counts describe distinct data destinations if each can answer for several keys in one request. Counting the actual messages also requires knowing whether the caller groups requests and whether it needs remote routing information.
 
 ![The owners of sellers 398, 399, 400, 401 and 407 under three rules. Range: B, B, C, C, C. Hash: C, A, B, C, A. Directory: A, A, A, B, B.](../figures/15-02-interval.svg "Each colour is one owner. Count the colours inside the dashed box to see how many machines the interval 398 to 401 needs.")
@@ -59,6 +67,8 @@ For the inclusive interval 398 through 401, the range policy needs B and C. The 
 - **No rule splits a single key.** A hash spreads different sellers. A thousand requests for the same seller still go to one owner.
 - **Changing the list moves no data.** Point seller 407 to a new machine before the returns are there, and you get a fast wrong answer.
 - **Choose a key that never changes.** If placement depends on the display name, renaming a shop means moving it.
+
+**Picking the shard key matters more than picking the rule.** A good key appears in the frequent queries, has many different values, spreads the work evenly and never changes. Few keys do all four, so write down which questions become expensive with the one you choose.
 
 ## 6. Knowledge Check
 

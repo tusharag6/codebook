@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 01 — What may a caller rely on?
 
-> **Chapter 06** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 06** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -13,13 +13,34 @@ PulseShop gives a gift partner three web addresses: `/getOrder?id=O42`, `/orderS
 
 ## 2. Why agree on a contract?
 
-An **API**, an application programming interface, is the set of operations one program offers to another. Its **contract** states what a caller may send, what comes back and what each operation promises to change. The chat tool did nothing wrong. HTTP says `GET` only reads, so software everywhere feels free to repeat it, prefetch it or store its answer.
+A restaurant menu is a good picture. It lists what you may order, what you will get and what it costs. You do not walk into the kitchen. The cooks can change how they work, as long as the menu stays true.
+
+An **API**, an application programming interface, is the set of operations one program offers to another. Its **contract** states what a caller may send, what comes back and what each operation promises to change. The chat tool did nothing wrong. HTTP says `GET` only reads, so software everywhere feels free to repeat it, prefetch it (fetch it before anyone clicks) or store its answer.
 
 ![A support agent pastes the cancel link into a chat. The chat tool fetches every link to draw a preview, so it sends GET cancelOrder to PulseShop, and order O42 is cancelled.](../figures/06-01-preview.svg "Every program here followed the rules, except the API that changes something on a GET.")
 
 Once a partner's code depends on a promise, you no longer control when it changes. That makes the contract harder to replace than the code behind it.
 
 ## 3. Resources, methods and representations
+
+### The words in one request
+
+```text
+GET /v1/orders/O42 HTTP/1.1
+│   │
+│   └─ the address: which thing (order O42)
+└───── the method: what to do with it (read)
+```
+
+`/v1/orders` is the **collection** of all orders. `/v1/orders/O42` is one order in it. `v1` is a version label (Lesson 04).
+
+JSON looks like this:
+
+```json
+{ "id": "O42", "status": "placed", "items": [{ "sku": "MUG-1", "quantity": 2 }] }
+```
+
+Curly braces hold an object of named fields. Square brackets hold a list. An **SKU** is the shop's code for one product.
 
 A **resource** is a thing with an address, such as one order. The address names the thing, and the method says what you want done. The server sends back a **representation**, here a snapshot of the order written as **JSON**, a text format for objects, lists, strings, numbers, booleans and null.
 
@@ -39,6 +60,14 @@ The table describes what the method promises. Your code must keep that promise. 
 
 **Limits of the model.** REST is an architectural style with several constraints. One of them is that responses carry links telling the caller what it can do next. Many public APIs described as REST skip that and offer resources over HTTP with sensible methods. This Chapter teaches that common subset and does not claim the full style.
 
+### Safe and idempotent, in everyday terms
+
+- **Safe:** looking at a shop window. Look as often as you like, nothing changes.
+- **Idempotent but not safe:** setting an alarm to 07:00. It changes something, but doing it five times gives the same result as once.
+- **Neither:** dropping a coin in a jar. Every time adds another coin.
+
+This matters because networks fail, and software repeats requests. A method that promises to be harmless when repeated will be repeated.
+
 ## 4. One order, seven exchanges
 
 **Illustrative trace.** The addresses and identifiers are invented.
@@ -56,6 +85,8 @@ The table describes what the method promises. Your code must keep that promise. 
 Row 1 posts to the collection because the server chooses the new identifier. `Location` tells the caller where the result lives. Row 6 models an action as a thing. A cancellation has a time, a reason and perhaps a refund, so it earns an address of its own. A link preview that fetches it now reads a cancellation instead of creating one.
 
 Look at what the request in row 1 leaves out. It carries no prices and no buyer identity in the body. The server obtains both from data it trusts. A field that the server must ignore invites somebody to believe it works.
+
+The three-digit number in each row is the status code (Chapter 02, Lesson 04). `200` means it worked. `201` means it worked and something new exists.
 
 ## 5. Trade-offs and misconceptions
 

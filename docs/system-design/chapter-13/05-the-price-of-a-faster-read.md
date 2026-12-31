@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 05 — Every faster read is paid by a write
 
-> **Chapter 13** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 13** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -13,15 +13,21 @@ After the success of the last weeks, every slow page got its own index. The `pro
 
 One engineer wants to delete indexes. Another wants to store the number of reviews in the product row. Both are asking the same question: who should do the work, the reader or the writer?
 
+Every design in this Lesson is an answer to that question. An index makes writers do a little extra so that readers can skip most of the table. A stored count makes writers add one so that readers need not count.
+
 ## 2. Why a copy is never free
 
 An index is a sorted copy of some columns. A stored count is a copy of an answer. Each one makes a read cheaper because some work was done earlier. That work happens during writes, and it happens every time, whether or not anyone reads the result.
 
 **Write amplification** is the ratio between what you asked to change and what the storage has to write.
 
+A small example: you change one number, the stock of a mug. The database writes a new copy of the row, and perhaps a new entry in each of several indexes. You asked for one change and it made several writes.
+
 ## 3. Two kinds of copy
 
 **Copies the database maintains.** An index is updated in the same transaction as the row, so it never disagrees with the table. Remember from Chapter 12 that PostgreSQL writes a new row version for an update. That new version has a new position. Normally every index then needs a new entry, including indexes on columns that did not change.
+
+An index entry points to a position, so a row that has moved needs to be findable from its new position. That is why an update can cost an entry in every index, although only one column changed.
 
 There is a shortcut, a **heap-only tuple** update, or HOT. A tuple is a row version. PostgreSQL can skip all index entries when both conditions hold:
 
@@ -29,6 +35,8 @@ There is a shortcut, a **heap-only tuple** update, or HOT. A tuple is a row vers
 2. The new version fits on the same heap page as the old one.
 
 A table can reserve space for this with a setting called `fillfactor`. With 90, pages are filled to 90% at first. The price is a table that is about 11% (one ninth) larger.
+
+**Where one ninth comes from.** At 90% full, the same rows need `100 / 90`, about 1.11 times as many pages.
 
 **Copies you maintain.** Storing a fact again to avoid work when reading is **denormalization**. A `review_count` in the product row is an example. The database does not know that it should match the reviews. Someone must update it, and it can drift away from the truth.
 
@@ -40,7 +48,11 @@ Three common ways to keep it in step:
 | Collect changes and apply them in groups through a background job | Seconds behind | A lost or repeated job makes it wrong |
 | Recalculate it on a schedule | Minutes or hours behind | Reads all the source data again |
 
+A **background job** is a program that runs on its own, with no shopper waiting for it. **Drift** means the stored copy and the true answer have come to differ.
+
 A job that adds up 10 seconds of reviews writes the row once, however many reviews arrived.
+
+For a product with 50 reviews a second, that is one write every 10 seconds in place of 500 writes. The price is a number that can be up to 10 seconds old, or older if the job is late.
 
 ## 4. Count both sides
 
@@ -51,6 +63,8 @@ A job that adds up 10 seconds of reviews writes the row once, however many revie
 | Nine indexes, one of them on stock | 1,500 | 1,500 × 9 = 13,500 | 15,000 |
 | Index on stock removed, every update stays on its page | 1,500 | 0 | 1,500 |
 | Index on stock removed, 60% stay on their page | 1,500 | 600 × 8 = 4,800 | 6,300 |
+
+**The third row, step by step.** 60% of the 1,500 updates, 900 of them, stay on their page and need no index entry. The other 600 need a new entry in each of the remaining 8 indexes: `600 × 8 = 4,800`. Add the 1,500 row versions to get 6,300.
 
 Removing one index cut far more than one ninth of the work, because it was the one that blocked the shortcut for all the others. The count ignores the log that PostgreSQL writes for safety, which also grows with every index entry.
 
@@ -70,6 +84,8 @@ On average the stored count wins clearly. Now look at one product that is on tel
 "Denormalization means bad design." It is a trade with written terms: the source of truth, the allowed age of the copy, and the way to repair it. Without those terms it is a bug that has not happened yet.
 
 "Normalized first" is still good advice. An index is often enough, and the database keeps it correct for you. Store a copied fact when you have a measured read that an index cannot make cheap enough.
+
+**How to review an index list.** For each index, name the query or rule it serves. One that serves nothing is a candidate to drop, after the checks above. For one that exists only for a rare report, compare what it costs on every write with what it saves that report.
 
 ## 6. Knowledge Check
 

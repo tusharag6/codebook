@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 02 — Counting in fixed windows
 
-> **Chapter 07** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 07** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 PulseShop now sells its partner API with a promise: 100 requests per minute. The database is sized for that. At 12:01 it slows down anyway. The log shows that one partner sent 200 requests within two seconds, and the limiter allowed every one. The limiter has no bug.
 
 ## 2. Why does "100 per minute" need a definition?
+
+Think of a bus pass that allows 10 rides "per day". Does the day restart at midnight, or 24 hours after your first ride? Both are reasonable. They give different answers to the same rider, so the rule has to say which.
 
 "Per minute" sounds clear until you write code for it. Which minute? The one that started on the clock, or the 60 seconds before this request? The simplest answer costs almost no memory. It also has a surprising consequence, which you should be able to explain before you choose it.
 
@@ -34,6 +36,18 @@ Three details need a decision. A request at exactly 10 seconds belongs to the ne
 
 That last choice makes the promise easy to state: "your quota renews on the full minute". It also means that everybody's quota renews at the same moment.
 
+### How to find a request's window
+
+With windows of 10 seconds that start at 0, divide the time by 10 and drop the decimal part (round down).
+
+```text
+time 7 s    7 ÷ 10 = 0.7    window 0, which covers 0 up to (not including) 10
+time 10 s  10 ÷ 10 = 1.0    window 1, which covers 10 up to 20
+time 23 s  23 ÷ 10 = 2.3    window 2, which covers 20 up to 30
+```
+
+The wait after a refusal is the start of the next window minus the time now.
+
 ## 4. What the boundary lets through
 
 **Illustrative trace.** Now the limit from the incident, 100 per minute.
@@ -55,6 +69,8 @@ Both windows obeyed the rule. The database saw 200 requests in two seconds.
 There is a second effect. Suppose 300 callers have used up their allowance and all of them wait for 12:01:00. They return together. The limiter has turned steady pressure into a wave on every full minute. A small random delay in each caller spreads it. So do windows that start at a different moment for each key.
 
 **Where the model breaks.** The trace has one server, one clock and one place for the count. A clock can also be corrected backwards while the server runs. Then a request may seem to belong to a window that has already ended, and the limiter needs a rule for it.
+
+The reason the burst gets through is that the limiter has no memory across the line. At 12:01:00 it throws the old count away and forgets that 100 requests arrived one second earlier.
 
 ## 5. Trade-offs and misconceptions
 

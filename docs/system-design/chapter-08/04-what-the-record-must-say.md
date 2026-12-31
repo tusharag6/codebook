@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 04 — What the record must say
 
-> **Chapter 08** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 08** · **Phase 1** · **Estimated time**: 40 min
 
 ## 1. PulseShop incident
 
 Each key can now be claimed only once, and double charges stop. New complaints arrive. A buyer whose answer was lost gets "duplicate request" and never learns the order number. A partner used the same key for all of Monday's 80 orders. PulseShop answered 200 for each and shipped one.
 
 ## 2. Why is "seen before" not enough?
+
+A coat check ticket alone is not enough. The clerk also needs to know whether your coat is already hung up, which peg it is on, and whether ticket 57 was for a coat or an umbrella.
 
 A record that only says "this key exists" lets the server refuse a repeat. It does not let it answer one. The caller needs to know what became of the first attempt. The server also needs to notice when a second request with the same key is not a repeat at all.
 
@@ -25,6 +27,8 @@ So the record has to answer three questions. Is the work finished? What was the 
 
 ![A key starts with no record. The first request claims it and it becomes running. When the work ends it becomes completed with a saved answer. A repeat that finds running is told to come back. A repeat that finds completed gets the saved answer. After the expiry the record is gone.](../figures/08-04-states.svg "What a repeat hears depends on the box it finds. After expiry the server has forgotten, and the same key starts fresh.")
 
+A **hash function** turns any text into a short, fixed-length scramble. Change one character and the result looks completely different, and you cannot run it backwards. A **checksum** is a simpler code for spotting damage, and two different texts can easily share one.
+
 **Fingerprint.** Keep something that lets you compare the new request with the first. A **fingerprint** is a short value calculated from the content by a cryptographic hash function such as SHA-256. The same content always gives the same value. Nobody can find two different contents with the same one in practice. A short checksum does not give you that.
 
 ```text
@@ -34,9 +38,18 @@ So the record has to answer three questions. Is the work finished? What was the 
 
 What counts as the same content? If you fingerprint the raw text, a caller that sends the fields in another order appears to have changed its mind. If you first bring the content into one standard form, such harmless differences disappear, and you have more rules to get right. Document which one you chose.
 
+### What one row might hold
+
+| Field | Example while running | Example when finished |
+| --- | --- | --- |
+| Caller and key | partner-17, K | partner-17, K |
+| State | `running` | `completed` |
+| Fingerprint of the request | `9f2c...` | `9f2c...` |
+| Saved answer | none yet | `201`, order O42 |
+
 ## 4. Five requests, one key
 
-**Illustrative trace.** The key is K, the caller is always the same, and saved answers are kept for 24 hours. The statuses follow a draft standard for this header. Other services choose differently.
+**Illustrative trace.** The key is K, the caller is always the same, and saved answers are kept for 24 hours. The statuses follow a draft standard (a proposal not yet final) for this header. Other services choose differently.
 
 | Time | Request | Record before | Answer | Charges |
 | --- | --- | --- | --- | ---: |
@@ -47,7 +60,7 @@ What counts as the same content? If you fingerprint the raw text, a caller that 
 | 10:00:15.0 | cart C8 | completed | 422, key belongs to another request | 1 |
 | next day, 11:00 | cart C7 | expired | the work starts **again** | 2 |
 
-Look at the last row. Records cannot be kept for ever, so each needs an **expiry**. After it, the server has forgotten, and an old retry is a new order. Expiry must be longer than the longest time any caller may still try again. A partner that repeats failed orders on Monday after a quiet weekend needs more than 24 hours.
+Look at the last row. Saved answers cannot be kept for ever, so a **completed** record gets an **expiry**, here 24 hours after it finishes. A record that is still running, or whose outcome is unknown, must keep protecting the key (Lesson 05). Once a completed record expires, the server has forgotten it, and an old retry is treated as a new order. Expiry must be longer than the longest time any caller may still try again. A partner that repeats failed orders on Monday after a quiet weekend needs more than 24 hours.
 
 **Should errors be saved?** It depends on what they say about the effect.
 
@@ -55,7 +68,7 @@ Look at the last row. Records cannot be kept for ever, so each needs an **expiry
 | --- | --- |
 | Refused before any work, such as invalid fields | Do not claim the key at all. The caller fixes the request and sends it again. |
 | A business refusal, such as "card declined" | Save and replay it. A new try with another card is a new intention. |
-| The work certainly did not happen | Release the key, so that a retry can do it |
+| The attempt stopped before any effect, with no final business answer | Release the key, so that a retry can do it |
 | Nobody knows whether it happened | Keep the key. Lesson 05 deals with it. |
 
 **Where the model breaks.** All rows assume that the record and the reality agree. The record says `completed` because a line of code ran after the charge. If that line never runs, the record is wrong.
@@ -76,7 +89,7 @@ Look at the last row. Records cannot be kept for ever, so each needs an **expiry
 
 ## 7. Micro-exercise
 
-Write the record for a gift card purchase: its fields, and the value of each while running and after completion. Then answer four requests with it: a repeat after one second, a repeat after a minute, the same key with a higher amount, and a repeat after expiry. State the status of each and why it helps the caller.
+A gift card purchase starts at second 0, succeeds at second 8 with status 201, and its saved answer lasts 24 hours from then: write the record while running and after completion, then say what each of these callers hears and why: a repeat at second 60, a request with a higher amount at second 70, and identical retries exactly 24 hours and exactly 24 hours plus 9 seconds after the original start; draw the expiry boundary before deciding.
 
 ## 8. Feedback and correction
 

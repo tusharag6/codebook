@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 03 — What ACID and BASE promise
 
-> **Chapter 12** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 12** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
 A payment service stops in the middle of a gift card purchase. The buyer's balance went down by $40. The new gift card does not exist. Support asks engineering, "Isn't the database supposed to be ACID?" It is. The application sent the two changes separately, so the database kept its promise about each one alone.
 
 A promise helps only when you know exactly what it covers.
+
+A gift card purchase is two changes: lower one number, and add one new record. Each is small. The trouble is the moment between them.
 
 ## 2. Why name the promises
 
@@ -26,6 +28,8 @@ COMMIT
 
 **COMMIT** asks the database to make the whole group permanent. **ROLLBACK** asks it to forget the whole group. ACID is a list of four promises about such groups.
 
+Until COMMIT, the changes are **provisional**. In PostgreSQL, other transactions do not see them. If the program loses its connection first, the database rolls them back on its own.
+
 ## 3. Four promises and their edges
 
 **Atomicity**: all changes in the group happen, or none do. If the process stops before COMMIT, the $40 comes back. *Edge:* it covers this database only. An email sent in the middle stays sent.
@@ -36,9 +40,15 @@ COMMIT
 
 **Durability**: after the database reports a commit, the changes survive a crash. PostgreSQL does this by writing a log of changes to disk before it answers. *Edge:* it depends on settings and on the disk keeping its word. It does not protect you from a deleted disk or a mistaken `DELETE`. That needs backups that somebody has restored at least once.
 
+A **log** here is a file that the database only adds to at the end. After a crash it reads the log to restore confirmed changes. Chapter 13, Lesson 06 shows how.
+
 **BASE** stands for Basically Available, Soft state, Eventual consistency. It describes systems that answer from whichever copy they can reach and let the copies agree later. **Eventual consistency** means that if writes stop, all copies end up equal. It says nothing about how long that takes or what a reader sees meanwhile.
 
+Word by word: **basically available** means the system tries to give an answer even when parts of it are failing. **Soft state** means that a copy may change later without a new request from you, because updates are still arriving. A **copy** (also called a replica) is a second stored version of the same data on another machine or in another system.
+
 ACID describes promises about a transaction. BASE describes a tendency in design. They are not two ends of one scale, and BASE is not a precise guarantee you can test. One system can commit locally with ACID transactions and feed copies that lag behind.
+
+**An example of each on one shop.** Taking payment uses an ACID transaction: the balance and the gift card change together. The "number of people viewing this item" leans towards BASE: each server may show a slightly different figure for a few seconds, and nobody is harmed. The choice is made per operation, by asking what a wrong or old answer would cost.
 
 One more trap: the C in ACID is about declared rules. "Consistency" between copies of data is a different subject, and you will meet it in Module 4.
 
@@ -53,7 +63,11 @@ Balance starts at $100. The purchase costs $40. Assume one database, default Pos
 | After COMMIT was reported | $60 | present | Durability |
 | After COMMIT, before the email is sent | $60 | present | The email was never part of the promise |
 
+Read each row as "stop here, restart, look at the data". The two changes always appear together or not at all. No row shows a balance of $60 without a card.
+
 Row 2 is the uncomfortable one. The data is fine. The caller has lost the answer. Chapter 08 gave you the tool for that: an idempotency key, so asking again is safe.
+
+Why can the caller not tell? The commit and the reply are two separate events. If the connection drops between them, the program sees an error whether or not the commit happened. Assuming "error means it did not happen" leads to charging twice on a retry.
 
 ![A transaction runs from BEGIN to COMMIT and contains the balance change and the new gift card. The email is sent later and outside. A crash before COMMIT gives 100 dollars and no card. A crash after it gives 60 dollars and the card.](../figures/12-03-boundary.svg "Theoretical example. Left of the blue strip a crash undoes both changes. Right of it both stay. The email is on its own.")
 
@@ -66,6 +80,8 @@ Some databases let you answer before the log reaches the disk. That is faster an
 "BASE means the data may be wrong forever" is too harsh, and "eventual means a few milliseconds" is too kind. Ask for the measured lag and for what the screen does during it.
 
 "Wrap everything in one big transaction" has a cost. A transaction holds a database connection, and often locks, until it ends. In Chapter 03 you saw what long leases do to a pool. Never wait for a payment provider or a person inside a transaction.
+
+**Before you say a system is safe, ask four questions.** Which changes are in one transaction? Which rules does the database itself check? Which isolation level runs? What happens to work outside the database, such as an email or a call to a payment company, if the process stops halfway?
 
 ## 6. Knowledge Check
 

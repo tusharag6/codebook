@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 02 — An error the caller can act on
 
-> **Chapter 06** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 06** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -13,13 +13,36 @@ The mobile app shows "Order placed!" to 212 buyers who have no order. The figure
 
 ## 2. Why standardise failure?
 
+Think of returning a form at an office. "No" is useless. "Box 3 is empty, fill it in and come back" tells you what to do. "The office is closed for lunch, come back in an hour" tells you something different. An error response should do the same job.
+
 Success has one shape per operation. Failure can come from the network, the proxy, your validation, a business rule or a crash. If each one looks different, every caller writes fragile guesses. A caller needs to answer three questions quickly. Did anything happen? Should I try again? What do I tell the person in front of me?
 
 ## 3. Two layers, one story
 
+A status code is like the colour of a light: anyone can react to it without reading anything. The body is the note attached to it.
+
+| Family | Who has the problem | Example |
+| --- | --- | --- |
+| 2xx | Nobody, it worked | `201` created |
+| 4xx | The request | `422` a field is invalid |
+| 5xx | The server side | `503` cannot cope right now |
+
+### The codes this Lesson uses
+
+| Code | Plain meaning |
+| --- | --- |
+| 400 | I cannot even read this |
+| 404 | Nothing at this address |
+| 405 | This address does not accept that method |
+| 409 | Your request clashes with how things are now |
+| 415 | I do not accept this format |
+| 422 | I read it, but some values are not acceptable |
+| 500 | Something broke on my side |
+| 503 | I cannot serve you right now |
+
 The **status code** is the layer that generic software understands. Proxies, caches, HTTP libraries and dashboards read it without knowing your business. Codes in the 400s say the request cannot be served as sent. Codes in the 500s say the server failed or could not cope.
 
-The body is the layer your callers' code reads. An **envelope** is one agreed wrapper used for every failure. RFC 9457 defines one called **problem details**, sent with the content type `application/problem+json`. Its standard members include `type`, an address that identifies the kind of problem, `title`, a short summary, and `status`. You may add members, and callers must ignore any they do not recognise.
+The body is the layer your callers' code reads. An **envelope** is one agreed wrapper used for every failure. **RFC 9457** (an RFC is a published technical document, in a series that includes the internet standards) defines one called **problem details**, sent with the content type `application/problem+json` (the `Content-Type` header names the format of the body). Its standard members include `type`, an address that identifies the kind of problem, `title`, a short summary, and `status`. You may add members, and callers must ignore any they do not recognise.
 
 Keep three audiences apart.
 
@@ -65,7 +88,9 @@ D  valid, server overloaded                  503  /problems/overloaded   Retry-A
 | D | No, if your contract promises that refusal happens before work starts | Wait at least the stated 2 seconds, then retry. |
 | 500, or no reply at all | **Unknown** | Do not assume. Chapter 08 makes this case safe. |
 
-`Retry-After` carries a whole number of seconds, zero or more, or an HTTP date. The last row is the one that costs money. A 500 may come from code that failed after the order was stored. The status tells you the server had a problem, and says nothing about how far it got.
+`Retry-After` carries a whole number of seconds, zero or more, or an HTTP date (such as `Wed, 21 Oct 2026 07:28:00 GMT`). The last row is the one that costs money. A 500 may come from code that failed after the order was stored. The status tells you the server had a problem, and says nothing about how far it got.
+
+The test for each row is: could a program decide what to do from the status and `type` alone, without reading English? For rows A to D it can. For the last row it cannot know what happened, only that it does not know.
 
 ## 5. Trade-offs and misconceptions
 
@@ -83,7 +108,7 @@ D  valid, server overloaded                  503  /problems/overloaded   Retry-A
 
 ## 7. Micro-exercise
 
-A partner uploads a delivery window that ends before it starts, for an order that has already shipped. Write the full error response for PulseShop's first refusal, including status, type, title, request identifier and the JSON Pointer of each wrong field. Then explain why you check that condition before the other one.
+A partner sends `{"window":{"start":"15:00","end":"14:00"}}` for an order that has already shipped; the field contract requires `end` to be later than `start` and assigns a reversed range to `end`, and the shipment rule forbids changes after shipping: using the check order in section 3, write the first error response, with status, type, title, request identifier and JSON Pointer, and explain why the caller hears about that problem first.
 
 ## 8. Feedback and correction
 

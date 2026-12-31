@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 02 — What multiplies when parts wait for each other?
 
-> **Chapter 25** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 25** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -15,9 +15,15 @@ PulseShop checks delivery addresses with an outside service. It slowed down for 
 
 A **timeout** is how long a caller waits before it gives up. A **retry** is another try after a failure. A **queue** holds work until someone is free. You tested each of them alone in earlier Chapters.
 
+Each of them is sensible: a timeout stops endless waiting, a retry repairs a passing fault and a queue smooths a burst.
+
 Put one behind the other and their numbers stop being separate. Tries multiply across layers. Waiting adds up along the path. A caller that gives up does not stop the work behind it. So limits must be chosen for the whole path, not part by part.
 
+A restaurant shows it. A waiter who asks again whenever a dish is late gives the kitchen two orders for one meal. The kitchen gets slower, so more dishes are late, so more orders are repeated.
+
 ## 3. Three calculations for any chain
+
+A **layer** is one step in the path of a request. In a chain where a page calls an app and the app calls a service, each of the three is a layer.
 
 **1. Worst time of a layer.** Tries × timeout, plus the pauses between tries. Compare it with the patience of the layer in front. A layer that can outlast its caller will do work nobody is waiting for.
 
@@ -25,7 +31,11 @@ Put one behind the other and their numbers stop being separate. Tries multiply a
 
 **3. Age of the work.** Items waiting ÷ items finished per second. This tells you how old an item is when its turn comes. If that age is above the caller's patience, the service is busy with answers that arrive too late.
 
+With invented numbers: a layer with 3 tries of 1.5 s can take 4.5 s. Two such layers, 3 tries each, give `3 × 3 = 9` calls. With 1,000 items waiting and 500 finished a second, an item that joins now waits about 2 s.
+
 The third one needs a name. **Throughput** counts finished work. **Goodput** counts finished work that someone still wanted. An overloaded service can show full throughput and zero goodput. Its own dashboard then looks healthy.
+
+Picture a kitchen that cooks flat out for tables whose guests have already left. The cooks are busy, the plates come out, and nobody is fed.
 
 These are upper bounds and averages. They assume every try uses its full timeout, no layer cancels work behind it, and finishing speed is constant. Real traffic is usually milder than the bound. It reaches the bound at the worst time, because failures make all callers retry together.
 
@@ -47,13 +57,21 @@ Follow one click while the service answers nobody in time.
 - Amplification is 3 × 3 = 9 calls for one click.
 - Between second 4 and 4.5, three app runs work for one person.
 
+For the first try alone, the app calls the service at 0, 1.5 and 3.0 s. The page stops listening at 2 s, so most of that work serves nobody.
+
 Now the crowd. At 200 clicks per second a healthy service sees 200 calls/s, well below 500. While it is slow, one click can cause up to 9 calls, so demand approaches 1,800 calls/s. The queue grows by up to 1,300 every second.
 
+The 1,300 is what arrives minus what is finished: `1,800 − 500 = 1,300`, the same subtraction you used for a backlog in Chapter 17.
+
 After three seconds at that rate, 3,900 calls wait. At 500 per second the newest one is 7.8 s old when it is served. Its app call gave up after 1.5 s. The service works flat out and every answer goes to someone who has left. Those callers retry, which keeps the queue full. The first cause has gone, and the overload feeds itself. That is why twenty minutes followed two.
+
+The two calculations are `1,300 × 3 = 3,900` calls and `3,900 ÷ 500 = 7.8` seconds.
 
 A failure that continues after its trigger has gone is called **metastable**. Restarting one part rarely helps. The load has to fall below what the slowest part can finish, and stay there until the old work has cleared.
 
 **What a budget looks like.** Start from the person. Decide how long they should wait, then hand each layer a share and a maximum number of tries. Write the total amplification beside it. A chain is ready when no layer can outlast the one in front of it, and when the worst demand still fits the last layer or is refused early.
+
+The time budget is like a household budget: the shares must not add up to more than the total. Tries are different, because they multiply across layers.
 
 ## 5. Trade-offs and misconceptions
 

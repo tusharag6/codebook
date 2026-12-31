@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 03 — Turning pages while the list moves
 
-> **Chapter 06** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 06** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 A partner copies PulseShop's orders every night, 100 at a time. During a sale its report counts some orders twice, and one large order is missing. The request for page 900 also takes seconds, while page 1 is instant. The partner's code has no bug. It asked for page 1, then page 2, then page 3.
 
 ## 2. Why is "the next page" ambiguous?
+
+Think of reading a long chat on your phone. It loads a screenful, then more as you scroll. Meanwhile new messages keep arriving.
 
 Returning two million orders in one response would take too long and fill memory at both ends. So a list is split into pieces, which is called **pagination**. A caller reads one page, thinks for a moment and asks for the next.
 
@@ -40,7 +42,13 @@ If the database has an **index** on the sort order, a sorted structure in which 
 
 The marker must name a single place. Suppose orders sort by creation time and two share 12:00:05. "After 12:00:05" could skip one of them. Add a unique value, such as the order number, and compare both.
 
-Callers should treat the marker as a meaningless string. That is called an **opaque** cursor, and it lets you change what is inside. Encoding it does not hide or protect it. Check it like any other input.
+Callers should treat the marker as a meaningless string. That is called an **opaque** cursor, and it lets you change what is inside. The marker above is **base64**, a way of writing data as letters and digits, of `{"t":1700,"id":8}`. Encoding it does not hide or protect it. Check it like any other input.
+
+### Offset and cursor, as a book
+
+**Offset** is "skip 200 lines, then read 100". **Cursor** is a bookmark: "carry on after this sentence". If someone adds a paragraph to the front of the book, the line count now points somewhere else. The bookmark still sits beside the same sentence.
+
+An index is like the index at the back of a book: it lets you find an entry without reading every page.
 
 ## 4. The same walk, twice
 
@@ -53,6 +61,17 @@ Now suppose order 10 had been deleted instead. Offset 3 would start at 6. Order 
 **Theoretical estimate.** At page 900 with 100 rows each, offset asks the database to step over 89,900 rows to return 100. This counts rows only. Real time depends on indexes, memory and row size, and must be measured.
 
 **Where the model breaks.** A cursor is not a frozen copy of the list. This walk never shows 11 and 12, because they arrived in front of it. If the sort uses a value that changes, such as the last update, a row can jump across the marker. It is then seen twice or not at all. A sync job should match rows by order number, so that receiving one twice does no harm.
+
+Follow the offset walk by hand:
+
+```text
+page 1, newest first:        10  9  8            (offset 0, take 3)
+orders 11 and 12 arrive
+list is now:                 12 11 10  9  8  7 ...
+page 2: skip 3 (12 11 10):    9  8  7
+```
+
+Orders 9 and 8 were already on page 1. The cursor walk asks "what comes after order 8?" and gets 7, 6, 5.
 
 ## 5. Trade-offs and misconceptions
 

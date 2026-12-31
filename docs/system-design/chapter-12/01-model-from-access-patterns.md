@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 01 — Shape data around the questions
 
-> **Chapter 12** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 12** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
@@ -17,7 +17,13 @@ The same week, a seller renamed their shop. The new name appeared on half of the
 
 A database stores **records**, groups of named values that belong together. The hard decision is which values belong in which record. You can answer it only when you know what the application asks for.
 
+A **database** is a program that keeps data and finds it again for other programs. In the incident, the receipt page asked it for the product and showed whatever price it held today.
+
 An **access pattern** is one read or write the application performs, written down with its input, its result and how often it happens. "Show a product" is too vague to design for. This is an access pattern: "given a product ID, return the title, the price, the shop name and the 10 newest reviews, 400 times a second."
+
+Each part of that sentence affects the design. The **input** says what you already know when you ask. The **result** says which facts must be gathered. The **frequency** says how much it matters if gathering them is slow.
+
+Writing the list is mostly a matter of walking through the screens. A product page reads a product and its reviews. A checkout writes an order. A seller's settings page writes a shop name, rarely. A monthly report reads thousands of orders, once. The same data serves all four, but their sizes and frequencies differ so much that they pull the design in different directions.
 
 Without that list, people copy the shape of a screen or the shape of a class. Both change more often than the facts underneath.
 
@@ -30,6 +36,8 @@ shops     { id: "s7", name: "Oak & Co" }
 products  { id: "p1", title: "Lamp",  shop: "s7" }
 products  { id: "p2", title: "Shelf", shop: "s7" }
 ```
+
+Read the records like this. Each line is one record in a named group. `shop: "s7"` does not contain the shop. It only says which shop record to look up, much as a library card gives a shelf number instead of holding the book.
 
 Renaming the shop changes one record. Showing a product with its shop name needs two records.
 
@@ -50,7 +58,18 @@ Three questions decide most cases:
 2. **Does the nested part have a limit?** Five delivery options fit inside a product. An unlimited list of reviews makes the record grow with every review, and every read carries the growth.
 3. **Is it the same fact or a copy taken at a moment?** The current price belongs to the product. The price paid belongs to the purchase. They were equal once. They are different facts, so storing both is not duplication.
 
+A copy taken at a moment is often called a **snapshot** of the value. (Lesson 05 uses the same word for something related: the state a transaction is allowed to see.)
+
 The third question explains the receipt. The purchase needed its own price, because history must not follow the catalog.
+
+**The incident, redrawn.** The order line should record what was agreed when the buyer paid:
+
+```text
+products     { id: "p1", title: "Lamp", price: 49 }
+order_lines  { order: "o88", product: "p1", title: "Lamp", pricePaid: 35 }
+```
+
+The product's price can change tomorrow. The order line must not. Keeping the title too means the receipt still reads correctly if the seller renames the product.
 
 This model assumes you can list the important access patterns. A new product with unknown questions should favor the shape that is easiest to change, which is usually the normalized one.
 
@@ -62,6 +81,8 @@ This model assumes you can list the important access patterns. A new product wit
 | --- | --- | --- | --- |
 | Reference to the shop | 2 | 800 | 1 |
 | Shop name embedded | 1 | 400 | 3,000 |
+
+**Where the numbers come from.** With a reference, one page view reads the product and then the shop, so `400 × 2 = 800` record reads per second. With embedding it reads one record, so 400. A rename writes one shop record in the first shape and each of the 3,000 product records in the second.
 
 The embedded shape saves 400 record reads every second. It costs 2,999 extra writes twice a year. On count alone it wins easily.
 
@@ -78,6 +99,8 @@ The count tells you what a shape costs. The business rule tells you whether the 
 "The database will tell us when a copy is stale" is false. An old copy is a perfectly valid value. Nothing looks broken until a person compares two screens.
 
 Many real systems do both. They keep one normalized record as the **source of truth**, the copy that wins any disagreement, and build embedded copies from it for busy reads. That works when someone has written down how each copy is refreshed and how old it may be.
+
+**A way to decide, in order.** First list the reads and writes and how often each happens. Start normalized. Then, for a read that is measured to be too slow or too frequent, copy the one or two facts it needs, and write down who updates the copy and how old it may be. Copies added without a measured reason are cost with no known benefit.
 
 ## 6. Knowledge Check
 

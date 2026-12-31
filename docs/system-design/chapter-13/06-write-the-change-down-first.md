@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 06 — Write the change down first
 
-> **Chapter 13** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 13** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. The order that was not in its page
 
@@ -13,9 +13,13 @@ At 14:32 the power fails in the building that hosts the PulseShop database. Befo
 
 The engineer expects a lost sale. The database starts, works for a few seconds, and shows a stock of 4. Nobody touched it. Where was the sale?
 
+The answer depends on knowing that "the database" is more than the table pages on disk. There is a second file, and this Lesson is about it.
+
 ## 2. Why not simply save the page?
 
 Lesson 01 said that recently used pages stay in memory. Changes happen there too, and memory is empty after a power cut. So before the database says "confirmed", something must reach storage that keeps its contents without power. Forcing data there is called a **flush**. The operating system function for it is often `fsync`.
+
+Writing to disk in the ordinary way may only hand the data to the operating system, which keeps it in memory for a while. A flush asks for it to be on the disk before the call returns.
 
 The obvious plan is to flush every changed page before replying. Take one order that changes a heap page and three index pages. That has two problems:
 
@@ -26,6 +30,8 @@ The obvious plan is to flush every changed page before replying. Take one order 
 
 A database therefore keeps a second file, a **write-ahead log**, or **WAL**. It is a list of small records such as "on page 812, the mug's stock becomes 4". Records are only added at the end, and each has a position number. Chapter 12 called this "a log of changes". It is not the text log that you read when you debug.
 
+Think of a shop's day book. Each sale is written on the next free line at once. The tidy stock cards are updated later. If the cards are lost or out of date, you can rebuild them from the lines.
+
 Two rules make it work:
 
 1. A changed page may go to disk only after its log records are flushed.
@@ -33,7 +39,11 @@ Two rules make it work:
 
 The page itself can wait in memory. The database writes it at a quieter moment, and one write then covers all the changes that the page collected.
 
+Suppose one page of stock counts is changed by 200 orders in a minute. The log receives 200 small records, one after another at the end of the file. The page itself can be written to disk once, with the final counts.
+
 After a crash, the database reads the log from a known point and repeats the changes that the pages missed. This is **replay**. Each page carries the position of the last record applied to it, so replay can skip what the page already contains.
+
+Replay is safe to do twice. A page that already contains record 43 says so, and the record is skipped.
 
 Where does replay start? From time to time the database notes the current position in the log and then flushes every page that was changed before it. When all of them are on disk, this **checkpoint** is complete. Replay can start at the noted position and never needs to go further back.
 
@@ -49,6 +59,8 @@ The log ended like this. All five records had been flushed.
 | 43 | Order B: mug stock 5 → 4 |
 | 44 | Order B: commit |
 | 45 | Order C: chair stock 3 → 2 |
+
+**How to read the log.** Each order has one record for its change and, if it finished, a later commit record. Order C has a change and no commit record.
 
 ![The log holds records 41 to 45 with a checkpoint after 42. The pages on disk contain the lamp at 8, the mug still at 5 and the chair still at 3. Replay starts at 43.](../figures/13-06-replay.svg "The pages on disk are old. The log is ahead of them, and that is allowed.")
 
@@ -73,6 +85,8 @@ Order B was confirmed and survives. Order C was never confirmed and leaves no vi
 - **The disk survives.** A log on a destroyed disk replays nothing. Chapter 14 sends the log to a second machine.
 
 A `DELETE` without a `WHERE` is logged and replayed as faithfully as any sale.
+
+**What "confirmed" should mean to you.** When you build a service on a database, "saved" on the screen should come after the database reports the commit, not before. Anything you tell a user earlier is a promise the log has not yet made.
 
 ## 6. Knowledge Check
 

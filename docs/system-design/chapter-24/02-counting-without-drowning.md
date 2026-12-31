@@ -5,17 +5,21 @@ mdx:
 
 # Lesson 02 — Count without drowning
 
-> **Chapter 24** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 24** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
 An engineer wants to find failed orders quickly and adds the order number to the checkout counter. It works well for two days. During the evening sale the metrics server runs out of memory and restarts in a loop. PulseShop now has a sale, a problem and no charts.
+
+A counter is a number that the program adds to each time something happens. The **metrics server** is a separate program that collects such numbers from the app and draws charts from them.
 
 ## 2. Why not count log lines?
 
 You could answer "how many checkouts failed per minute" by searching the logs. At 2,000 requests per second that search reads millions of lines for every chart, every time it refreshes.
 
 A metric does the sum in advance. The program keeps a running total in memory. Every 15 seconds a metrics server collects that one number, however many requests were behind it. The saving is large, and it has a price. Once events are added together, you can only split them by the labels you chose beforehand.
+
+It is the difference between a turnstile's counter and a list of every person who walked through it. The counter is tiny and fast to read, and it cannot tell you who they were.
 
 ## 3. A series for every combination
 
@@ -29,9 +33,13 @@ Here is one copy of the app, read once per minute.
 | 10:01 | 1,500 | 300 | 5 per second |
 | 10:02 | 40 | at least 40 | at least 0.7 per second |
 
+Between 10:00 and 10:01 the total grew by `1,500 − 1,200 = 300`, and `300 ÷ 60 s = 5` per second.
+
 The total cannot really have dropped. The program restarted. Tools that read counters recognise this and count from zero again. The failures between 10:01 and the restart were never collected.
 
 A rate alone does not show whether 5 per second is serious. Divide it by the rate of all checkouts. At 250 checkouts per second, 5 failures are 2%.
+
+So most useful failure charts show a **ratio**: failed checkouts divided by all checkouts, over the same stretch of time.
 
 A **label** is a named part of a metric that lets you split it.
 
@@ -43,9 +51,15 @@ checkouts_total{outcome="ok",     region="us"}   20,077
 
 Each distinct combination of label values is stored separately and is called a **time series**. The number of combinations is the metric's **cardinality**. Adding a label multiplies it. Adding a label with unlimited values multiplies it without limit.
 
+Picture a spreadsheet with one row for each combination. A column with 2 possible values doubles the number of rows. A column with 100,000 possible values multiplies it by 100,000.
+
 So a label needs a short list of values that you know in advance. A visitor must not be able to create new ones. Text from outside that is not on the list can be counted under one shared value such as `other`.
 
+Good labels: route, outcome, region. Bad labels: order number, user ID, email address, full search text.
+
 **Assumptions and limits.** Multiplying the list sizes gives the largest possible number. Combinations that never happen cost nothing. In many systems each running copy of the app also adds its own set, because the collector labels every number with the copy it came from.
+
+A **collector** is the program that fetches the numbers from each copy, here the metrics server.
 
 ## 4. Do the multiplication first
 
@@ -57,11 +71,17 @@ So a label needs a short list of values that you know in advance. A visitor must
 | + region (3) | 180 | 3,600 | 14.4 MB |
 | + browser version (200) | 36,000 | 720,000 | 2,880 MB |
 
+**Reading a row.** 12 routes times 5 status groups is 60 combinations. Twenty copies of the app make `60 × 20 = 1,200` series, and `1,200 × 4 KB = 4,800 KB`, which is 4.8 MB.
+
 One harmless-looking label turned 14 MB into almost 3 GB.
+
+Note what multiplied what: `14.4 MB × 200 = 2,880 MB`. The new label did not add 200 series. It made 200 versions of every series that was already there.
 
 ![Bar chart of metrics memory. Route and status need 4.8 megabytes, with region 14.4, with browser version 2,880.](../figures/24-02-series.svg "Theoretical estimate. The first two bars are really there. Each label multiplies everything before it.")
 
 The order number is a different kind of problem. PulseShop takes 40,000 orders per day, and each creates a series that will never be updated again. That is 40,000 new series per day, or 160 MB, for a single metric. The sale brought 600,000 orders in one evening. At the same assumption that is 2,400 MB.
+
+The calculation is `40,000 series × 4 KB = 160,000 KB`, which is 160 MB.
 
 ## 5. Trade-offs and misconceptions
 

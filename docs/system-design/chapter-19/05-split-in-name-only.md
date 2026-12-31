@@ -5,11 +5,13 @@ mdx:
 
 # Lesson 05 — Four services that can only move together
 
-> **Chapter 19** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 19** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
 The fix for Friday's outage is ready in the stock service. It cannot be released. It needs a new column. The orders service writes to the same table, the labels service reads it, and checkout uses a shared library that must have the same version everywhere. All four services are released together at midnight. Before the split, that was one release.
+
+A **library** is code that several programs include. A **pipeline** is the automatic chain of steps that tests and releases one of them.
 
 ## 2. Why is this worse than one application?
 
@@ -21,15 +23,19 @@ A **distributed monolith** is a system that is split into services but still beh
 
 Two parts are **coupled** when a change or a failure in one forces something in the other. Some coupling is normal, or the parts would not form a system. The question is how much, and of which kind.
 
+Two people tied together at the ankle can still be called two people, but neither can walk off alone. The signs below are ways of finding the rope.
+
 | Sign | A question you can answer with data |
 | --- | --- |
-| Releases go together | How many of the last 20 releases touched more than one service? |
+| Releases go together | Of the last 20 releases that touched either of two services, how many had to include both? |
 | Shared tables | How many services write to each table? |
 | Long chains of waiting calls | How many services must answer before the buyer does? |
 | Failures go together | When one service stops, which others still do useful work? |
 | Shared code that must match | Can two services run different versions of the common library? |
 
 One bad answer is no disaster. Several together, for the same pair of services, tell you that the line between them is in the wrong place.
+
+Apply the questions to PulseShop. Releases: checkout, orders, stock and labels go out together at midnight. Tables: orders and stock both write one, and labels reads it. Waiting calls: checkout, orders, stock and suppliers must all answer before the buyer does. Failures: a slow supplier stopped checkout. Shared code: one library that must match. Five signs out of five point the same way.
 
 A good line follows the business, not the technology. "Everything about orders" is a candidate. "All database code" is not, because every feature would cross it. Two rules help:
 
@@ -46,6 +52,8 @@ Look at what the last 20 releases show. These numbers are synthetic.
 | orders and labels | 12 of 20 | labels reads `orders` | no, a label may follow later |
 | stock and suppliers | 2 of 20 | none | no |
 
+**Reading the table.** `17 of 20` means that 17 of the last 20 releases that touched either service had to include both. The last column asks whether the two facts must be saved together, in one transaction, or whether one may follow a little later.
+
 The three pairs need three different answers.
 
 ![Before, the buyer waits for checkout, orders, stock and suppliers in a chain, and labels reads the orders table. After, the buyer waits only for checkout and for orders with reservations inside. An event order.placed goes to labels, which keeps its own copy, and to suppliers.](../figures/19-05-redraw.svg "Orange is what the buyer waits for. Four boxes became two, and labels no longer reaches into a table it does not own.")
@@ -54,9 +62,9 @@ The three pairs need three different answers.
 - **Labels keeps its own copy.** The event carries the address and the items. Labels no longer reads a foreign table, so orders can change its columns. The cost of this design is that the copy may be a few seconds old.
 - **Suppliers listens.** The buyer no longer waits for it.
 
-Five services became four, and the buyer waits for two of them instead of four. The number of services went down and the independence went up.
+Counting checkout, five services became four, and the buyer waits for two of them instead of four. The number of services went down and the independence went up.
 
-Now test the new line with a change that is likely. "Gift orders need a second address on the label." Orders adds an optional field to the event, and labels reads it later. Two releases, on two different days, in either order that Chapter 18 allows. That is the independence the team wanted.
+Now test the new line with a change that is likely. "Gift orders need a second address on the label." Orders adds an optional field to the event, and labels learns to read it. These are two releases, on two different days, in either order that Chapter 18 allows. Buyers are offered gift orders only after both are out, because an old label worker would ignore the second address. That is the independence the team wanted.
 
 ## 5. Trade-offs and misconceptions
 

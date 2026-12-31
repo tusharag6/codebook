@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 04 — When a catalog scan pushes shoppers out
 
-> **Chapter 10** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 10** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -15,9 +15,15 @@ Before asking for more memory, test how different replacement rules treat an ite
 
 ## 2. Why recent and frequent can disagree
 
+Lesson 02 chose what to remove by one clue: when it was last used. That clue can mislead. This Lesson compares it with other clues on the same requests.
+
+A **policy** here is the rule that picks what to remove when room is needed. An **export** is a job that copies data out, in this case every product, one by one.
+
 A **scan** is a pass through a series of distinct items, often without immediate reuse. **Scan resistance** describes how well a cache keeps useful items during such a pass. The cost appears most clearly when the original audience returns. Measuring only the first lookup of each export item can hide the difference between policies.
 
 **Frequency** counts uses during a defined period. A product requested 100 times before lunch and never since can have high frequency and poor recency. A newly released item might lead in recency after a single request. Which one earns space depends on what happens next.
+
+**The morning in numbers.** Suppose the cache holds 3,000 cards and the export reads 100,000 products once each. Far more new names pass through than the cache can hold. Under LRU, by the end of the export the residents are mostly the last products it read, and shoppers' favourites are gone unless shoppers touched them very recently. The first shopper for each favourite then causes a database read. This is an estimate with invented sizes.
 
 ## 3. Give each policy the same evidence
 
@@ -29,6 +35,15 @@ Use a count limit and admit every miss. All items have equal size and cost the s
 - **TTL alone** lets an item become ineligible with age. It does not rank still-eligible residents when demand exceeds memory. To compare it at the same hard limit, also specify what a full cache does with the next fill.
 
 An LFU count measures requests rather than saved work. A cheap lookup and an expensive computation contribute equally here. Keep this simplification visible when making a recommendation.
+
+**The clues in one table.**
+
+| Policy | What it remembers | Its guess |
+| --- | --- | --- |
+| FIFO | When each item came in | Newer arrivals are more useful |
+| LRU | When each item was last used | What was just used will be used again |
+| LFU | How often each item was used | What was popular stays popular |
+| TTL alone | How old each copy is | Age limits how long a copy is trusted, not what to remove for room |
 
 ## 4. Replay one short scan three ways
 
@@ -50,7 +65,9 @@ Now an export reads D, E and F once each. Then two shoppers return for A and B. 
 | A | D | D | Hit |
 | B | E | E | Hit |
 
-At the E request, D has one use. LFU compares it against A with three and B with two. LRU instead sees D as the most recent item. During the export each policy causes three origin loads. The two return visits add two loads under FIFO and LRU and zero under this LFU convention.
+Before D, the counts are A=3, B=2 and C=1, so D replaces C and starts at one. At the E request, D has one use. LFU compares it against A with three and B with two. LRU instead sees D as the most recent item. During the export each policy causes three origin loads. The two return visits add two loads under FIFO and LRU and zero under this LFU convention.
+
+**Following LRU at the D request.** Before D, the order of last use is C, A, B. C leaves, and D is now the newest. At E the residents are A, B and D. E removes A, the most popular product, only because B and D were used more recently.
 
 ![The three cache slots before and after the export. FIFO and LRU held A, B and C before and hold D, E and F after, so A and B both miss. LFU holds A, B and F after, so both hit.](../figures/10-04-scan.svg "Orange cards came from the export and nobody will read them again. LFU gives them only one of the three places.")
 

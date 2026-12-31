@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 05 — What should a shopper see when Redis stops?
 
-> **Chapter 11** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 11** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -15,9 +15,23 @@ What did the application actually observe, and how many extra reads can the data
 
 ## 2. Why does a failure need its own counter?
 
+In Lesson 04 a lookup had two answers, a value or `(nil)`. Over a network there is a third: nothing usable comes back.
+
 A lookup can end in three ways. Redis returns a value. Redis answers that the key is missing. Or no usable answer arrives at all. In the third case you know nothing about the key.
 
 If your code counts the third case as a miss, the miss counter lies. If it counts nowhere, the graph looks calm during an outage. Keep three counters: hits, confirmed misses and failed lookups. Count requests deliberately sent around the cache separately too.
+
+A **timeout** is the longest you are prepared to wait for one reply. A **deadline** is the moment by which the whole request must be finished (Chapter 03). Without a timeout on the cache call, a silent cache can use up the whole deadline.
+
+In words, the lookup has three branches, not two.
+
+```text
+value returned        -> count a hit, use it
+"no such key"         -> count a miss, ask the database, try to fill
+error or too slow     -> count a failed lookup, apply the fallback for this field
+```
+
+For the size guide: returned text goes on the page, a missing key sends the app to the database, and silence past the timeout triggers the fallback chosen for that field. Only the last is a failed lookup.
 
 ## 3. Choose the fallback before you need it
 
@@ -44,6 +58,8 @@ A waiting room for 330 requests is full after 330 / 1,650 = 0.2 s. Waiting does 
 
 ![Bar chart of database reads each second. Normally 100. With Redis stopped, 2,000. The budget is 350.](../figures/11-05-load.svg "Theoretical estimate. Right of the dashed line are 1,650 reads each second that the database cannot give.")
 
+**Where 2,000 comes from.** The database was never built to see all public reads. It saw 100 per second because the cache absorbed 1,900. The cache was not only making pages faster. It was carrying load that the database cannot carry, and that is the dependency to plan for. The share of reads that must be **shed** (turned away or served without this part) is `1,650 / 2,000`, about 83%.
+
 **Theoretical estimate, time.** One request has 180 ms left before its caller stops waiting.
 
 | Step | Time used | Left |
@@ -59,8 +75,9 @@ Trying Redis a second time would spend another 70 ms and leave only 10 ms for th
 ## 5. Trade-offs and misconceptions
 
 - **Stopped is the easy case.** A stopped server refuses quickly. A connection that stays open and never answers costs your full timeout every time.
-- **The client may wait for you.** Some libraries reconnect or hold commands back while they are disconnected. Check the settings. Our lab turns both off, so a failure shows at once.
+- **The client may wait for you.** Some libraries reconnect or hold commands back while they are disconnected. Check the settings. Our short lab turns both off so that a failure shows at once. A long-running service should still try to reconnect, with growing pauses, and should limit how long a command may wait.
 - **An empty cache is still a problem.** When Redis returns it holds nothing. Let traffic back in step by step while it fills, or the database takes the same cold surge all over again.
+- **Returning to normal is a decision too.** A single successful reply does not show that the cache is healthy. Decide before the outage what evidence you will require.
 
 ## 6. Knowledge Check
 

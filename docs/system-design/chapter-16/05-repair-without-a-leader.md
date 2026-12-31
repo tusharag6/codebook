@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 05 — Optional: who repairs the copies when nobody is in charge?
 
-> **Chapter 16** · **Phase 1** · **Optional, the Tasks do not need it** · **Estimated time**: 20 min
+> **Chapter 16** · **Phase 1** · **Optional, the Tasks do not need it** · **Estimated time**: 25 min
 
 ## 1. The mug that came back
 
@@ -13,11 +13,15 @@ A buyer removes a mug from her PulseShop wish list. The next morning the mug is 
 
 Nobody is. The wish list lives on three machines, A, B and C, and each of them accepts changes. For four minutes last night, A could not reach the others.
 
+This Lesson is optional. It shows what a system must do when no single machine is in charge of the order of changes.
+
 ## 2. What did the leader do for you?
 
 With one leader, three questions have easy answers. Which change came first? Ask its log. What is a follower missing? Everything after its position in the log. Which machines belong to the group? The leader knows who follows it.
 
 Some stores have no leader, so that every machine can take a write even when others are away. Amazon described such a store, Dynamo, in 2007. It took changes for shopping carts that must never be refused.
+
+A **store** here means a system that keeps data. It is a database, not a shop.
 
 The three questions are still there. Without a leader, the copies must answer them by comparing notes: compare histories, compare contents, and pass on news.
 
@@ -27,7 +31,11 @@ Chapter 14 called two edits concurrent when neither author had seen the other. N
 
 Attach a small list to every version: how many changes each machine has made to it. `[A2, B1]` means two changes through A and one through B. A change adds 1 for the machine that takes it, starting from the list that the author had read. If the author had read several versions, start from the largest number for each machine. Such a list is a **version vector**.
 
+Read `[A2, B1]` as a tally: "this version contains two changes made through A and one through B".
+
 To compare two of them, look at each machine separately. A machine that is not listed counts as 0.
+
+**An example.** Compare `[A3, B2]` with `[A1, B1]`. For A, 3 is larger than 1. For B, 2 is larger than 1. So the first includes everything in the second, and the second can be dropped.
 
 - All numbers in X are at least as large as in Y: X includes Y. Drop Y.
 - X is larger for one machine and Y for another: they are concurrent. Keep both.
@@ -52,6 +60,8 @@ At step 4, A is ahead by one and B is ahead by one, so neither version includes 
 
 So each machine calculates a hash for each group of records, then a hash of each pair of hashes, and so on up to one hash at the top. This is a **Merkle tree**. If two machines have the same top hash, their contents match. If not, they compare the two hashes below, and follow only the side that differs.
 
+A **hash**, as in earlier Chapters, is a short number computed from data. Equal data gives an equal hash, so two machines can compare a few short numbers in place of all the records. A different record almost always changes the hash.
+
 ![Two trees with eight groups of records at the bottom. The top hashes differ, then only the right half differs, then one quarter, then group 6.](../figures/16-05-merkle.svg "Orange is where the two machines disagree. The three blue branches match, so nobody looks below them.")
 
 **Theoretical estimate.** With 1,024 groups there are 10 levels below the top. For one differing group, each machine sends 1 + 10 × 2 = 21 hashes and not 1,024. Then only that group's records travel. The tree says *where* the copies differ. It does not say which one is right. For that you need the versions.
@@ -68,6 +78,8 @@ Gossip is news and not proof. "I have not heard from C" can still mean that only
 - **Keeping both versions moves the work.** Now the application has to join them, and only the application knows what a wish list means. For the last unit in stock no joining rule helps.
 - **This simple list has a blind spot.** Two devices read `[A1]`, and both send a change through A. Both results would be called `[A2]`, with different contents. So a machine must check whether the author had read its newest version. If not, it keeps both and marks them as different.
 - **A deletion needs a record of its own.** Without one, an old copy can bring the item back. That record must be kept until every copy has seen it.
+
+**What to remember.** Version vectors tell you that two versions diverged, Merkle trees tell you where two copies differ and gossip spreads news about who is in the group. None of them decides what the correct data is. That remains a rule of the application.
 
 ## 6. Knowledge Check
 

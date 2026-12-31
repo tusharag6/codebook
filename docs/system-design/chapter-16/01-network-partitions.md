@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 01 — What can the isolated site know?
 
-> **Chapter 16** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 16** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
 PulseShop stores the pickup desk number for an order in two buildings. Staff at the north building change it from 4 to 7. The seller sees “Saved.” A driver asks the south building for the current number. Both buildings have power and both answer local requests, but messages between them have stopped arriving.
 
 The driver has a working connection to the south building. Does that building have enough information to promise the latest desk number?
+
+The difficulty is not that south is broken. It works and it answers. It just cannot know whether its answer is still right.
 
 ## 2. Why this failure differs from a slow query
 
@@ -24,6 +26,8 @@ A timeout can trigger a response policy. South cannot infer from silence whether
 ## 3. State the three terms precisely
 
 The **CAP theorem** concerns the guarantees possible for a shared object under these network failures. Imagine a single value that supports reads and replacement writes. Ignore caches, dishonest participants and disk loss.
+
+A **theorem** is a statement that has been proved from its assumptions. So CAP is exact, and it applies only to what those assumptions describe. A **shared object** is one piece of data that several callers use.
 
 - **C, consistency**, means linearizability here. Calls must fit one legal order, with each call taking effect between its start and finish. A read beginning after a successful write must reflect it or a later write. This differs from a database constraint that a desk number be positive.
 - **A, availability**, requires every request received by a non-failing participant to eventually get a valid operation response. A generic error refusing to perform a read does not satisfy this demand. The formal definition specifies no 200 ms deadline.
@@ -45,6 +49,8 @@ The theorem says you cannot guarantee both C and A across every such execution. 
 
 South sees the same initial value and the same silence in both worlds. Returning 4 fits world A but violates real-time order in world B. Guessing 7 invents a write in world A. The problem persists at any finite time if the network remains split.
 
+**How to read the two worlds.** They are two possible stories about the same morning. In one, nothing changed. In the other, north saved 7. South cannot tell which story it is living in, so whatever it answers must be judged against both.
+
 ![Two worlds. In world A the north building still has desk 4. In world B it has confirmed desk 7. In both worlds the south building last heard desk 4 and then silence.](../figures/16-01-two-worlds.svg "Cover the upper row with your hand. The two lower boxes are identical, and south has nothing else to decide with.")
 
 South could wait for reliable evidence. If contact never returns, that read never completes. You could instead require north to coordinate before confirming a write. Then the write might never finish. Moving the wait changes which person is affected. It cannot guarantee completion for everyone in every allowed execution.
@@ -56,6 +62,8 @@ You will read the labels **CP** and **AP**. CP means that during a split the ans
 - **CAP is not about your monthly uptime.** Its “available” means that every request to a working machine gets an answer in the end, in every possible run. An answer after 30 seconds satisfies the theorem and annoys the customer.
 - **CAP does not say how often the network splits.** It says what you cannot have while it is split.
 - **CAP does not choose for you.** Ask what it costs to send a driver to the wrong desk. Ask also whether “desk 4, last confirmed at 14:05” would be good enough.
+
+**Using the theorem well.** Do not ask "is our database CP or AP?" Ask, for one operation: "if the two sites cannot talk, do we want this call to wait or fail, or to answer with what we have?" A desk number for a driver and a product description may get different answers from the same system.
 
 ## 6. Knowledge Check
 

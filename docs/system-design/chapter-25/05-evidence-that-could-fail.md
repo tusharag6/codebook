@@ -5,15 +5,19 @@ mdx:
 
 # Lesson 05 — What would you see if you were wrong?
 
-> **Chapter 25** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 25** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
 A team stopped its reminder worker during a test, started it again and reported "no reminders lost". Two weeks later 140 customers had received nothing after a real crash. The old test had stopped the worker while it was idle. The fault was real and harmless, and the report never said so.
 
+**Idle** means that it had no job in hand. Stopping a worker that holds nothing cannot lose anything, so the test could not have failed.
+
 ## 2. Why break things on purpose?
 
 Your system has code that runs only on bad days. Without a bad day it is untested. **Failure injection** means causing a chosen fault at a chosen time, while watching facts you wrote down before.
+
+A fire drill is the same idea. You do not wait for a fire to learn whether the door at the back opens.
 
 The word that matters is *before*. If you look first and explain later, almost any output can be made to fit. A prediction can be wrong, and that is its value.
 
@@ -25,7 +29,9 @@ The word that matters is *before*. If you look first and explain later, almost a
 4. **Check at the deciding record.** Compare records that were written independently of each other.
 5. **Recovery.** Remove the fault. Show that the system returns to normal without help, or note exactly which help it needed.
 
-A useful trick for part 4: let the test keep its own **receipts**. Each time a caller is told "accepted", the test writes that down. Later every receipt must have a matching row. The system cannot make this look good by forgetting both the row and the log line.
+A **deciding record**, as in Lesson 01, is the place whose content settles the question. Two records are **written independently** when one can be wrong without the other being wrong in the same way.
+
+A useful trick for part 4: let the test keep its own **receipts**. Each time a caller is told "accepted", the test writes that down. Later every receipt must have a matching row. The system cannot make this look good by forgetting both the row and the log line. It is like keeping your own stubs when you post parcels: if the post office loses a parcel and its own entry, your stub still shows that it was accepted.
 
 Evidence has strengths. From weak to strong:
 
@@ -54,13 +60,17 @@ Read it line by line and ask what each one excludes.
 
 - **3.1s** shows that work was in progress. Without this line the kill might have hit an idle worker.
 - **9.8s** is the team's own book. It says 200 were sent. Alone it is weak, because the worker that marks them is the thing being tested.
-- **9.9s** is somebody else's book, and it disagrees in an interesting way. Every reminder arrived, and four arrived twice.
+- **9.9s** is somebody else's book, and it disagrees in an interesting way. Every reminder arrived, and there are four extra copies.
 
 ![The test keeps 200 receipts. The team's own table marks 200 reminders as sent. The mail company's list has 204 entries for 200 distinct reminders.](../figures/25-05-books.svg "Three books about the same event. The two outer ones are kept by somebody other than the system under test.")
 
 Is 204 a failure? The transcript cannot tell you. The invariant can. If the rule is "nobody misses a reminder", the test passed. If the rule is "nobody gets two", it failed. Four copies also fit the four reminders that were in progress at the kill. That is a good explanation, and still only a guess until you compare the names.
 
+`204 − 200 = 4` extra copies. A mail that arrives twice is a repeat delivery, which Chapter 17 told you to expect when a worker dies between doing the work and confirming it.
+
 **Can your check fail at all?** A check that has never been red might be looking at an empty table. Break the system on purpose in the way the check should notice. For example, let the worker confirm a message before it sends the mail. Run again. If the check stays green, repair the check first.
+
+It is the same rule as for a regression test in Chapter 24: see it fail once before you trust it.
 
 **What one run leaves open.** This run killed one process at one moment. It says nothing about a lost disk, a full queue, a mail company that is slow, or a kill between two other lines of code. Write that sentence into the report yourself, before a reader does.
 

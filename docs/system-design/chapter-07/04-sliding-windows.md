@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 04 — How much history to remember
 
-> **Chapter 07** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 07** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -13,11 +13,13 @@ PulseShop texts a login code to buyers. Each text costs money, so an account get
 
 ## 2. Why does a limiter need the past?
 
+A fixed window is like a shop that tallies sales by calendar day. Ask "how many in the last 24 hours?" at noon, and yesterday's tally cannot answer: it does not say when in the day the sales happened.
+
 The policy speaks about the last 60 minutes, seen from each request. A fixed window has already thrown away what happened before the full hour. To answer the auditor's question, you have to remember more. The interesting question is how much more, because the memory is multiplied by the number of callers.
 
 ## 3. Every time stamp, or two counts
 
-A **sliding log** stores the time of every counted request. To decide, drop everything older than one window and count the rest.
+A **sliding log** stores the time of every counted request. To decide, drop every stored time that is one window old or older, and count the rest. A request made at 13:59 stops counting at exactly 14:59.
 
 ```text
 limit 5 per 60 min, request at 14:00
@@ -34,6 +36,16 @@ limit 20 per 10 s        previous window: 16      current window: 6
                          current window is 4 s old, so 6 of 10 s still overlap
 estimate = 16 x 0.6 + 6 = 15.6      15.6 + 1 is not above 20, so the next request passes
 ```
+
+### The sliding counter, one step at a time
+
+1. The window is 10 s. The current window started 4 s ago.
+2. "The last 10 seconds" therefore contains those 4 s, plus the final `10 − 4 = 6` s of the previous window.
+3. Share of the previous window still inside: `6 ÷ 10 = 0.6`.
+4. Assume the previous 16 requests were evenly spread, so `16 × 0.6 = 9.6` of them count.
+5. Add the current 6: `9.6 + 6 = 15.6`.
+
+Step 4 is the guess. Everything else is exact.
 
 ## 4. When the estimate is wrong
 
@@ -67,7 +79,7 @@ Real stores add keys, pointers and expiry data, often more than the numbers them
 
 | Question | Fixed window | Sliding counter | Sliding log | Token bucket |
 | --- | --- | --- | --- | --- |
-| Most in one window's length | 2 × limit | Near the limit, not guaranteed | The limit | Capacity plus refill |
+| Most in one window's length | 2 × limit | Can be far over it when requests cluster | The limit | Capacity plus refill |
 | Memory per key | One count | Two counts | Up to the limit | Tokens and a time |
 | Easy to state as a promise | Yes | No | Yes | Partly |
 

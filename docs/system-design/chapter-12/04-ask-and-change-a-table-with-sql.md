@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 04 — Ask and change a table with SQL
 
-> **Chapter 12** · **Phase 1** · **Estimated time**: 30 min
+> **Chapter 12** · **Phase 1** · **Estimated time**: 40 min
 
 ## 1. PulseShop incident
 
@@ -17,12 +17,16 @@ The database did what the statement said. The reply even told them how many rows
 
 You could read a whole table into your program and search it there. **SQL** lets you describe the rows you want, and the database finds or changes them where they are stored.
 
+SQL stands for Structured Query Language. You say what you want, not how to walk through the data. A **query** is a statement that asks for rows.
+
 Practise on a bike workshop. Start a throwaway database in PowerShell and open `psql`, the PostgreSQL command line. Wait about 10 seconds between the two commands. If the second one cannot connect, run it again.
 
 ```powershell
 docker run --name sql-practice --rm -d -e POSTGRES_PASSWORD=practice postgres:17-alpine
 docker exec -it sql-practice psql -U postgres
 ```
+
+The first command starts PostgreSQL in a container, a packaged program that Docker runs and can throw away. `postgres:17-alpine` names the packaged PostgreSQL 17 to run, and `-e POSTGRES_PASSWORD=practice` sets the password it requires on first start. `--name sql-practice` names the container, so the second command can find it. `--rm` deletes it when it stops and `-d` keeps it running in the background. The second command opens `psql` inside that container. `-it` connects your keyboard to it, and `-U postgres` chooses the user name.
 
 Every statement ends with a semicolon. If the prompt changes to `postgres-#`, the statement is unfinished, so type the missing `;`. Text goes in single quotes.
 
@@ -45,6 +49,8 @@ INSERT INTO bookings VALUES ('oslo', 'kim', 2), ('oslo', 'lee', 1);
 INSERT INTO bookings VALUES ('oslo', 'kim', 1);
 ```
 
+`text`, `integer` and `date` are **column types**: they say what kind of value a column may hold. In `INSERT 0 2`, the last number is how many rows were added. The 0 before it is an old field you can ignore.
+
 ```text
 CREATE TABLE
 CREATE TABLE
@@ -54,7 +60,9 @@ ERROR:  duplicate key value violates unique constraint "bookings_workshop_guest_
 DETAIL:  Key (workshop, guest)=(oslo, kim) already exists.
 ```
 
-The last `INSERT` fails on purpose. A **constraint** is a rule that the database checks on every write. `PRIMARY KEY` means unique and never empty. `NOT NULL` forbids an empty value, which SQL calls **NULL**. `CHECK` tests a condition. `REFERENCES` requires a matching row in another table, and by default it also blocks deleting that row while it is in use. `UNIQUE (a, b)` allows each pair once. `DEFAULT` fills in a value you left out.
+The last `INSERT` fails on purpose. A **constraint** is a rule that the database checks on every write. `PRIMARY KEY` means unique and never missing. `NOT NULL` forbids a missing value, which SQL calls **NULL**. An empty text `''` is still a value, so `NOT NULL` accepts it. `CHECK` tests a condition. `REFERENCES` requires a matching row in another table, and by default it also blocks deleting that row while it is in use. `UNIQUE (a, b)` allows each pair once. `DEFAULT` fills in a value you left out.
+
+Read the two tables as a sentence. A workshop has a code and a number of seats that cannot be negative. A booking belongs to an existing workshop, names a guest, and brings between one and five bikes. The same guest cannot book the same workshop twice.
 
 ## 4. Ask, change, undo, combine
 
@@ -83,7 +91,11 @@ UPDATE 1
 UPDATE 0
 ```
 
-The number counts changed rows. The second statement is not an error. It matched nothing, and only the 0 says so. In TypeScript you find this number in `rowCount`.
+`SET seats = seats - 2` computes the new value from the value the row has now. `AND` means both conditions must hold. Think of `WHERE` as the answer to "which rows?". An `UPDATE` without it answers "all of them".
+
+The number counts the rows the statement updated, even a row whose new value equals the old one. The second statement is not an error. It matched nothing, and only the 0 says so. In TypeScript you find this number in `rowCount`.
+
+**Why the guard sits inside the statement.** `AND seats >= 2` makes the database check and change in one step. If your program instead read the number, checked it and then wrote, another program could change it in between. Lesson 05 shows what that costs.
 
 **Undo.** Changes after `BEGIN` last only if you `COMMIT`.
 
@@ -97,12 +109,16 @@ SELECT seats FROM workshops WHERE code = 'oslo';
 
 The first `SELECT` shows 1. The one after `ROLLBACK` shows 2 again.
 
+Inside your own transaction you see your own unfinished change. That is why the first `SELECT` shows 1. `ROLLBACK` throws the change away, as if the `UPDATE` had never run.
+
 **Combine.** `JOIN … ON` pairs rows of two tables that fit the condition. `w` and `b` are short names for the tables.
 
 ```sql
 SELECT w.code, w.seats, b.guest, b.bikes
 FROM workshops w JOIN bookings b ON b.workshop = w.code;
 ```
+
+The database tries to pair each workshop row with each booking row and keeps the pairs where `b.workshop = w.code` is true. That is a description of the result. The database normally finds the pairs in a much quicker way.
 
 ```text
  code | seats | guest | bikes 
@@ -146,6 +162,8 @@ One more surprise waits in TypeScript. The PostgreSQL library for Node returns a
 "I can undo it afterwards" is true only inside a transaction. Before a change by hand, type `BEGIN`, make the change, read the count, and then choose `COMMIT` or `ROLLBACK`.
 
 "The application already checks this" does not protect the table from a second application or a tired colleague. A constraint does. Its price is a small check on every write, and it can only express rules about stored values.
+
+**If something goes wrong in `psql`.** After an error inside a transaction, PostgreSQL ignores further statements until you type `ROLLBACK`. Command names are not case sensitive, so `select` and `SELECT` are the same. Text inside quotes is: `'Oslo'` does not match `'oslo'`.
 
 ## 6. Knowledge Check
 

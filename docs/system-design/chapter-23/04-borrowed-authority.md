@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 04 — The request you did not mean to send
 
-> **Chapter 23** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 23** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
@@ -15,7 +15,13 @@ Eleven buyers report that their returns were cancelled. The logs show valid sess
 
 A browser attaches cookies by itself. Unless the site asks for more, it looks at where a request is going, not at which page caused it. So another site can cause a request to PulseShop, and the buyer's cookie comes along.
 
+For example, a hidden form on a coupon page can name `https://app.pulseshop.example/...` as its target and submit itself when the page loads. The buyer clicks nothing on PulseShop. Whether the cookie goes along depends on a cookie setting that section 5 describes.
+
+Suppose your bank paid any cheque that carried your signature, and you had left a pile of signed blank cheques with your browser. Whoever can get the browser to fill one in can spend your money without ever holding your pen.
+
 The coupon site could not sign in as the buyer. It did not need to. It borrowed the authority of someone who was already signed in. Security people call the tricked party a **confused deputy**. It has real power and uses it for someone else.
+
+**Intent** is what the person meant to do. A valid session shows who the browser belongs to. It does not show that the owner of the browser wanted this particular request.
 
 The question for this Lesson is "did the party with the power intend this request?"
 
@@ -23,7 +29,13 @@ The question for this Lesson is "did the party with the power intend this reques
 
 In **cross-site request forgery**, or CSRF, another site makes the buyer's browser send a state-changing request. The defence is proof that the request started from your own page. A common proof is a **CSRF token**, a value that PulseShop writes into its own pages and expects back in the request body or a header. By default another site can cause a request to PulseShop but cannot read PulseShop's pages. It never learns the token.
 
+The idea is that there are two different things the attacker would need: the cookie, which the browser sends by itself, and the token, which only a PulseShop page contains. The attacker can trigger the first and cannot obtain the second.
+
+A **state-changing** request is one that alters something, such as cancelling a return. A request that only reads is not the worry here, as long as it really changes nothing and the other site cannot see the reply.
+
 The token must belong to one session. Otherwise the attacker signs in as themselves, copies their own valid token and puts it in the forged form. One way to tie it down is an **HMAC**, a code computed from a message and a secret key that only the server holds. Shortened for reading, with invented codes, it looks like this.
+
+It behaves like a wax seal made with a ring that only the server owns. Anyone can read the letter and see the seal. Nobody else can press a matching seal on a different letter.
 
 ```text
 key: known only to the server
@@ -33,7 +45,11 @@ HMAC(key, "15")  ->  07ee…     one character changed, unrelated code
 
 A locker hall can hand out the tag `14.9c41…`. When a tag comes back, the server reads `14`, computes the code again with its key and compares the two codes. The tag needs no record on the server. A visitor who sees it cannot work out the code for locker 15. PulseShop computes its code over the session ID, so a token made for one session fails in every other.
 
+So the server stores one secret key and no list of tags. To check a tag it repeats the computation and sees whether it gets the same code. Changing `14` to `15` by hand fails, because the old code does not match the new number.
+
 Compare such codes with care. An ordinary comparison may stop at the first wrong character, so its running time hints at how much of a guess was right. A **constant-time comparison** examines every byte before answering. Node offers one called `timingSafeEqual`. Both inputs must have the same length, otherwise it throws. It does not make the code around it constant time.
+
+**Running time** here means how long the comparison takes. If a guess with a correct first character takes slightly longer to reject, an attacker who measures many tries can learn the code one character at a time.
 
 **Assumptions and limits.** A CSRF token assumes nobody can read your pages. Cross-site scripting from Lesson 03 breaks that, because a script running in your page reads the token as easily as your own code does.
 
@@ -51,6 +67,8 @@ Now the attacker improves the form four times. Each row is one attempt.
 | 2. Random text | Buyer's | `ffff…` | | Rejected, the code does not match |
 | 3. Attacker's own token | Buyer's | Valid for the attacker | No | **Accepted** |
 | 4. Attacker's own token | Buyer's | Valid for the attacker | Yes | Rejected |
+
+**Reading the attempts.** The buyer's cookie is present every time, because the browser adds it. Attempts 3 and 4 send the same token. What differs is whether the server checks which session it belongs to.
 
 Attempt 3 shows why "the token is genuine" is the wrong test. The right test is "genuine for this session".
 

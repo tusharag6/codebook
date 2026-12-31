@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 03 — What happens when a copy gets old?
 
-> **Chapter 04** · **Phase 1 (Learn-First Gate)** · **Estimated time**: 20 min
+> **Chapter 04** · **Phase 1 (Learn-First Gate)** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
@@ -15,13 +15,25 @@ A public sizing chart rarely changes. Every 60 seconds an edge asks the origin a
 
 Lesson 02 gave each stored copy an age and a lifetime. When the age reaches the lifetime, the copy is stale. The easy answer is to throw it away and download it again. That wastes a transfer whenever nothing changed, which for a sizing chart is almost always.
 
+It is like a friend asking "has the menu changed since Tuesday?". Answering "no" is much quicker than reading out the whole menu again.
+
 Two questions are left. Can the cache confirm the old copy cheaply? And if it cannot reach the origin to ask, may it use the old copy anyway?
 
 ## 3. Asking “has this changed?”
 
-An **entity tag**, sent in the `ETag` header, is a label the origin attaches to one version of a response. The cache treats it as opaque, which means it compares the label and never reads meaning into it. It does not have to be a time or a checksum of the file.
+### A label for each version
 
-**Validation** is the act of asking the origin whether a stored copy still applies. The cache sends the label back in an `If-None-Match` header. If the label still matches, the origin answers **`304 Not Modified`**, with updated headers and no body. The cache then keeps its stored body, updates its stored headers and works out a new lifetime from them. If the content changed, the origin sends an ordinary `200` with the new body and a new label.
+An **entity tag**, sent in the `ETag` header, is a label the origin attaches to one version of a response, such as `"chart-8"`. When the content changes, the label changes. The cache only compares labels and never reads meaning into them (the label is **opaque**). It does not have to be a time or a checksum (a short number computed from the file's bytes).
+
+### The conversation
+
+**Validation** is asking the origin whether a stored copy still applies.
+
+1. The first time, the origin answers `200 OK` with the body and `ETag: "chart-8"`. The cache stores both.
+2. The copy becomes stale.
+3. The cache asks again and adds `If-None-Match: "chart-8"`. In words: "send it only if it is no longer this version".
+4. **Unchanged:** the origin answers **`304 Not Modified`**, with updated headers and no body. The cache keeps its stored body, updates the stored headers and works out a new lifetime.
+5. **Changed:** the origin answers `200` with the new body and a new label.
 
 Four instructions in `Cache-Control` decide when this must happen. Their names are easy to confuse.
 
@@ -32,17 +44,36 @@ Four instructions in `Cache-Control` decide when this must happen. Their names a
 | `private` | A shared cache must not store it. One user's browser may. |
 | `must-revalidate` | Reuse it freely while fresh. Once stale, validate first, even during an outage. |
 
+### The same four, as situations
+
+- A news front page that must never be shown unchecked: `no-cache`. Each view still costs a trip to ask, but often a tiny `304` instead of the whole page.
+- A bank statement that should not be written to any cache: `no-store`.
+- Your own order history, fine to keep in your browser but never in a shared edge: `private`.
+- A file that may be reused while fresh but must never be shown expired: `must-revalidate`.
+
 ## 4. Follow the chart through validation
 
 At age 60, an ordinary shopper request reaches an edge that holds the chart.
 
 ![The shopper asks the edge for the size chart. The edge asks the origin with If-None-Match chart-8. The origin answers 304 Not Modified with updated headers and no chart body. The edge returns 200 OK with the chart body from its own storage.](../figures/04-03-validation.svg "The origin only confirms the label and sends updated headers. The chart itself never leaves the edge.")
 
-**Theoretical estimate.** Take a chart of 40 kB, a `304` of 0.3 kB and an edge-to-origin round trip of 80 ms. Ignore server work. Validation saves about 39.7 kB. It saves no waiting on this path, because the edge still spends one 80 ms round trip asking. A fresh copy would have saved both.
+Two separate conversations happen here. The edge talks to the origin ("still chart-8?"). The shopper talks to the edge ("give me the chart"). Each has its own status code.
+
+**Theoretical estimate.** Take a chart of 40 kB, a `304` of 0.3 kB and an edge-to-origin round trip of 80 ms. Ignore server work and the time needed to push the bytes down the line.
+
+```text
+full download   40 kB
+validation      0.3 kB
+saved           40 − 0.3 = 39.7 kB
+```
+
+Validation saves about 39.7 kB. Both ways still cost one 80 ms round trip. In this model sending bytes takes no time, so they finish together; on a slow link the smaller answer would also finish sooner. A fresh copy would have saved both.
 
 The shopper receives `200`, not `304`, because the shopper never sent a label. A browser that holds the same version can send its own conditional request and receive a `304` itself.
 
 ## 5. Trade-offs and misconceptions
+
+### When the origin is down
 
 If the origin cannot answer, a cache may serve a stale copy only when the rules allow it. Two optional instructions give limited permission.
 
@@ -50,6 +81,14 @@ If the origin cannot answer, a cache may serve a stale copy only when the rules 
 | --- | --- | --- |
 | `stale-while-revalidate=30` | For up to 30 seconds after expiry, answer from the old copy while refreshing it in the background. | Some shoppers see old content while the origin is healthy. |
 | `stale-if-error=600` | For up to 600 seconds after expiry, answer from the old copy if the origin fails. | The page stays up but may be wrong. |
+
+For the first extension, a timeline with `max-age=60, stale-while-revalidate=30`:
+
+| Age of the copy | What the cache does |
+| --- | --- |
+| Under 60 s | Fresh. Answer from the copy. |
+| 60 to 90 s | Answer from the old copy at once, and ask the origin in the background. |
+| Over 90 s | The permission is over. Ask the origin first, then answer. |
 
 That explains the incident. Pages with `stale-if-error` kept working. Pages with `must-revalidate` could not, by design.
 
@@ -72,4 +111,4 @@ Sketch three requests for the chart at an edge: one while the copy is fresh, one
 
 ## 8. Feedback and correction
 
-Send the three sketches and `READY`. If your second sketch moves the chart body from the origin, look again at what a `304` contains. If it shows no round trip, separate saving bytes from saving time. Evidence for this Lesson
+Send the three sketches and `READY`; the instructor will ask you to justify each arrow using the request, the response status and what each cache knew at that moment. Evidence for this Lesson

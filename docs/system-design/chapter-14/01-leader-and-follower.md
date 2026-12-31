@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 01 — Why did the saved address disappear?
 
-> **Chapter 14** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 14** · **Phase 1** · **Estimated time**: 25 min
 
 ## 1. PulseShop incident
 
@@ -17,7 +17,11 @@ Which machine did the save reach? Which machine supplied each answer? Those ques
 
 A **replica** is a copy of data maintained by a database system. **Replication** is the process of carrying changes between copies. A cached card from Chapter 09 could be thrown away at any time. A replica is meant to hold all the data, because one day it may have to take over. A second machine could handle some reads while the first serves writes. A copy in another building might also help if the first building loses power. Those goals place different demands on a copy.
 
+Here each copy lives on its own **machine**, meaning a separate computer running the database. Changes travel between machines over a network, which takes time and can fail.
+
 For browsing, you care about which answers the copy can serve and how quickly. For recovery, you care about which changes survive and who can safely accept the next write. This Lesson follows a read while both machines are running normally.
+
+One rule of thumb helps throughout this Chapter: whenever there are two copies, ask "which one did this answer come from, and how far behind was it?"
 
 ## 3. Follow one change through the database
 
@@ -29,11 +33,17 @@ The leader writes each change into a **log**, an ordered record of changes. Numb
 2. **Stored durably.** The record is on disk and survives a restart.
 3. **Replayed.** The change has been applied to the data that queries see.
 
+Think of a parcel: it has arrived at your building, then it is safely in your mailroom, then it is unpacked on your desk. It is yours from the second step, and usable from the third.
+
 Between stations 2 and 3 the follower safely owns edit 42 and still answers with edit 41. That is the gap in the incident.
+
+**Why not apply at once?** Receiving and storing are quick appends to a file. Applying has to change the data itself, and it may wait behind a long query that is still reading the old version.
 
 An **acknowledgement** is a message that confirms one particular step. Under an **asynchronous** policy, the leader tells you “Saved” without waiting for the follower. Under a **synchronous** policy it waits until named copies have reached a named station. So ask two things about any “synchronous” setup: which copies, and which station?
 
 **Replication lag** says how far a copy is behind. You can count the missing changes, or you can measure the time from a change’s commit until it is visible on the copy. These are different numbers. Always say which one you mean.
+
+For example, "3 edits behind" says nothing about seconds, and "2 seconds behind" says nothing about how many edits. A busy shop can fall thousands of edits behind in 2 seconds.
 
 ## 4. Reconstruct the two answers
 
@@ -49,6 +59,8 @@ An **acknowledgement** is a message that confirms one particular step. Under an 
  85 ms   Follower applies edit 42.
  90 ms   Phone opens the page again on the follower.
 ```
+
+**What the phone sees.** The read at 30 ms asks the follower, which has not yet applied edit 42, so it shows Park Road, although the leader already holds Lake Road. The read at 90 ms comes after the apply at 85 ms and shows Lake Road. Nothing was edited in between.
 
 At 30 ms the follower is one edit behind. The missing edit is 20 ms old. Its complete visibility delay is 85 minus 10, or 75 ms. You can compute that last number only after you know the replay time. A dashboard showing the gap at 30 ms cannot tell you how much longer the phone will wait.
 
@@ -69,6 +81,8 @@ You want buyers to see their own edits. This promise is called **read your write
 - **“Synchronous” is not one setting.** PostgreSQL can wait for replay on chosen standbys, with `remote_apply`. Other followers may still be behind.
 - **A stale read is not always a problem.** It shows an older version than you needed. For a photo caption that hardly matters. For a parcel address it does.
 - **An up-to-date machine can still give an old answer.** A query inside a transaction that started earlier may keep using its older snapshot.
+
+**A simple plan for one page.** Send the reads that follow a user's own save to the leader for a short while, and send everything else to followers. Then measure how often a follower is further behind than you assumed, because the "short while" is a guess until you do.
 
 ## 6. Knowledge Check
 

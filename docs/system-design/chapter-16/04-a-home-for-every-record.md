@@ -5,13 +5,17 @@ mdx:
 
 # Lesson 04 — Which region may change this record?
 
-> **Chapter 16** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 16** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. The page that crossed the ocean three times
 
 PulseShop now sells in Germany, far from the two regions of Lesson 02. To make the shop fast there, the team starts application servers in Frankfurt. The databases stay in Singapore, one of those two. On the first day, the account page in Berlin takes longer than before.
 
 A **region** is a group of data centers in one part of the world. The new servers are close to the buyers, and the buyers wait longer.
+
+The mistake is easy to make, because moving servers close to users is usually good advice. It helps only if the data they need is close too.
+
+A **data center** is a building full of servers. Messages between regions travel thousands of kilometres, which is why the round trips in the next section take as long as 160 ms.
 
 ## 2. Distance is paid once per question
 
@@ -23,11 +27,15 @@ App in Frankfurt, data in Singapore:  15 + 3 × (160 + 2)  = 501 ms
 App and data in Frankfurt:            15 + 3 × 2          =  21 ms
 ```
 
+**Reading each line.** The first number is the trip from the buyer to the application. The rest is three database questions, one after another. Each costs 2 ms of database time, plus 160 ms of travel when the data is in the other region.
+
 The middle line is the first day. Code that asks many questions belongs next to the data that answers them. This is **data locality**.
 
 So the data has to move closer. A read copy in Frankfurt is the easy part, and you know its price from Lesson 02: it may be behind. The hard question is about writes. If both regions hold the address book, which one may change it?
 
 ## 3. Three answers, chosen for each kind of data
+
+A record's **home** is the one region that decides its changes. Other regions may keep copies to read.
 
 | | One home for all | A home for each record | Every region accepts |
 | --- | --- | --- | --- |
@@ -52,13 +60,15 @@ The last example works because of what the data means. If both regions replace t
 
 The copy between regions is nearly always asynchronous. Waiting for the other side would add 160 ms to every write.
 
-**Theoretical estimate.** Singapore is the home of its own buyers' address books. It accepts 300 changes per second, and Frankfurt is 800 ms behind. At 12:00:00 Singapore loses power.
+**Theoretical estimate.** Singapore is the home of its own buyers' address books. It accepts a steady 300 changes per second, and Frankfurt has received everything except the last 800 ms of them. Assume one change per buyer. At 12:00:00 Singapore loses power.
 
 ```text
 300 changes per second × 0.8 s = 240 confirmed changes that Frankfurt never received
 ```
 
 Those 240 buyers saw "Saved". This is the recovery point of Chapter 14, now between regions. An asynchronous copy cannot promise zero.
+
+The calculation is the write rate multiplied by the lag at the moment of failure. To estimate your own risk you need the lag during the busiest times, not only on a quiet day.
 
 Someone must also decide that Singapore is gone and not only unreachable. Until then, address changes from its buyers wait or are refused. If Frankfurt takes over while Singapore still accepts writes, you have split brain.
 
@@ -69,6 +79,8 @@ Then a buyer's requests go to Frankfurt. They changed an address at 11:59:59.7, 
 - **Sometimes the location is a rule and not a choice.** **Data residency** means that certain data must be stored in a certain place. It can come from a contract, a customer or a law. The European GDPR, for example, sets conditions for sending personal data out of the EU. Such a rule can also cover copies, backups and logs, so ask what it includes before you draw. This Lesson is not legal advice.
 - **"Active-active means no downtime."** It means that no takeover is needed for writes. A wrong release or a wrong delete reaches both regions. The remaining region also needs room for all the traffic, as in Chapter 05.
 - **Zero loss has a price.** You can confirm a write only after another region has it. Every write then pays a long trip, and it stops when no other region answers. Amazon's DynamoDB offers both kinds for tables in several regions: confirm locally and accept possible loss, or confirm after one more region has the change.
+
+**A method for each kind of data.** Ask who writes it and from where, whether two regions could change it at once, what a reader may see when the copy is behind, and what may be lost if a region disappears. Start with one home, and move away from it only for a reason you can state.
 
 ## 6. Knowledge Check
 

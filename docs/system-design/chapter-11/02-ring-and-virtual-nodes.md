@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 02 — Which keys should move to a new owner?
 
-> **Chapter 11** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 11** · **Phase 1** · **Estimated time**: 40 min
 
 ## 1. PulseShop incident
 
@@ -14,6 +14,8 @@ PulseShop adds C a second time in a rehearsal. This time the team wants a strict
 The planner also wants each machine to own about a third of the product names. These two requests sound compatible. A small example shows why satisfying the first does not automatically satisfy the second.
 
 ## 2. Why keep the old boundaries?
+
+In Lesson 01 the owner depended on the number of servers, so changing that number reshuffled keys. The idea here is to make the owner depend on where things sit, not on how many there are.
 
 With the remainder rule, a new server changes the divisor, and with it the owner of most keys. **Consistent hashing** is a group of methods that keep most owners the same. The version in this Lesson is called a ring. Servers that stay keep their places on it. Only the stretch next to a new or removed place gets a different owner.
 
@@ -33,6 +35,23 @@ One server may have several tokens. Each of them is called a **virtual node**. T
 
 All workers need the same tokens and the same rules. One case needs a decision. Two names can land on the same position, which is called a **collision**. Two keys there are harmless, because each is stored under its full name. Two servers there need a fixed rule for who wins, so that every worker picks the same one. In the example all tokens differ.
 
+**Worked example.** Tokens: A at 20 and B at 80.
+
+- A key at 10: walk clockwise from 10. The first token is at 20, so the owner is A.
+- A key at 50: the first token clockwise is at 80, so B.
+- A key at 90: no token between 90 and 99. Continue at 0. The first token is at 20, so A.
+
+In a real system the positions come from a hash function, and the circle has billions of positions, not 100. The rule is the same.
+
+**In words.**
+
+```text
+position = hash(key) % ring size      (100 on the clock face; the hash in Task 1 already fits its ring)
+look for the first token at position or higher
+if there is none, take the lowest token of all      (the wrap past 99 to 0)
+the owner is the server of that token
+```
+
 ## 4. Count the positions before counting requests
 
 **Theoretical estimate.** The positions are synthetic. A stands at 20 and B at 80. B owns positions 21 to 80, which is 60. A owns 81 to 99 and 0 to 20, which is 40.
@@ -43,11 +62,13 @@ Insert C at 35. It receives positions 21 to 35, which were B’s. Now A has 40, 
 
 Give C a second token at 95. Positions 81 to 95 change from A to C. A has 25, B has 45 and C has 30. Remove C again, and both stretches return to their earlier owners.
 
-What share can a new server expect? If tokens land at random and every server has equally many, no server is favoured. The fourth of four servers can expect a quarter. That is an average over many rings. For your own ring, add up the real stretches. Then count the real keys, because product names can bunch together. Then count the requests, because some products are far more popular. Even positions, even keys and even requests are three different things.
+What share can a new server expect? If tokens land independently and evenly at random and every server has equally many, no server is favoured. The fourth of four servers can expect a quarter. That is an average over many rings. For your own ring, add up the real stretches. Then count the real keys, because product names can bunch together. Then count the requests, because some products are far more popular. Even positions, even keys and even requests are three different things.
+
+**Why only one server loses keys when a token is added.** A new token on an empty position cuts one existing stretch in two. The part before the new token now ends at the new token. The part after it still ends where it did. Every other stretch is untouched.
 
 ## 5. Trade-offs and misconceptions
 
-- **More tokens smooth the shares.** One long stretch matters less when a server has a hundred of them. When a server fails, its stretches can go to several others instead of one. On a small ring neither is certain. More tokens also mean a longer list to keep and to send around.
+- **More tokens smooth the shares.** A token is only a position, but with one per server a single server can easily own most of the circle. Many smaller stretches tend to average out. One long stretch matters less when a server has a hundred of them. When a server fails, its stretches can go to several others instead of one. On a small ring neither is certain. More tokens also mean a longer list to keep and to send around.
 - **A ring cannot split one key.** If one product gets half of all requests, its owner gets half of the work, however many tokens there are.
 - **Workers do not switch at the same moment.** For a while an old worker may still fill the copy on B while a new worker deletes the one on C. Agree how long that may last and what protects later reads. The ring does not do it for you.
 

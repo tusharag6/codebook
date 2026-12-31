@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 01 — Refusing on purpose
 
-> **Chapter 07** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 07** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
-A partner ships a bug. Its stock checker asks again as soon as it gets an answer, 900 times per second. PulseShop has one shared pool of 20 database connections, and the partner's queries fill it. Buyers wait at checkout behind a machine that ignores every reply. Two more app servers change nothing, because the pool is still full.
+A partner ships a bug. Its stock checker starts 900 requests a second without waiting for earlier answers, so many run at once. PulseShop has one shared pool of 20 database connections, and the partner's queries fill it. Buyers wait at checkout behind a machine that ignores every reply. Two more app servers change nothing, because the pool is still full.
 
 ## 2. Why refuse a request you could serve?
+
+A nightclub with a doorman is a fair picture. The room holds only so many. Letting everyone in makes it unusable for all, so the doorman turns some away. A polite "come back in ten minutes" is better than a crush.
 
 You saw in Chapter 03 how a full pool makes everybody wait. Capacity is shared, so one caller's extra traffic becomes another caller's waiting time. A **rate limiter** decides, before the expensive work starts, whether a caller has used up its allowance for now. It gives up some work on purpose to protect the rest.
 
@@ -31,6 +33,8 @@ Every limiter needs a **key**, the value that says whose allowance a request use
 | Network address (IP) | Visitors you cannot identify | An office or a mobile network puts thousands of people behind one address |
 | Account being signed in to | Password guessing against one person | Somebody blocks that person by failing on purpose |
 
+A **proxy** is a server in front of yours that passes requests on (Chapter 05).
+
 Never take the key from text the caller can freely write. The header `X-Forwarded-For` lists the addresses a request passed through:
 
 ```text
@@ -39,7 +43,7 @@ X-Forwarded-For: 10.9.8.7, 203.0.113.50
                            ^ added by PulseShop's own proxy
 ```
 
-A caller that invents a new first address for every request looks like a new visitor each time. Use only the part added by a proxy you run. If you run several in a row, count from the right, skip your own proxies and take the next address.
+A caller that invents a new first address for every request looks like a new visitor each time. Use only the part added by a proxy you run. First check that the connection itself came from a proxy you trust; if it did not, ignore the header completely. If it did, read from the right, skip addresses that belong to your own proxies, and take the first one that does not.
 
 The refusal is part of the contract. HTTP has status **429 Too Many Requests** for it, and `Retry-After` can say how many seconds to wait:
 
@@ -50,13 +54,15 @@ Retry-After: 3
 
 If you leave the wait out, callers guess, and many guess zero.
 
+In the example header, `10.9.8.7` is whatever the caller chose to write. `203.0.113.50` is what your own proxy saw on the connection and appended. Only the second can be believed, because you control who wrote it.
+
 ## 4. The pool, with and without a limit
 
 **Theoretical estimate.** One query holds a connection for 25 ms. Twenty connections can then finish at most 20 ÷ 0.025 = 800 queries per second. Buyers need 150. The rest is invented traffic.
 
 | | Partner sends | Of that, reaches the pool | Buyers send | Total work | Pool |
 | --- | ---: | ---: | ---: | ---: | --- |
-| No limit | 900/s | 900/s | 150/s | 1,050/s | Over 800. The queue grows by up to 250 each second. |
+| No limit | 900/s | 900/s | 150/s | 1,050/s | Over 800. The queue grows by at least 250 each second. |
 | 50/s per partner | 900/s | 50/s | 150/s | 200/s | A quarter in use |
 
 The 850 refused requests still cost something. The server has to receive each one, find its key and check the allowance. That is cheap next to a 25 ms query, but it is not free.
@@ -64,6 +70,15 @@ The 850 refused requests still cost something. The server has to receive each on
 ![Bar chart of queries reaching the pool each second. Without a limit, 150 from buyers and 900 from the partner add up to 1,050, over the pool's 800. With a limit of 50 per partner the total is 200.](../figures/07-01-pool.svg "Theoretical estimate. Blue is buyers, orange is the partner. The limit cuts only the orange part.")
 
 **Where the model breaks.** The limit is per partner. If 40 partners each send 50 per second, the total is 2,000 per second, and every one of them is within its allowance. A per-caller limit does not cap the sum. Refusing work because the whole service is near its capacity is called **load shedding**. It looks at the server's state now, while a rate limit looks at what one caller did. A busy service often needs both.
+
+Where 800 comes from, one step at a time:
+
+```text
+one connection:   1 s ÷ 0.025 s  = 40 queries per second
+20 connections:   20 × 40        = 800 queries per second
+```
+
+With no limit, 1,050 arrive each second and only 800 can leave, so once the pool is full at least 250 more wait every second (assuming none give up or are refused). A queue that grows every second never gets shorter until the traffic drops.
 
 ## 5. Trade-offs and misconceptions
 

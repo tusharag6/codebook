@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 05 — Wake people for pain
 
-> **Chapter 24** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 24** · **Phase 1** · **Estimated time**: 30 min
 
 ## 1. PulseShop incident
 
@@ -15,11 +15,17 @@ An alert on processor load woke the engineer on duty fourteen times last week. E
 
 An **alert** tells a person that something needs attention. A **page** is an alert that interrupts them now, even at night. That interruption is expensive, and it wears out. After thirteen false pages the fourteenth is read slowly.
 
+This meaning of **page** comes from the pagers that staff once carried. It is not a web page.
+
 You cannot list every cause in advance. Disks fill, certificates expire, providers fail. There are far fewer ways for a buyer to be hurt. The page does not load, it is too slow or the result is wrong. A few alerts on those cover causes that nobody has thought of yet.
+
+A car's dashboard works like this. The driver gets a few lights for harm that matters now. The mechanic has the detailed measurements for finding why.
 
 ## 3. Symptoms call, causes explain
 
 A **symptom** is harm that a user can notice. A **cause** is one reason for it. The same fact can be either. For the database team, a slow query is a symptom that its own users feel. For PulseShop's buyers, it is one possible cause.
+
+A fever is a symptom. An infection is one possible cause. The patient calls a doctor about the fever, and the doctor then looks for the cause.
 
 | Signal | Kind for buyers | Sensible use |
 | --- | --- | --- |
@@ -28,9 +34,11 @@ A **symptom** is harm that a user can notice. A **cause** is one reason for it. 
 | Disk full in 5 days at this rate | Harm with a known date | Ticket for working hours |
 | No checkout data at all | Unknown | Page, after a short wait |
 
-Chapter 20 defined the **burn rate** as the recent bad fraction divided by the fraction the objective allows. It turns "how bad" into "how soon". At a burn rate of 1, a 30-day allowance lasts 30 days. At 10 it lasts 3.
+Chapter 20 defined the **burn rate** as the recent bad fraction divided by the fraction the objective allows. It turns "how bad" into "how soon". At a burn rate of 1, a 30-day allowance lasts 30 days. At 10 it lasts 3. In general it lasts 30 days divided by the burn rate, if the rate stays the same.
 
 An alert must also choose a **window**, the stretch of recent time it looks at. A short window reacts quickly and also reacts to one unlucky minute. A long window is calm, and it keeps firing long after the repair because the bad hour is still inside it. A common answer is to require both. The long window shows that the harm is serious. The short one shows that it is still happening.
+
+**Firing** means that the alert's condition is true and it is sending its message.
 
 **Assumptions and limits.** This works when there are enough requests. At four requests per hour, one failure is 25%. It also assumes that the measurement reflects the buyer. If the request never reaches your server, your server counts no failure.
 
@@ -44,13 +52,19 @@ An alert must also choose a **window**, the stretch of recent time it looks at. 
 | 14:40, one short hiccup at 14:20 | 240 of 60,000 = 0.4% | 4 | 5 of 5,000 = 0.1% | 1 | No |
 | 15:10, repaired at 14:58 | 3,000 of 60,000 = 5% | 50 | 0 of 5,000 | 0 | No |
 
+**Reading a cell.** In the first row, 1,500 of 60,000 is 2.5% bad. The objective allows 0.1%, and `2.5% ÷ 0.1% = 25`. The last five minutes hold the same 1,500 bad checkouts among only 5,000, which gives 30% and a burn of 300.
+
 The rows are separate situations, not one afternoon. In the last row the hour still looks terrible, and the short window correctly keeps quiet. A rule with only the long window would have paged for something that was already repaired.
+
+**Why the middle row stays quiet.** The hiccup happened 20 minutes before 14:40. It still counts in the hour, at a burn of 4, which is below 14.4 in any case. The last five minutes are normal.
 
 ![The bad minutes end at 14:58. At 15:10 the window of the last hour still contains them. The window of the last five minutes contains none.](../figures/24-05-two-windows.svg "Theoretical example, the third row of the table, with the bad checkouts drawn as one ten-minute block. A page needs orange in both windows.")
 
 The rule says nothing about payment providers. It would have caught Saturday, and it will also catch the next cause that nobody listed. After the page arrives, the engineer opens the charts of causes and follows the loop from Lesson 04.
 
 Every page should name the harm, link to the chart and suggest a first step. "Checkout: 30% failing for 5 minutes. Compare payment providers first" is ready to act on. "Processor busy on app-7" is not.
+
+A useful test for any page: what would the person do at 3 a.m. after reading it? If the answer is "wait and see", it should not have woken them.
 
 ## 5. Trade-offs and misconceptions
 

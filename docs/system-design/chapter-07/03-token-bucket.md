@@ -5,13 +5,15 @@ mdx:
 
 # Lesson 03 — A bucket that forgives short bursts
 
-> **Chapter 07** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 07** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 PulseShop now allows 2 partner requests per second, counted in one-second windows. An honest partner complains. Its warehouse screen loads four things at once, twice a minute, and half of them are refused. That partner uses about 8 requests per minute. Another partner sends exactly 2 every second all day and is never refused. The limiter punishes the lighter user.
 
 ## 2. Why separate the burst from the average?
+
+Think of arcade tokens. A machine drops one into your cup every half second, and the cup holds four. Each game costs one. If you wait a while, you can play four games in a row. If you play without pausing, you can play only as fast as tokens drop.
 
 A single number answers two questions at once: how much may a caller use over time, and how much at one moment? Real traffic is uneven, because one opened page sends several requests together. If the short limit is strict enough to hold the average down, it blocks normal behaviour. If it is loose enough for a page load, it allows too much all day.
 
@@ -24,9 +26,11 @@ Imagine a bucket for each caller. It holds at most a fixed number of **tokens**,
 - **Capacity** is the largest burst after a quiet period.
 - **Refill rate** is the speed a busy caller settles down to.
 
-These two give a firm bound. In any stretch of time, start included and end not, the tokens spent are at most the capacity plus what arrived in that stretch. For capacity `b` and rate `r` over `t` seconds, that is `b + r × t`. There is no boundary where the count jumps back, so nobody gains by waiting for the full minute.
+These two give a firm bound. In any stretch of time, start included and end not, the tokens spent are at most the capacity plus what arrived in that stretch. For capacity `b` and rate `r` over `t` seconds, that is `b + r × t`. This is a ceiling that is never exceeded; because tokens are whole and the end of the stretch is left out, what a caller can actually reach may be lower. Check with arrival times. There is no boundary where the count jumps back, so nobody gains by waiting for the full minute.
 
 Requests need not cost the same. A product lookup can cost 1 token and a full export 20. This **weighted cost** brings the limit closer to the real work. It needs an estimate before the work is done.
+
+Nothing needs to drop tokens on a timer. When a request arrives, the limiter can work out how many tokens *would have* arrived since it last looked, add them up to the capacity, and then decide. An empty bucket left alone for an hour is simply full again.
 
 ## 4. Four tokens, one every 500 ms
 
@@ -50,9 +54,13 @@ At 3,200 ms the bucket had been full since 3,000. A full bucket collects no prog
 
 The warehouse screen from the incident now works. It spends 4 tokens at once and has them back after 2 seconds. A partner that sends 900 per second gets 4 at once and then 2 per second.
 
-**Theoretical estimate.** Over one minute this bucket allows at most 4 + 2 × 60 = 124 requests. A limit of 120 per one-minute window has the same rate, yet it lets up to 240 pass within about two seconds around a boundary.
+**Theoretical estimate.** Over one minute this bucket can never allow more than the ceiling of 4 + 2 × 60 = 124 requests. A limit of 120 per one-minute window has the same rate, yet it lets up to 240 pass within about two seconds around a boundary.
 
 **Where the model breaks.** The bound is per caller. If 1,000 partners have full buckets when a sale starts, 4,000 requests may arrive in the same instant. Choose the capacity with the number of callers in mind.
+
+Reading the table: "tokens before" counts whole tokens available at that moment. Between rows, tokens keep arriving at one per 500 ms until the bucket holds 4.
+
+The two times that surprise people are 700 ms (part of the next token was already earned) and 3,200 ms (a full bucket had stopped earning).
 
 ## 5. Trade-offs and misconceptions
 
@@ -72,7 +80,7 @@ A related rule is the **leaky bucket**. In its queue form, requests wait in line
 
 ## 6. Knowledge Check
 
-1. Capacity is 10 and one token arrives every 200 ms. The bucket has just been emptied. When can a request that costs 3 succeed, and what is the most one caller can spend in the next 4 seconds?
+1. Capacity is 10 and one token arrives every 200 ms. At time 0 a caller spends all 10 tokens of a full bucket. When can its next request costing 3 succeed? How many tokens could it spend after that first burst and strictly before 4,000 ms?
 2. A partner calls every 400 ms with capacity 1 and one token per 500 ms. Give the decisions for the first five calls, starting full at time 0.
 3. Capacity is 20 and one token arrives every 100 ms. Search takes 5 ms of database time and export 1,000 ms. Both cost 1 token. How much database time can one caller start at once, and how would you change the costs?
 

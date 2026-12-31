@@ -5,11 +5,13 @@ mdx:
 
 # Lesson 03 — What a bucket hides
 
-> **Chapter 24** · **Phase 1** · **Estimated time**: 25 min
+> **Chapter 24** · **Phase 1** · **Estimated time**: 35 min
 
 ## 1. PulseShop incident
 
 The dashboard says the 95th percentile of checkout time is 550 ms and the target is 800 ms. Everything looks fine. Support has twenty complaints about waits of several seconds. The dashboard takes the 95th percentile from each app server and shows the average.
+
+The **95th percentile** is a time such that 95 of every 100 checkouts took that long or less. A **dashboard** is a screen of charts. **App server** means one of the machines that run the application.
 
 ## 2. Why not store every duration?
 
@@ -17,9 +19,13 @@ Chapter 01 defined a percentile by sorting every value and picking one by its ra
 
 A counter cannot help either. Total time divided by total requests gives only the mean, and Chapter 01 showed how a mean hides slow requests. You need something between "keep everything" and "keep one number".
 
+For example, nine requests of 100 ms and one of 5,000 ms have a mean of 590 ms. No request took anything near that.
+
 ## 3. Count values into ranges
 
 A **histogram** counts how many values fell into each of a few fixed ranges. A range is a **bucket**, and its upper end is its **bound**. The last bucket catches everything above the highest bound.
+
+Sorting exam papers into piles marked by score range is the same idea. You can count each pile quickly, and you can no longer tell the exact score of a paper from the pile it is in.
 
 ```text
 bounds in ms:   100      250      500      1000
@@ -29,7 +35,11 @@ bucket          up to 100   up to 250   up to 500   up to 1000   above
 count                   2           1           1            0       1
 ```
 
+Each bucket is a box with a label. "Up to 250" receives every value above 100 and no larger than 250. Only the number of values in each box is kept, and the values themselves are thrown away.
+
 OpenTelemetry stores one count per bucket like this. A classic histogram in Prometheus stores running totals instead, here 2, 3, 4, 4 and 5.
+
+**Running total** means each number includes the buckets before it: 2, then `2 + 1 = 3`, then `3 + 1 = 4`, then 4 again, then `4 + 1 = 5`.
 
 A thousand million values need the same five numbers. The price is precision. After counting, 130 is only "somewhere above 100, up to 250". So a percentile from a histogram is a range. The third of the five values above lies between 100 and 250 ms, and nothing more is known.
 
@@ -49,7 +59,7 @@ Histograms have one more strength. Two of them with the same bounds can be added
 | B | 0 | 0 | 0 | 10 | 90 | 100 |
 | A + B | 860 | 25 | 10 | 15 | 90 | 1,000 |
 
-Take the 95th percentile of all 1,000 checkouts. Its rank is 950. Add up the last row from the left.
+Take the 95th percentile of all 1,000 checkouts. Its rank is 950. Rank 950 means position 950 when the 1,000 times are in order from fastest to slowest. Add up the last row from the left.
 
 ```text
 up to 100    860
@@ -61,9 +71,13 @@ above       1000   <- reaches rank 950
 
 So the true value is somewhere above 1,000 ms. The target of 800 ms was missed. This histogram cannot say by how much.
 
+**Why 950.** 95% of 1,000 is `0.95 × 1,000 = 950`.
+
 ![Histogram of 1,000 checkouts from two servers. Server A has 860 in the first bucket and almost nothing above 500 milliseconds. Server B has 10 between 500 and 1,000 and 90 above 1,000.](../figures/24-03-buckets.svg "Theoretical example. Blue is server A, orange is server B. The slowest 5% are 50 checkouts, and the last bucket holds 90.")
 
 Now try it the dashboard's way. On A, rank 855 falls in the first bucket. PulseShop's tool prints the bucket's bound, 100 ms. On B, rank 95 falls in the last bucket, where the tool can only print the highest bound, 1,000 ms. The average is 550 ms, comfortably under the target. It describes neither server, and it hid B completely.
+
+The two ranks come from the same rule: `0.95 × 900 = 855` for server A and `0.95 × 100 = 95` for server B. The average of the two results is `(100 + 1,000) ÷ 2 = 550` ms.
 
 One more bound would answer the target question directly. Put it at 800 ms. Then "how many finished within 800 ms" is an exact count, whatever the other bounds are.
 

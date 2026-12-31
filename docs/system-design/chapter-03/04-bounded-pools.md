@@ -5,7 +5,7 @@ mdx:
 
 # Lesson 04 — How many database connections can checkout borrow?
 
-> **Chapter 03** · **Phase 1** · **Estimated time**: 20 min
+> **Chapter 03** · **Phase 1** · **Estimated time**: 40 min
 
 ## 1. PulseShop incident
 
@@ -13,25 +13,51 @@ At the start of a sale, orders wait 300 ms for a database connection. Once they 
 
 ## 2. Why use a pool?
 
-A **pool** manages reusable resources. Database libraries call a borrowed connection a **client**. In this Lesson a client is one database connection. It is not a shopper or a browser. A **lease** is the interval of exclusive use, from grant until return. A limit on leases controls how much work the app can put on the database at once. Reuse also avoids opening and authenticating a new connection for every operation.
+### The library analogy
 
-A limit on leases alone leaves a second problem. Each request waiting for a lease holds memory and may keep another socket open. Enough waiting requests can exhaust the application even while the database sees a constant number of clients.
+Opening a database connection takes time (it connects and logs in), and the database can only hold so many. So the app does not open one per order. It keeps a few and **lends** them.
+
+It works like a library with three copies of a popular book. You borrow one, use it and give it back. If all three are out, you wait.
+
+- A **pool** is the thing that keeps and lends the reusable connections.
+- A borrowed connection is called a **client**. In this Lesson a client is one database connection, not a shopper or a browser.
+- A **lease** is the time one borrower has a client, from being given it (**grant**) until giving it back (**return**).
+
+The cap on how many can be out at once controls how much work the app can put on the database at one time.
+
+### Why the cap alone is not enough
+
+The cap protects the database. But the people waiting are still somewhere: each waiting request takes memory in the app and may hold a socket open. With enough waiters, the app runs out of room even while the database sees a steady number of clients.
+
+So the line itself also needs a rule.
 
 ## 3. Who owns a client now?
 
-1. **Idle.** A connected client is available. Some real pools start empty and open clients as needed up to their maximum.
-2. **Leased.** One borrower owns the client. A multi-step transaction must stay on a single database session. Sending each statement to whichever client happens to be free risks splitting it across sessions.
-3. **Returned or discarded.** A usable client becomes available again. If an error leaves a transaction open or aborted, clean it up before reuse. Discard a broken connection or one whose state cannot safely be restored. Every exit path needs an owner for that cleanup.
+A client is always in one of these states.
 
-At capacity, a new borrower may wait. **FIFO** means first in, first out among those still eligible.
+1. **Idle.** Connected and free to borrow. Some real pools start empty and open clients as they are needed, up to the maximum.
+2. **Leased.** One borrower owns it. A transaction with several statements must stay on **one** connection, because the database ties the transaction to that connection. Sending each statement to whichever client is free would split it apart.
+3. **Returned or discarded.** A healthy client goes back to idle. If an error left a transaction open or failed, clean it up first. Throw away a broken connection, or one you cannot safely restore.
 
-**PostgreSQL** is a relational database server, a program that stores data in tables. **node-postgres** is the Node.js library that connects to it. When all its clients are in use, node-postgres puts new borrowers in a FIFO queue. Its `waitingCount` tells you how many are waiting. By default they wait with no time limit, because `connectionTimeoutMillis` is 0.
+Every way out of your code, including the error paths, must end with someone returning the client.
 
-PulseShop wants two more rules, a **waiting-room limit** on how many may wait and a time limit on each wait. We choose both for the lab. The library will not choose them for you.
+When none is free, a new borrower may wait. **FIFO** means first in, first out: the one waiting longest is served first, among those still eligible.
+
+### What a real library does
+
+**PostgreSQL** is a popular database server that stores data in tables. **node-postgres** is the Node.js library that talks to it.
+
+- If a client is idle, it lends it. If all are borrowed and the pool is below its maximum, it opens another. At the maximum with every client borrowed, new borrowers wait in a FIFO queue.
+- `waitingCount` tells you how many are waiting.
+- By default they wait **forever**, because the setting `connectionTimeoutMillis` is 0.
+
+PulseShop wants two more rules: a **waiting-room limit** (how many may wait) and a time limit on each wait. We choose both for the lab. The library will not choose them for you.
 
 ## 4. A trace and a sizing estimate
 
-**Theoretical example.** Two clients are ready. At most one additional borrower may wait. Assume nobody's wait expires in this example.
+### Follow the leases
+
+**Theoretical example.** Two clients are ready. At most one more borrower may wait. Assume nobody's wait expires here.
 
 | Time | Event | In use just after event | Waiting |
 | --- | --- | --- | --- |
@@ -43,32 +69,59 @@ PulseShop wants two more rules, a **waiting-room limit** on how many may wait an
 | 14 ms | C returns. | A | — |
 | 20 ms | A returns. | — | — |
 
-C waited 4 ms and held a client for 8 ms. D never had a lease. The oldest active borrower did not release first. FIFO governs admission from the waiting room, never completion order. The table has a row only when something changes. To write such a table, ask after each row which event can happen next: a return, an arrival or, when waits are limited, an expired wait. Between rows the state is constant, whether the gap is one millisecond or one hour.
+Check the times:
+
+- B got its client at 1 and holds it 5 ms: returns at `1 + 5 = 6`.
+- C arrived at 2 and was served at 6: it **waited** `6 − 2 = 4 ms`.
+- C then **held** the client for 8 ms: returns at `6 + 8 = 14`.
+- D never had a lease.
+
+Notice that A borrowed first and returned last. FIFO decides who gets in from the waiting room, never who finishes first.
+
+The table has a row only when something changes. To write one, ask after each row which event can happen next: a return, an arrival or, when waits are limited, an expired wait. Between rows nothing changes, whether the gap is one millisecond or one hour.
 
 ![Two database clients over 20 milliseconds. A holds client 1 for the whole time. B holds client 2 from 1 to 6, then C from 6 to 14. C waits in the waiting room from 2 to 6. D arrives at 3, finds the waiting room full and is refused.](../figures/03-04-leases.svg "Read it row by row. D arrives at 3 ms while both clients and the only waiting place are taken.")
 
-**Theoretical estimate.** Imagine a stable minute with 3,600 completed leases and a mean hold time of 50 ms. That is 180 client-seconds of work spread over 60 seconds, or **3 clients busy on average**. This is the occupancy form of Little's law. With a stable flow over a representative period, mean busy clients equal the rate of completed leases times mean seconds held. Account for leases crossing the observation boundaries in short windows. Count leases, since one checkout may borrow several times.
+### How many are busy on average?
 
-A separate constraint is the server budget. Suppose PostgreSQL accepts 100 connections. Allow 20 in total for reserved slots, operations and other users. If a deployment can briefly run eight app processes, each with one direct pool, equal limits of 10 would consume all 80 available slots if filled. That is a ceiling under these assumptions. It says nothing about how many queries the database can execute efficiently.
+**Theoretical estimate.** In a steady minute there are 3,600 completed leases, each held 50 ms on average.
+
+```text
+total busy time   = 3,600 leases × 0.050 s = 180 client-seconds
+spread over       = 60 seconds
+busy on average   = 180 / 60 = 3 clients
+```
+
+The same thing as a rule: **average number busy = leases completed per second × average seconds each is held**. Here `60 × 0.050 = 3`. This is called **Little's law**. It needs a steady flow over a representative period. In a short window, leases that started before it or end after it distort the count. Count leases, not orders, because one checkout may borrow several times.
+
+### The database's own budget
+
+This is a separate limit. Suppose PostgreSQL accepts 100 connections. Keep 20 for its reserved slots, operations work and other users. That leaves 80. If a deployment can briefly run eight app processes, each with its own pool, a limit of 10 each can use all 80:
+
+```text
+8 processes × 10 = 80
+```
+
+That is a ceiling, not a promise of speed. It says nothing about how many queries the database can run efficiently.
 
 ![A bar of 100 PostgreSQL connections. 20 are reserved for operations and other users. Eight app processes with ten connections each fill the remaining 80.](../figures/03-04-budget.svg "100 connections, shared out. Each blue block is one process with a pool of 10, and nothing is left over.")
 
 ## 5. Trade-offs and misconceptions
 
-- An average of three busy clients can hide a burst of 30. Measure waiting time, the number waiting and rejected requests together. Measuring only successes can make a worse policy look faster.
-- A **leak** means a lease never returns. Busy slots staying occupied after traffic stops can also indicate genuinely slow work. Compare lease ages with running database operations and check error paths before deciding.
-- A larger limit may increase contention, meaning several operations compete for the same CPU, disk or locked records. Compare completed work per second and hold times under the same offered load. A quiet queue in front of the app can conceal a growing queue inside the database.
+- **“The average is 3, so 3 is enough.”** An average of three can hide a burst of 30. Measure waiting time, the number waiting and the number refused together. Measuring only the successful requests can make a worse policy look faster.
+- **“Busy means the database is slow.”** A **leak** is a lease that is never returned. Clients staying busy after traffic stops can also mean genuinely slow work. Compare how old each lease is with the queries actually running, and check the error paths.
+- **“A bigger pool is faster.”** More clients can increase **contention**: several operations competing for the same CPU, disk or locked rows. Compare work completed per second and hold times under the same load. A quiet line in front of the app can hide a growing line inside the database.
 
 ## 6. Knowledge Check
 
-1. A handler holds a client for 100 ms but runs database queries for only 8 ms. Which duration belongs in the occupancy estimate, and what could explain the gap?
+1. A handler holds a client for 100 ms but runs database queries for only 8 ms. Which duration belongs in the average-busy (occupancy) estimate, and what could explain the gap?
 2. Twelve processes share a budget of 84 database connections. Each has two equally sized pools to this same database. What is the largest equal whole-number limit per pool, and what would this leave unused?
 3. Pool waits rise while completed lease rate stays flat. Give two competing explanations and one observation that could separate them.
 
 ## 7. Micro-exercise
 
-Replay the table with B holding its lease for 22 ms instead of 5 ms. Draw a line for each client. Mark C's grant and return, the longest wait, and the first point when the pool is completely idle. Leave the other rules unchanged.
+Replay the table with B holding its lease for 22 ms instead of 5 ms, drawing a line for each client, and mark C's grant and return, the longest wait and the first point when the pool is completely idle, leaving the other rules unchanged.
 
 ## 8. Feedback and correction
 
-Send your trace, units and answers with `READY`. The instructor will check lease ownership, the scope of each limit and the difference between an average and a ceiling. Rework any timeline that assigns two borrowers to the same client at once.
+Send your trace, units and answers with `READY`; the instructor will check lease ownership, the scope of each limit and the difference between an average and a ceiling, so rework any timeline that assigns two borrowers to the same client at once.
