@@ -48,3 +48,9 @@ Follow these notes in sequence to master modern Node.js backend development:
 8. [File Uploads with Multer & Cloudinary](file-uploads-multer-cloudinary.md) — Server-mediated uploads, OS linking/unlinking (`fs.unlinkSync`), Cloudinary utility, and Multer diskStorage.
 9. [HTTP Crash Course](http-crash-course.md) — URL vs URI vs URN, HTTP request/response headers, CORS & security headers, safe vs idempotent HTTP methods, and status codes reference.
 10. [Controllers, Routing & Mongoose CRUD](controllers-routing-and-crud.md) — End-to-end request navigation flow, Mongoose CRUD operations master reference, complete production User controller suite, public vs protected routes, and bug audits.
+11. [Request Validation](request-validation.md) — Zod schemas, a reusable `validate` middleware, and checking ids.
+12. [Videos & Subscriptions](videos-and-subscriptions.md) — Video upload, CRUD with ownership checks, and the subscribe toggle.
+13. [Testing the Backend](testing-apis.md) — Unit and integration tests with `node:test`, supertest and an in-memory MongoDB.
+14. [Securing the API](api-security.md) — Security headers, rate limiting, CSRF, injection and session revocation.
+15. [Indexes & Transactions](indexes-and-transactions.md) — Compound indexes, `explain()`, and multi-document transactions.
+16. [Running in Production](production-readiness.md) — Configuration checks, logging, health checks, graceful shutdown and deployment.
