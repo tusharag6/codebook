@@ -141,6 +141,8 @@ DOCS: [useEffect Docs](https://react.dev/reference/react/useEffect)
 - **Example: Memoizing a Function Passed as a Prop**
 
   ```javascript
+  import { memo, useCallback, useState } from "react";
+
   function ParentComponent() {
     const [count, setCount] = useState(0);
 

@@ -150,6 +150,8 @@ Imagine you're updating the same large list of items. With React Fiber, React mi
   With Fiber, React can render the filtered list in smaller chunks **if you mark that update as not urgent**. The input updates immediately, and the slow list catches up. A new keystroke interrupts the old list render.
 
   ```jsx
+  import { memo, useDeferredValue, useState } from "react";
+
   function Search({ items }) {
     const [query, setQuery] = useState("");
     const deferredQuery = useDeferredValue(query); // lags behind when busy

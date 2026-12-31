@@ -198,5 +198,5 @@ npm create vite@latest
 #### **Key Points:**
 
 - The custom rendering function provides a manual way to render elements, similar to how React does it internally.
-- `React.createElement` is used under the hood in JSX to create React elements.
+- JSX is compiled into function calls that create React elements: `React.createElement` with the classic transform, or functions from `react/jsx-runtime` with the automatic one (used by the Vite setup).
 - `createRoot().render()` is the standard way to render React elements into the DOM. Older code uses `ReactDOM.render`, which was **removed in React 19**.
