@@ -26,16 +26,29 @@ sidebar_position: 3
   - **Callback Function**: The first argument to `useEffect` is a function that contains the side effect logic.
   - **Cleanup Function**: If your effect requires cleanup (e.g., removing event listeners), you return a cleanup function from the callback.
   - **Dependencies Array**: The second argument is an array of dependencies. The effect runs whenever the dependencies change. If omitted, the effect runs on every render. If an empty array is passed, the effect runs only once after the initial render.
+  - **Strict Mode (development only):** React mounts the component, runs cleanup, and runs the effect again, so you will see it run **twice**. This is on purpose, to catch missing cleanup. It does not happen in production.
 
 ##### **Examples of `useEffect`:**
 
 - **Example 1: Data Fetching**
   ```javascript
   useEffect(() => {
-    fetch("https://api.example.com/data")
-      .then((response) => response.json())
-      .then((data) => setData(data));
-  }, []); // Empty array means this runs only once, on mount
+    const controller = new AbortController();
+
+    fetch("https://api.example.com/data", { signal: controller.signal })
+      .then((response) => {
+        // fetch does not reject on 404 or 500
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => setData(data))
+      .catch((error) => {
+        if (error.name !== "AbortError") console.error(error);
+      });
+
+    // Cleanup: cancel the request if the component goes away
+    return () => controller.abort();
+  }, []); // Empty array means this runs on mount
   ```
 - **Example 2: Cleanup with Event Listeners**
 
@@ -143,13 +156,17 @@ DOCS: [useEffect Docs](https://react.dev/reference/react/useEffect)
     );
   }
 
-  function ChildComponent({ onIncrement }) {
+  // memo: skip re-rendering when the props are the same as last time
+  const ChildComponent = memo(function ChildComponent({ onIncrement }) {
     console.log("ChildComponent re-rendered");
     return <button onClick={onIncrement}>Increment</button>;
-  }
+  });
   ```
 
-- **Without `useCallback`**: In the above example, without `useCallback`, the `increment` function would be re-created on every render of `ParentComponent`, causing `ChildComponent` to re-render unnecessarily.
+- **`useCallback` and `memo` work as a pair.** A normal child re-renders every time its parent renders, whatever its props are. `memo` makes it skip the render when the props did not change.
+- **Without `useCallback`**: `increment` would be a new function on every render of `ParentComponent`, so `memo` would see a "changed" prop and re-render `ChildComponent` anyway.
+- **Without `memo`**: `useCallback` alone saves nothing here.
+- With the [React Compiler](https://react.dev/learn/react-compiler), most of this memoization is done for you.
 
 DOCS: [useCallback](https://react.dev/reference/react/useCallback)
 
@@ -176,27 +193,40 @@ function useFetch(url) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    // Reset when the url changes, otherwise the old error stays on screen
+    setData(null);
+    setError(null);
+    setLoading(true);
+
     const fetchData = async () => {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) {
           throw new Error("Failed to fetch");
         }
         const result = await response.json();
         setData(result);
       } catch (err) {
-        setError(err.message);
+        if (err.name !== "AbortError") setError(err.message);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     fetchData();
+
+    // A newer url (or unmount) cancels the old request,
+    // so a slow old response can't overwrite a newer one
+    return () => controller.abort();
   }, [url]);
 
   return { data, loading, error };
 }
 ```
+
+In bigger apps, a data fetching library such as TanStack Query handles this, plus caching and retries.
 
 **Using the Custom Hook in a Component:**
 

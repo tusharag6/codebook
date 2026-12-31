@@ -8,21 +8,19 @@ sidebar_position: 4
 
 - **React Router DOM** is a standard library for routing in React applications. It enables navigation between different components, updates the URL, and keeps the UI in sync with the URL, allowing the creation of single-page applications (SPAs) without reloading the entire page.
 
+> **Version 7 and later:** the package is now called `react-router`, and `npm install react-router` is all you need. Older projects import the same things from `react-router-dom`.
+
 #### **Core Concepts**
 
 1. **RouterProvider:**
 
-   - The `RouterProvider` component is the core of React Router DOM, wrapping your entire application to enable routing functionalities.
+   - The `RouterProvider` component is the core of React Router DOM. You give it a router object and it renders the matching route. It takes **no children**: everything on screen comes from the routes.
 
    ```javascript
-   import { RouterProvider } from "react-router-dom";
+   import { RouterProvider } from "react-router";
 
    function App() {
-     return (
-       <RouterProvider router={router}>
-         {/* Application Components */}
-       </RouterProvider>
-     );
+     return <RouterProvider router={router} />;
    }
    ```
 
@@ -31,7 +29,11 @@ sidebar_position: 4
    - The `Route` component defines a path and the component that should render when the URL matches that path. Routes can be nested, enabling complex layouts.
 
    ```javascript
-   import { Route, createRoutesFromElements } from "react-router-dom";
+   import {
+     createBrowserRouter,
+     createRoutesFromElements,
+     Route,
+   } from "react-router";
 
    const router = createBrowserRouter(
      createRoutesFromElements(
@@ -48,7 +50,7 @@ sidebar_position: 4
    - The `Link` component enables client-side navigation without reloading the page, similar to an HTML `<a>` tag but optimized for SPAs.
 
    ```javascript
-   import { Link } from "react-router-dom";
+   import { Link } from "react-router";
 
    function Navbar() {
      return (
@@ -66,7 +68,8 @@ sidebar_position: 4
    - The `Navigate` component is used to programmatically redirect the user to a different route, often used after certain actions, such as form submission.
 
    ```javascript
-   import { Navigate } from "react-router-dom";
+   import { useState } from "react";
+   import { Navigate } from "react-router";
 
    function Login() {
      const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -89,7 +92,7 @@ sidebar_position: 4
    - The `useParams` hook retrieves dynamic parameters from the URL, which is useful in routes like `/user/:id`.
 
    ```javascript
-   import { useParams } from "react-router-dom";
+   import { useParams } from "react-router";
 
    function UserProfile() {
      const { id } = useParams();
@@ -108,7 +111,7 @@ sidebar_position: 4
    - The `useNavigate` hook programmatically navigates to different routes, offering more flexibility than the `Navigate` component.
 
    ```javascript
-   import { useNavigate } from "react-router-dom";
+   import { useNavigate } from "react-router";
 
    function Dashboard() {
      const navigate = useNavigate();
@@ -131,7 +134,7 @@ sidebar_position: 4
    - The `Outlet` component renders matched child routes in a layout component, enabling nested routing.
 
    ```javascript
-   import { Outlet } from "react-router-dom";
+   import { Outlet } from "react-router";
 
    function Layout() {
      return (

@@ -127,6 +127,8 @@ React Fiber is a complete rewrite of React’s reconciliation algorithm designed
 - **Prioritization**: With Fiber, React can assign different priorities to different types of updates. For example, animations might be given a higher priority than data loading, ensuring a smooth user experience.
 - **Time-Slicing**: React can break the rendering work into small units of work that fit within a frame. This prevents the UI from freezing because React can work on rendering in the background while still allowing the browser to handle user input.
 
+> **Important:** Fiber makes interruption *possible*, but a normal `setState` still renders without stopping. You opt in with `useTransition`, `startTransition` or `useDeferredValue` to say which updates can wait.
+
 **Example:**
 Imagine you're updating the same large list of items. With React Fiber, React might render a few items, check if there's any urgent work to do (like handling a button click), and then continue rendering the list. The user won't experience any lag because React is handling updates in small, manageable chunks.
 
@@ -145,7 +147,34 @@ Imagine you're updating the same large list of items. With React Fiber, React mi
   Imagine a search bar that filters a large list of items. When the user types, React starts re-rendering the entire list based on the search input. If the list is large, this can cause noticeable lag, making the search bar feel slow.
 
 - **With Fiber:**
-  With Fiber, React can start rendering the filtered list in smaller chunks. While doing so, it can still handle other tasks, like processing additional keystrokes from the user. This results in a much smoother and responsive search experience.
+  With Fiber, React can render the filtered list in smaller chunks **if you mark that update as not urgent**. The input updates immediately, and the slow list catches up. A new keystroke interrupts the old list render.
+
+  ```jsx
+  function Search({ items }) {
+    const [query, setQuery] = useState("");
+    const deferredQuery = useDeferredValue(query); // lags behind when busy
+
+    return (
+      <>
+        <input value={query} onChange={(e) => setQuery(e.target.value)} />
+        <SlowList items={items} query={deferredQuery} />
+      </>
+    );
+  }
+
+  // memo, so the list only re-renders when the deferred value changes
+  const SlowList = memo(function SlowList({ items, query }) {
+    return (
+      <ul>
+        {items
+          .filter((item) => item.includes(query))
+          .map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+      </ul>
+    );
+  });
+  ```
 
 #### **Key Takeaways:**
 
