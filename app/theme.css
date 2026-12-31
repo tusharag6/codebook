@@ -1,0 +1,104 @@
+/*
+ * Portable theme: color tokens (light + dark), the dark variant, and base styles.
+ * To reuse elsewhere (Tailwind v4), copy this file and import it right after Tailwind:
+ *   @import "tailwindcss";
+ *   @import "./theme.css";
+ * Turn dark mode on with class="dark" on <html>. Prefer the semantic classes
+ * (bg-background, text-foreground, bg-card, border-border, text-muted-foreground,
+ * bg-primary, ring-ring); the raw --ax-* tokens are there for finer shades.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #f8fafc;
+  --foreground: #020617;
+  --card: #ffffff;
+  --card-foreground: #020617;
+  --popover: #ffffff;
+  --popover-foreground: #020617;
+  --primary: #020617;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #314158;
+  --muted: #f1f5f9;
+  --muted-foreground: #45556c;
+  --accent: #f1f5f9;
+  --accent-foreground: #020617;
+  --border: #e2e8f0;
+  --input: #cad5e2;
+  --ring: #020617;
+}
+
+.dark {
+  --ax-canvas: #090909;
+  --ax-surface: #101010;
+  --ax-panel: #171717;
+  --ax-accent: #da5c2b;
+  --ax-hover: #da5c2b;
+  --ax-ink: #fafafa;
+  --ax-body: #dddddd;
+  --ax-muted: #aaaaaa;
+  --ax-subtle: #999999;
+  --ax-line: #262626;
+  --ax-rim: rgba(255, 255, 255, 0.06);
+  --ax-btn-bg: #da5c2b;
+  --ax-btn-ink: #ffffff;
+  --ax-sec-bg: #111111;
+  --ax-sec-border: #262626;
+  --ax-sec-hover-bg: #1a1a1a;
+  --ax-sec-hover-border: #3a3a3a;
+  --background: var(--ax-canvas);
+  --foreground: var(--ax-ink);
+  --card: var(--ax-panel);
+  --card-foreground: var(--ax-ink);
+  --popover: var(--ax-panel);
+  --popover-foreground: var(--ax-ink);
+  --primary: var(--ax-btn-bg);
+  --primary-foreground: var(--ax-btn-ink);
+  --secondary: var(--ax-surface);
+  --secondary-foreground: var(--ax-ink);
+  --muted: var(--ax-panel);
+  --muted-foreground: var(--ax-muted);
+  --accent: var(--ax-panel);
+  --accent-foreground: var(--ax-accent);
+  --border: var(--ax-line);
+  --input: var(--ax-line);
+  --ring: var(--ax-accent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    @apply bg-slate-50 text-slate-950 dark:bg-[var(--ax-canvas)] dark:text-[color:var(--ax-ink)] antialiased selection:bg-slate-900 selection:text-slate-50 dark:selection:bg-[var(--ax-accent)] dark:selection:text-[color:var(--ax-btn-ink)];
+  }
+}

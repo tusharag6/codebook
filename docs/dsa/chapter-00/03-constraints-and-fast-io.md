@@ -1,5 +1,5 @@
 ---
-sidebar_label: "03 · Constraints and fast io"
+sidebar_label: "03 · Constraints and fast IO"
 mdx:
   format: md
 ---

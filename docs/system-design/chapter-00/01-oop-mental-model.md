@@ -1,5 +1,5 @@
 ---
-sidebar_label: "01 · Oop mental model"
+sidebar_label: "01 · OOP mental model"
 mdx:
   format: md
 ---

@@ -39,7 +39,7 @@ for (const track of Object.keys(TRACKS)) {
 // Sidebar names for lessons come from the file name: 03-tls-and-trust.md -> "03 · TLS and trust".
 const SPELLING = Object.fromEntries(
   `1D 2D API BFS BST CPU DFS DNS DP DSU GCD GDB HTTP ID IDs KMP LCA LCM LCS LFU LIS LRU MCM mmap nCr PACELC SQL STL TLS TTL TopK Vitest
-   Dijkstra Kadane Kahn Karp Kosaraju Morris Rabin Linux C`
+   Dijkstra Kadane Kahn Karp Kosaraju Morris Rabin Linux C ACID IO OOP`
     .split(/\s+/)
     .map((word) => [word.toLowerCase(), word]),
 );
