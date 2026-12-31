@@ -194,13 +194,14 @@ async function typedFetch<T>(
   options?: RequestInit
 ): Promise<ApiResponse<T>> {
   try {
-    const response = await fetch(url, {
-      headers: {
-        "Content-Type": "application/json",
-        ...options?.headers,
-      },
-      ...options,
-    });
+    // Headers objects, arrays and plain objects all work this way
+    const headers = new Headers(options?.headers);
+    if (!headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    // headers goes AFTER ...options, or options.headers would replace it
+    const response = await fetch(url, { ...options, headers });
 
     if (!response.ok) {
       return {
@@ -210,7 +211,8 @@ async function typedFetch<T>(
       };
     }
 
-    const data = (await response.json()) as T;
+    // 204 No Content has no body, and response.json() would fail on it
+    const data = response.status === 204 ? null : ((await response.json()) as T);
     return {
       data,
       error: null,
@@ -226,6 +228,8 @@ async function typedFetch<T>(
   }
 }
 ```
+
+A **discriminated union** return type fixes that narrowing: declare the result as `{ ok: true; data: T } | { ok: false; error: string }` and check `result.ok`.
 
 ### Using the generic wrapper
 
@@ -244,7 +248,8 @@ async function loadProfile(userId: string) {
     return;
   }
 
-  // TypeScript narrows result.data to UserProfile
+  // result.data is still UserProfile | null here (checking `error`
+  // does not narrow `data` with this interface), so we use ?.
   console.log(`Welcome, ${result.data?.name}`);
 }
 ```
@@ -278,7 +283,8 @@ async function fetchValidatedTodo(id: number): Promise<Todo> {
 
   const rawJson = await response.json();
 
-  // Throws if the server payload does not match the schema exactly
+  // Throws if a field is missing or has the wrong type.
+  // Extra fields are silently removed; use z.strictObject() to reject them.
   const validatedData: Todo = TodoSchema.parse(rawJson);
   return validatedData;
 }

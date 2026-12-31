@@ -197,7 +197,8 @@ const palette = {
   secondary: [0, 255, 0]
 } satisfies Record<string, Color>;
 
-// Works: palette.primary is known to be the literal string "red"
+// Works: palette.primary is known to be a string (not string | RGB)
+// Add `as const` before `satisfies` if you want the literal "red"
 console.log(palette.primary.toUpperCase()); // "RED"
 
 // Works: palette.secondary is known to be [number, number, number]

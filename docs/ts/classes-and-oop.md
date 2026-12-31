@@ -97,7 +97,7 @@ class HybridSecurity {
 | :--- | :--- | :--- |
 | **Enforcement** | Compile-time only | Native runtime enforcement |
 | **Emitted JavaScript** | Normal property (`this.softSecret`) | Native private identifier (`this.#hardSecret`) |
-| **Bypassable via cast?** | Yes (`(obj as any).softSecret`) | No (throws syntax error at runtime) |
+| **Bypassable via cast?** | Yes (`(obj as any).softSecret`) | No (`obj.#key` outside the class is a syntax error before the code runs) |
 | **Collision in subclasses** | Name collisions possible | Guaranteed unique slot |
 
 Use `#private` fields when strict data encapsulation is required against malicious or accidental runtime inspection.

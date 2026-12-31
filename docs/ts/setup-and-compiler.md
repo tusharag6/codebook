@@ -21,7 +21,9 @@ npm install -D typescript @types/node
 
 ### Why install `@types/node`?
 
-TypeScript ships with built-in type declarations for standard ECMAScript features (like `Array`, `Promise`, `Map`, `Math`). It does not bundle ambient types for Node.js host APIs like `fs`, `path`, `http`, or `process`. The `@types/node` package provides these definitions under the `node_modules/@types` namespace.
+TypeScript ships with built-in type declarations for standard ECMAScript features (like `Array`, `Promise`, `Map`, `Math`). It does not bundle ambient types for Node.js host APIs like `fs`, `path`, `http`, or `process` (or even `console`, when `lib` has no `"DOM"`). The `@types/node` package provides these definitions under the `node_modules/@types` namespace.
+
+> **Important:** installing the package is not enough any more. Since **TypeScript 6**, global type packages are only included when you list them: add `"types": ["node"]` to `compilerOptions`. Without it you get `Cannot find name 'console'` or `Cannot find name 'process'`.
 
 ---
 
@@ -43,6 +45,7 @@ A clean, production-ready `tsconfig.json` for Node.js with modern ECMAScript mod
     /* Language and Environment */
     "target": "ES2022",
     "lib": ["ES2022"],
+    "types": ["node"],
 
     /* Modules */
     "module": "NodeNext",
@@ -82,6 +85,7 @@ A clean, production-ready `tsconfig.json` for Node.js with modern ECMAScript mod
 
 - **`target`**: Specifies the ECMAScript version for emitted JavaScript. Setting `"target": "ES2022"` outputs modern features like class fields, top-level await, and optional chaining directly. If targeting older runtimes, setting `"target": "ES6"` causes the emitter to transpile newer syntax down to ES6 equivalents.
 - **`lib`**: Declares which ambient library definitions TypeScript includes during type checking. If building for the browser, add `"DOM"` and `"DOM.Iterable"`. For pure Node.js services, set `"lib": ["ES2022"]`.
+- **`types`**: Which `@types/*` packages add globals to your project. For Node.js, `["node"]`.
 - **`module`**: Sets the module system for emitted files. Using `"module": "NodeNext"` aligns TypeScript with modern Node.js ECMAScript Modules (`import`/`export`) and CommonJS interoperability.
 - **`moduleResolution`**: Dictates how the compiler resolves imports. `"NodeNext"` mirrors Node's modern resolution algorithm, requiring explicit `.js` extensions on local relative imports (`import { chai } from "./tea.js";`). For frontend projects bundled with Vite or Webpack, use `"moduleResolution": "Bundler"`.
 
@@ -102,7 +106,7 @@ A clean, production-ready `tsconfig.json` for Node.js with modern ECMAScript mod
   const teaList: string[] = ["masala", "ginger"];
   const item = teaList[5]; // string | undefined (forces a check before using item)
   ```
-- **`noImplicitReturns: true`**: Ensures all code paths in a function return a value if the function declares a return type.
+- **`noImplicitReturns: true`**: Flags a function where some code paths return a value and others fall off the end.
 - **`isolatedModules: true`**: Warns when you write TypeScript syntax that single-file transpilers like Babel, swc, or esbuild cannot safely transform without full cross-file type information (for example, re-exporting types with `export { MyType }` instead of `export type { MyType }`).
 - **`skipLibCheck: true`**: Skips type checking of declaration files (`.d.ts`) inside `node_modules`. This speeds up compilation times without sacrificing safety in your own code.
 
