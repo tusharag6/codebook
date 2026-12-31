@@ -78,7 +78,7 @@ function Dashboard() {
 ```
 
 - Declare `lazy` components **outside** other components.
-- The error boundary handles a download that fails.
+- The error boundary handles a download that fails. **Try again** is not enough there: React remembers the failed `lazy` import, so reload the page (`window.location.reload()`).
 
 ## Reading a promise with `use`
 

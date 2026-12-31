@@ -60,7 +60,7 @@ With it, importing a type without `type` is an error.
 | :--- | :--- |
 | `module: "nodenext"`, compiled with `tsc` | `"./brew.js"` (the **output** file) |
 | A bundler (`moduleResolution: "bundler"`) | `"./brew"` is allowed |
-| Node running `.ts` directly | `"./brew.ts"` with `allowImportingTsExtensions` |
+| Node running `.ts` directly | `"./brew.ts"` with `allowImportingTsExtensions` (plus `noEmit` or `rewriteRelativeImportExtensions`) |
 
 ---
 
@@ -80,4 +80,4 @@ With it, importing a type without `type` is an error.
 
 ## 5. Module or script?
 
-A file with no `import` or `export` is a **script**: its names are global and can clash with other files. Add `export {}` to make it a module.
+By default, a `.ts` file with no `import` or `export` is a **script** (in a `nodenext` package with `"type": "module"` it counts as a module): its names are global and can clash with other files. Add `export {}` to make it a module.

@@ -19,7 +19,7 @@ export function checkEnv(env = process.env) {
 }
 ```
 
-Call it first in `index.js`. A crash at startup is far better than a failure at the first login.
+Call it in `index.js` right after `import "dotenv/config"`. A crash at startup is far better than a failure at the first login.
 
 ---
 
@@ -86,13 +86,22 @@ On every deploy your process receives `SIGTERM`. Stop taking new requests, finis
 import mongoose from "mongoose";
 
 export function handleShutdown(server, timeout = 10_000) {
+  let closing = false;
   const shutdown = () => {
+    if (closing) return; // a second signal changes nothing
+    closing = true;
+
     // Don't wait forever for a stuck connection
     setTimeout(() => process.exit(1), timeout).unref();
 
     server.close(async () => {
-      await mongoose.disconnect();
-      process.exit(0);
+      try {
+        await mongoose.disconnect();
+        process.exit(0);
+      } catch (error) {
+        console.error(error);
+        process.exit(1);
+      }
     });
   };
 

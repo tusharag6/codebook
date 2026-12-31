@@ -8,7 +8,8 @@ We have the `Video` and `Subscription` models, but no endpoints for them yet. Th
 | Method | Route | Does | Login |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/videos` | Publish a video | Yes |
-| `GET` | `/api/v1/videos/:videoId` | Watch a video | Yes |
+| `GET` | `/api/v1/videos/:videoId` | Get a video | Yes |
+| `POST` | `/api/v1/videos/:videoId/view` | Count a view, add to history | Yes |
 | `PATCH` | `/api/v1/videos/:videoId` | Edit title or description | Owner |
 | `PATCH` | `/api/v1/videos/:videoId/publish` | Publish / unpublish | Owner |
 | `DELETE` | `/api/v1/videos/:videoId` | Delete | Owner |
@@ -42,7 +43,8 @@ export const videoUpload = multer({
   }),
   limits: { fileSize: 100 * 1024 * 1024, files: 2 },
   fileFilter: (req, file, cb) => {
-    if (!ALLOWED[file.fieldname]?.[file.mimetype]) {
+    // hasOwn: a mimetype of "toString" must not pass
+    if (!Object.hasOwn(ALLOWED, file.fieldname) || !Object.hasOwn(ALLOWED[file.fieldname], file.mimetype)) {
       return cb(new ApiError(415, `Unsupported file for ${file.fieldname}`));
     }
     cb(null, true);
@@ -83,54 +85,87 @@ const findOwnVideo = async (videoId, userId) => {
   return video;
 };
 
+// Delete uploaded files. A failed delete is logged so it can be retried
+const removeAssets = async (...assets) => {
+  const results = await Promise.allSettled(
+    assets
+      .filter((asset) => asset?.public_id)
+      .map((asset) =>
+        cloudinary.uploader.destroy(asset.public_id, { resource_type: asset.resource_type ?? "image" })
+      )
+  );
+  results
+    .filter((result) => result.status === "rejected")
+    .forEach((result) => console.error("Cloudinary cleanup failed:", result.reason));
+};
+
 export const publishVideo = asyncHandler(async (req, res) => {
   const title = req.body?.title;
   const description = req.body?.description;
   const videoPath = req.files?.videoFile?.[0]?.path;
   const thumbnailPath = req.files?.thumbnail?.[0]?.path;
 
-  if (typeof title !== "string" || typeof description !== "string" || !title.trim()) {
+  if (typeof title !== "string" || typeof description !== "string" || !title.trim() || !description.trim()) {
     throw new ApiError(400, "Title and description are required");
   }
   if (!videoPath || !thumbnailPath) {
     throw new ApiError(400, "Video file and thumbnail are required");
   }
 
-  const videoFile = await uploadOnCloudinary(videoPath);
-  if (!videoFile) throw new ApiError(502, "Video upload failed");
+  let videoFile, thumbnail, video;
+  try {
+    videoFile = await uploadOnCloudinary(videoPath);
+    // an image renamed to .mp4 uploads fine, but is not a video
+    if (videoFile?.resource_type !== "video") throw new ApiError(400, "Video upload failed");
 
-  const thumbnail = await uploadOnCloudinary(thumbnailPath);
-  if (!thumbnail) throw new ApiError(502, "Thumbnail upload failed");
+    thumbnail = await uploadOnCloudinary(thumbnailPath);
+    if (!thumbnail) throw new ApiError(502, "Thumbnail upload failed");
 
-  const video = await Video.create({
-    videoFile: videoFile.secure_url,
-    videoPublicId: videoFile.public_id,
-    thumbnail: thumbnail.secure_url,
-    thumbnailPublicId: thumbnail.public_id,
-    title,
-    description,
-    duration: videoFile.duration, // Cloudinary reports this for videos
-    owner: req.user._id,
-  });
+    video = await Video.create({
+      videoFile: videoFile.secure_url,
+      videoPublicId: videoFile.public_id,
+      thumbnail: thumbnail.secure_url,
+      thumbnailPublicId: thumbnail.public_id,
+      title,
+      description,
+      duration: videoFile.duration, // Cloudinary reports this for videos
+      owner: req.user._id,
+    });
+  } catch (error) {
+    // don't leave files behind that no record points to
+    await removeAssets(videoFile, thumbnail);
+    throw error;
+  }
 
   return res.status(201).json(new ApiResponse(201, video, "Video published"));
 });
 
-export const getVideoById = asyncHandler(async (req, res) => {
-  const { videoId } = req.params;
+// Unpublished videos are visible only to their owner
+const visibleTo = (req) => ({
+  _id: req.params.videoId,
+  $or: [{ isPublished: true }, { owner: req.user._id }],
+});
 
-  // Unpublished videos are visible only to their owner
+export const getVideoById = asyncHandler(async (req, res) => {
+  // A GET only reads: prefetches and retries must not count as views
+  const video = await Video.findOne(visibleTo(req)).populate("owner", "userName fullName avatar");
+  if (!video) throw new ApiError(404, "Video not found");
+
+  return res.status(200).json(new ApiResponse(200, video, "Video fetched"));
+});
+
+// The player calls this when playback starts
+export const recordView = asyncHandler(async (req, res) => {
   const video = await Video.findOneAndUpdate(
-    { _id: videoId, $or: [{ isPublished: true }, { owner: req.user._id }] },
+    visibleTo(req),
     { $inc: { views: 1 } }, // atomic: no lost counts
     { returnDocument: "after" }
-  ).populate("owner", "userName fullName avatar");
-
+  );
   if (!video) throw new ApiError(404, "Video not found");
 
   await User.updateOne({ _id: req.user._id }, { $addToSet: { watchHistory: video._id } });
 
-  return res.status(200).json(new ApiResponse(200, video, "Video fetched"));
+  return res.status(200).json(new ApiResponse(200, { views: video.views }, "View recorded"));
 });
 
 export const updateVideo = asyncHandler(async (req, res) => {
@@ -160,15 +195,18 @@ export const deleteVideo = asyncHandler(async (req, res) => {
   await video.deleteOne();
 
   // The record is gone already; a failed cleanup must not fail the request
-  await Promise.allSettled([
-    cloudinary.uploader.destroy(video.videoPublicId, { resource_type: "video" }),
-    cloudinary.uploader.destroy(video.thumbnailPublicId),
-  ]);
+  await removeAssets(
+    { public_id: video.videoPublicId, resource_type: "video" },
+    { public_id: video.thumbnailPublicId }
+  );
   await User.updateMany({ watchHistory: video._id }, { $pull: { watchHistory: video._id } });
 
   return res.status(200).json(new ApiResponse(200, {}, "Video deleted"));
 });
 ```
+
+> [!WARNING]
+> Unpublishing only hides the record. Anyone who already has the Cloudinary URL can still play it; truly private video needs authenticated delivery with short-lived signed URLs. The watch history pipeline in [Aggregation](aggregation-and-pagination.md) should also start its video sub-pipeline with `{ $match: { isPublished: true } }`.
 
 ---
 
@@ -223,6 +261,7 @@ import { objectId } from "../validators/common.validator.js";
 import {
   publishVideo,
   getVideoById,
+  recordView,
   updateVideo,
   togglePublish,
   deleteVideo,
@@ -249,6 +288,7 @@ router
   .patch(validId, updateVideo)
   .delete(validId, deleteVideo);
 
+router.post("/:videoId/view", validId, recordView);
 router.patch("/:videoId/publish", validId, togglePublish);
 
 export default router;
@@ -277,6 +317,9 @@ export default router;
 
 ```js
 // src/app.js (with the other routes, before errorHandler)
+import videoRouter from "./routes/video.routes.js";
+import subscriptionRouter from "./routes/subscription.routes.js";
+
 app.use("/api/v1/videos", videoRouter);
 app.use("/api/v1/subscriptions", subscriptionRouter);
 ```

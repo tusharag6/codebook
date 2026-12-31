@@ -53,7 +53,7 @@ router.route("/login").post(loginLimiter, loginUser);
 ```
 
 > [!WARNING]
-> Behind a proxy or load balancer every request seems to come from the proxy. Set `app.set("trust proxy", 1)` (the number of proxies in front of you). The default store is in memory, so with several servers use a shared store such as Redis.
+> Behind a proxy or load balancer every request seems to come from the proxy. Set `app.set("trust proxy", 1)` (the number of proxies in front of you) **only if every request must pass through them**; if clients can reach Express directly they can fake their IP. Otherwise list the proxy addresses. The default store is in memory, so with several servers use a shared store such as Redis.
 
 ---
 
@@ -83,14 +83,26 @@ import { ApiError } from "../utils/ApiError.js";
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export const checkOrigin = (req, res, next) => {
-  const origin = req.get("origin");
-  // Non-browser clients send no Origin, and can't carry a victim's cookies
-  if (!SAFE.has(req.method) && origin && origin !== process.env.CORS_ORIGIN) {
+  if (SAFE.has(req.method)) return next();
+
+  const source = req.get("origin") ?? req.get("referer");
+
+  // No source and no cookies: a script or mobile app, nothing to forge
+  if (!source && !req.headers.cookie) return next();
+
+  let origin;
+  try {
+    origin = new URL(source).origin;
+  } catch {} // missing or "null"
+
+  if (origin !== process.env.CORS_ORIGIN) {
     return next(new ApiError(403, "Cross-site request blocked"));
   }
   next();
 };
 ```
+
+Mount it before the routes: `app.use(checkOrigin)`. `lax` cookies are still sent when a user follows a link to your site, which is why a `GET` must never change data.
 
 ---
 

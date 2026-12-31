@@ -80,7 +80,7 @@ Pass a function to `<form action={...}>`. React calls it with the `FormData`, an
 ```jsx
 import { useActionState } from "react";
 
-function Subscribe({ save }) {
+export default function Subscribe({ save }) {
   const [state, formAction, isPending] = useActionState(async (previous, formData) => {
     const email = formData.get("email");
     if (!email.includes("@")) return { error: "Enter a valid email", email };

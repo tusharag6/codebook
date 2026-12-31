@@ -79,7 +79,7 @@ export const transfer = async (fromId, toId, amount) => {
   await mongoose.connection.transaction(async (session) => {
     // The balance condition is part of the update, so it can't be raced
     const debit = await Wallet.updateOne(
-      { _id: fromId, balance: { $gte: amount } },
+      { _id: fromId, balance: mongoose.trusted({ $gte: amount }) }, // see API Security: sanitizeFilter
       { $inc: { balance: -amount } },
       { session }
     );

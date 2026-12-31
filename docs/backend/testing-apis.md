@@ -134,7 +134,7 @@ process.env.CORS_ORIGIN = "http://localhost:5173";
 ```
 
 > [!NOTE]
-> The login cookies are `secure`, so a cookie-keeping agent only sends them back over HTTPS. Set `secure: process.env.NODE_ENV !== "test"` in your cookie options for the last test.
+> The last test works over plain HTTP because the cookie options use `secure: process.env.NODE_ENV === "production"`, so cookies are not `secure` under `NODE_ENV=test`.
 
 ---
 
@@ -154,7 +154,7 @@ On Windows, install `cross-env` and use `cross-env NODE_ENV=test node --test`.
 
 ## 5. Don't call real services
 
-Uploading to Cloudinary or sending email in a test is slow, costs money and fails without internet. Replace them: pass the function in, or use `mock.module` / `vi.mock`.
+Uploading to Cloudinary or sending email in a test is slow, costs money and fails without internet. Replace them: pass the function in, or use `vi.mock`, or `mock.module` (Node needs `--experimental-test-module-mocks`, and you must `await import()` the code under test afterwards).
 
 ## Checklist for each endpoint
 

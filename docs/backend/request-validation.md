@@ -45,7 +45,10 @@ export const registerSchema = z.object({
     .toLowerCase()
     .regex(/^[a-z0-9_]{3,20}$/, "3-20 letters, numbers or underscores"),
   email: z.string().trim().toLowerCase().pipe(z.email("Invalid email")),
-  password: z.string().min(8, "At least 8 characters").max(72),
+  password: z
+    .string()
+    .min(8, "At least 8 characters")
+    .refine((p) => Buffer.byteLength(p, "utf8") <= 72, "At most 72 bytes"),
 });
 
 export const listQuerySchema = z.object({
@@ -56,7 +59,7 @@ export const listQuerySchema = z.object({
 
 - `z.object` **removes unknown keys**, so `role: "admin"` is dropped.
 - Query values are always strings; `z.coerce.number()` converts them.
-- bcrypt only reads the first 72 **bytes** of a password, which is why there is a `max`.
+- bcrypt only reads the first 72 **bytes** of a password, and one character can be up to 4 bytes, so we count bytes, not characters.
 
 ---
 
@@ -92,11 +95,20 @@ export const validate =
 import { Router } from "express";
 import { validate } from "../middlewares/validate.middleware.js";
 import { registerSchema } from "../validators/user.validator.js";
+import { upload, removeTempFiles } from "../middlewares/multer.middleware.js";
 import { registerUser } from "../controllers/user.controller.js";
 
 const router = Router();
 
-router.route("/register").post(validate(registerSchema), registerUser);
+router.route("/register").post(
+  removeTempFiles,
+  upload.fields([
+    { name: "avatar", maxCount: 1 },
+    { name: "coverImage", maxCount: 1 },
+  ]),
+  validate(registerSchema), // after Multer, which fills req.body
+  registerUser
+);
 ```
 
 In the controller, read `req.validated.body` instead of `req.body`:
