@@ -140,7 +140,7 @@ function serve(order) {
 
 ### How modern runtimes handle TypeScript
 
-Modern JavaScript runtimes like Bun, Deno, and Node.js (via `--experimental-strip-types`) execute TypeScript files directly. They do not run the full TypeScript type checker. Instead, their internal transpilers (written in Zig, Rust, or C++) strip out type syntax via regex or fast AST scanners and immediately execute the resulting JavaScript.
+Modern JavaScript runtimes like Bun, Deno, and Node.js (22.18+ and 23.6+, no flag needed) execute TypeScript files directly. They do not run the full TypeScript type checker. Instead, their internal transpilers (written in Zig, Rust, or C++) parse the file, remove the type syntax, and execute the resulting JavaScript. Node only removes types, so features that need generated code (`enum`, parameter properties, `namespace`) do not work there by default.
 
 To catch type errors before deploying, run `tsc --noEmit` in your build or CI pipeline.
 

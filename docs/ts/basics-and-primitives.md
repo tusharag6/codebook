@@ -85,7 +85,7 @@ let isDelivered: boolean = false;
 ```
 
 ### iv. BigInt
-Represents arbitrary-precision integers beyond JavaScript's safe integer limit of \(2^{53} - 1\). Suffix the number with `n`:
+Represents arbitrary-precision integers beyond JavaScript's safe integer limit of `2^53 - 1`. Suffix the number with `n`:
 
 ```typescript
 const hugeInventoryCount: bigint = 9007199254740995n;
@@ -203,9 +203,17 @@ for (const order of orders) {
   }
 }
 
-// Any allows unsafe actions without compiler warnings
-currentOrder = 28; // Allowed
-currentOrder.nonExistentMethod(); // Compiles fine, crashes at runtime
+// TypeScript follows the assignments to a `let` like this one,
+// so after the loop it knows: string | undefined
+currentOrder = 28; // Allowed, and now it is a number
+// currentOrder.nonExistentMethod(); // Error: Property does not exist on type 'number'
+```
+
+An **explicit** `any` is where the checking really stops:
+
+```typescript
+let anything: any = 28;
+anything.nonExistentMethod(); // Compiles fine, crashes at runtime
 ```
 
 #### Why avoid `any`?

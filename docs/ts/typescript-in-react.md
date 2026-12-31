@@ -316,11 +316,11 @@ export function AutoFocusInput() {
 }
 ```
 
-When initialized as `useRef<HTMLInputElement>(null)`, TypeScript treats `inputRef.current` as managed by React. You can call methods like `.focus()`, but you cannot reassign `inputRef.current = someOtherElement`.
+When initialized as `useRef<HTMLInputElement>(null)`, the type of `inputRef.current` is `HTMLInputElement | null`, so check it before calling `.focus()`. React sets it for you, so don't assign to it yourself. (With React 18 types the compiler stopped you; with React 19 types it is allowed, so this is now a rule you follow, not one that is enforced.)
 
 #### 2. Mutable instance values
 
-To store a value that persists between renders without causing a re-render (such as a timer ID), do not pass `null` or pass the value directly:
+To store a value that persists between renders without causing a re-render (such as a timer ID), include the "empty" case in the type and pass the starting value:
 
 ```tsx
 export function Timer() {
