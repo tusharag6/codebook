@@ -184,6 +184,14 @@ function wrapArticleBlocks(node: HastNode) {
   });
 }
 
+/** Drops the "Chapter 16 · Phase 1 · Estimated time" line a lesson opens with. The file keeps it. */
+function withoutLessonHeader(markdown: string) {
+  const header = /^> *\*\*Chapter \d+\*\*.*\n/m;
+  if (!header.test(markdown)) return markdown;
+  // A rule that only separated that line from the lesson goes with it.
+  return markdown.replace(header, "").replace(/^(# .*\n\s*)---[ \t]*\n/m, "$1");
+}
+
 export async function renderNote(note: Note, prefix = "") {
   const headings: BlogHeading[] = [];
   const html = await unified()
@@ -196,7 +204,7 @@ export async function renderNote(note: Note, prefix = "") {
     .use(rehypePrettyCode, { theme: { light: "github-light", dark: "github-dark-dimmed" }, keepBackground: false })
     .use(() => wrapArticleBlocks)
     .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(read(note.file).content);
+    .process(withoutLessonHeader(read(note.file).content.replace(/\r\n/g, "\n")));
 
   return { html: String(html), headings };
 }
