@@ -16,7 +16,8 @@ The DOM tree is a tree-like structure where:
 
 - **Document** is the root of the tree.
 - **Elements** are the nodes in the tree.
-- **Attributes** and **Text** are the properties of the elements.
+- **Text** inside an element is its own node (a text node), a child of the element.
+- **Attributes** (like `href` or `class`) belong to the element.
 
 ### Example of a DOM Tree
 
@@ -127,6 +128,8 @@ Sets or returns the HTML content of an element, including its descendants. It pa
 ```javascript
 element.innerHTML = "<strong>Bold Text</strong>";
 ```
+
+> **Warning (XSS):** never put user input into `innerHTML`. A value like `<img src=x onerror="alert(1)">` would run code in your page. Use `textContent` for text.
 
 #### 6.3 `innerText`
 
@@ -334,7 +337,7 @@ elementsArray2.forEach((element) => console.log(element));
     // Function to add new languages
     function addLanguage(langName) {
       const li = document.createElement("li");
-      li.innerHTML = `${langName}`;
+      li.innerHTML = `${langName}`; // parses HTML: safe only for your own fixed strings
       document.querySelector(".language").appendChild(li);
     }
     addLanguage("Python");
@@ -448,7 +451,7 @@ document.body.appendChild(div); // Appends the div to the body of the document
 ```javascript
 function addLanguage(langName) {
   const li = document.createElement("li");
-  li.innerHTML = langName; // Sets the content of the list item
+  li.textContent = langName; // Sets the text of the list item
   document.querySelector(".language").appendChild(li); // Appends the list item to the language list
 }
 addLanguage("Python"); // Adds 'Python' to the list
@@ -614,7 +617,7 @@ document.getElementById("child").addEventListener("click", function (e) {
 });
 ```
 
-- **Result**: The event stops at the child element, and the parent’s event handler will not be triggered.
+- **Result**: The event stops at the child element, and the parent’s **bubbling** handler will not be triggered. A parent listener added with capture (`true`) has already run by then, because capture happens on the way down.
 
 #### 5. **Preventing Default Behavior:**
 

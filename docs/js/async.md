@@ -76,7 +76,7 @@ A Promise can be in one of three states:
 
 A Promise is created using the `Promise` constructor, which takes a function as an argument. This function is called the executor function, and it receives two arguments: `resolve` and `reject`.
 
-- **`resolve(value)`**: Called when the asynchronous operation is successful. It passes the result to the next `.then()` method.
+- **`resolve(value)`**: Called when the asynchronous operation is successful. It passes the result to the next `.then()` method. (If `value` is itself a promise, the outer promise waits for it and takes its result — so *resolved* does not always mean *fulfilled* yet.)
 - **`reject(reason)`**: Called when the asynchronous operation fails. It passes the error to the `.catch()` method.
 
 **Example**:
@@ -216,7 +216,14 @@ Confirmation email sent for order ID: 12345
 ```javascript
 async function fetchData() {
   try {
-    const response = await fetch("https://api.example.com/data");
+    const response = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+
+    // fetch only rejects on network failure. 404 or 500 still "succeed",
+    // so check the status yourself.
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
     const data = await response.json();
     console.log(data);
   } catch (error) {
