@@ -115,7 +115,7 @@ A **JWT (JSON Web Token)** is a compact, URL-safe means of representing claims t
        Header                    Payload                   Signature
 ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
 │  Algorithm & Typ │  .   │  Claims & Data   │  .   │ HMAC SHA256 of   │
-│  {"alg": "HS256"}│      │  {_id, username} │      │ Header + Payload │
+│  {"alg": "HS256"}│      │  {_id, userName} │      │ Header + Payload │
 └──────────────────┘      └──────────────────┘      └──────────────────┘
 ```
 
@@ -288,7 +288,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 > [!NOTE]
 > **Why `validateBeforeSave: false`?**
-> When calling `user.save()`, Mongoose re-runs all schema validation rules by default. Because we only loaded the user to update `refreshToken` without supplying other fields or triggering pre-save hooks on already-hashed passwords, `{ validateBeforeSave: false }` ensures the operation succeeds efficiently.
+> When calling `user.save()`, Mongoose re-runs all schema validation rules by default. Here we only change `refreshToken`, so `{ validateBeforeSave: false }` skips validating the rest of the document. It does **not** skip `pre("save")` hooks: they still run, and the password is not hashed again because of the `isModified("password")` check.
 
 ---
 
@@ -426,7 +426,11 @@ A critical pitfall in password management is using `User.findByIdAndUpdate(userI
 ### The Correct Implementation:
 ```javascript
 export const changeCurrentPassword = asyncHandler(async (req, res) => {
-  const { oldPassword, newPassword } = req.body;
+  const { oldPassword, newPassword } = req.body ?? {};
+
+  if (typeof oldPassword !== "string" || typeof newPassword !== "string" || !newPassword.trim()) {
+    throw new ApiError(400, "Old and new password are required");
+  }
 
   // req.user._id is safely supplied by verifyJWT middleware
   const user = await User.findById(req.user?._id);
@@ -441,8 +445,11 @@ export const changeCurrentPassword = asyncHandler(async (req, res) => {
   // 2. Assign new plain-text password to document property
   user.password = newPassword;
 
-  // 3. Save document - THIS TRIGGERS the pre("save") hook which hashes user.password!
-  await user.save({ validateBeforeSave: false });
+  // 3. Log out other sessions: the old refresh token must stop working
+  user.refreshToken = undefined;
+
+  // 4. Save document - THIS TRIGGERS the pre("save") hook which hashes user.password!
+  await user.save();
 
   return res
     .status(200)

@@ -148,7 +148,8 @@ Create a `.env` file at the root:
 ```env
 PORT=8000
 MONGODB_URI=mongodb+srv://username:password@cluster0.mongodb.net
-CORS_ORIGIN=*
+# the frontend's exact origin: "*" does not work with credentials (cookies)
+CORS_ORIGIN=http://localhost:5173
 ACCESS_TOKEN_SECRET=your_super_strong_access_secret_key_123!
 ACCESS_TOKEN_EXPIRY=15m
 REFRESH_TOKEN_SECRET=your_super_strong_refresh_secret_key_456!

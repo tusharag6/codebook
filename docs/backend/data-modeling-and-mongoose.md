@@ -60,7 +60,7 @@ import mongoose, { Schema } from "mongoose";
 // 1. Define Schema
 const userSchema = new Schema(
   {
-    username: {
+    userName: {
       type: String,
       required: [true, "Username is required"],
       unique: true,
@@ -263,7 +263,7 @@ Instead of embedding arrays inside user documents, each subscription exists as a
 ```javascript
 // ANTI-PATTERN: DO NOT DO THIS FOR UNBOUNDED LISTS!
 const userSchema = new Schema({
-  username: String,
+  userName: String,
   subscribers: [{ type: Schema.Types.ObjectId, ref: "User" }], // DANGEROUS!
 });
 ```

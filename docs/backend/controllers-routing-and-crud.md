@@ -81,13 +81,13 @@ Below is a comprehensive guide to the most essential Mongoose methods, options, 
 ```javascript
 // 1. Create and save a document in one step
 const newUser = await User.create({
-  username: "john_doe",
+  userName: "john_doe",
   email: "john@example.com",
   password: "securePassword123",
 });
 
 // 2. Instantiate and save manually (useful when modifying properties before saving)
-const user = new User({ username: "jane_doe", email: "jane@example.com" });
+const user = new User({ userName: "jane_doe", email: "jane@example.com" });
 user.password = "newPassword";
 await user.save(); // Triggers Mongoose pre("save") hooks
 
@@ -215,10 +215,10 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 // 1. User Registration
 const registerUser = asyncHandler(async (req, res) => {
-  const { fullName, email, userName, password } = req.body;
+  const { fullName, email, userName, password } = req.body ?? {};
 
   // !field?.trim() catches missing fields too, not only empty strings
-  if ([fullName, email, userName, password].some((field) => !field?.trim())) {
+  if ([fullName, email, userName, password].some((field) => typeof field !== "string" || !field.trim())) {
     throw new ApiError(400, "All fields (fullName, email, userName, password) are required");
   }
 
@@ -277,16 +277,17 @@ const registerUser = asyncHandler(async (req, res) => {
 
 // 2. User Login
 const loginUser = asyncHandler(async (req, res) => {
-  const { email, userName, password } = req.body;
+  const { email, userName, password } = req.body ?? {};
+  const login = userName || email;
 
-  if (!(userName || email)) {
-    throw new ApiError(400, "Username or email is required");
+  if (typeof login !== "string" || typeof password !== "string") {
+    throw new ApiError(400, "Username or email, and password, are required");
   }
 
   const user = await User.findOne({
     $or: [
-      { userName: userName?.toLowerCase() },
-      { email: email?.toLowerCase() },
+      { userName: login.toLowerCase() },
+      { email: login.toLowerCase() },
     ],
   });
 
@@ -407,7 +408,11 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
 // 5. Change Current Password
 const changeCurrentPassword = asyncHandler(async (req, res) => {
-  const { oldPassword, newPassword } = req.body;
+  const { oldPassword, newPassword } = req.body ?? {};
+
+  if (typeof oldPassword !== "string" || typeof newPassword !== "string" || !newPassword.trim()) {
+    throw new ApiError(400, "Old and new password are required");
+  }
 
   // Use req.user._id from verifyJWT middleware for authenticated safety
   const user = await User.findById(req.user?._id);
@@ -419,7 +424,8 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
   }
 
   user.password = newPassword;
-  await user.save({ validateBeforeSave: false }); // Triggers pre-save hook to hash password
+  user.refreshToken = undefined; // the old refresh token must stop working
+  await user.save(); // Triggers pre-save hook to hash password
 
   return res
     .status(200)
@@ -435,9 +441,9 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 
 // 7. Update Text Details (Name, Email)
 const updateAccountDetails = asyncHandler(async (req, res) => {
-  const { email, fullName } = req.body;
+  const { email, fullName } = req.body ?? {};
 
-  if (!fullName || !email) {
+  if (typeof fullName !== "string" || typeof email !== "string" || !fullName.trim() || !email.trim()) {
     throw new ApiError(400, "FullName and email are required");
   }
 
@@ -634,7 +640,7 @@ export default router;
 | :--- | :--- | :--- |
 | **1** | `.cookie(", refreshToken", ...)` | **Leading Comma Bug**: Accidentally typing a leading comma sets the HTTP cookie header key to `", refreshToken"`. The client browser then stores it with a space or comma, meaning `req.cookies.refreshToken` returns `undefined` on all subsequent refresh calls! Fixed to `.cookie("refreshToken", ...)`. |
 | **2** | `User.findById(req.body?._id)` in `changeCurrentPassword` | **ID Spoofing Vulnerability**: Never trust an `_id` supplied in `req.body` on authenticated endpoints. A malicious user could supply another user's ID to reset their password! Always use `req.user._id` verified by `verifyJWT`. |
-| **3** | `if (!coverImageLocalPath.url)` | **Type Error**: `coverImageLocalPath` is a local disk file path string (e.g. `"temp/img.png"`), not an object with a `.url` property. The correct check is `if (!coverImage?.url)` on the Cloudinary response object. |
+| **3** | `if (!coverImageLocalPath.url)` | **Type Error**: `coverImageLocalPath` is a local disk file path string (e.g. `"temp/img.png"`), not an object with a `.url` property. The correct check is `if (!coverImage?.secure_url)` on the Cloudinary response object. |
 | **4** | `$set: { refreshToken: undefined }` on logout | **Logout did nothing**: Mongoose removes `undefined` values from updates, so the refresh token stayed in the database and kept working. Use `$unset: { refreshToken: 1 }`. |
 | **5** | Orphaned Files on Cloud Storage | **Cloud Storage Leak**: When updating an avatar or cover image, the old image remains on Cloudinary unless explicitly deleted. In production, store Cloudinary's `public_id` and call `cloudinary.uploader.destroy(oldPublicId)` prior to saving the new URL. |
 

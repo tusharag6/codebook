@@ -35,12 +35,9 @@ export const asyncHandler = (fn) => async (req, res, next) => {
   try {
     await fn(req, res, next);
   } catch (error) {
-    // Don't use error.code here: database codes like 11000 are not HTTP
-    // statuses, and res.status(11000) throws.
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Internal Server Error",
-    });
+    // Hand it to the global error handler, which builds the response.
+    // Sending error.message from here could leak database details.
+    next(error);
   }
 };
 ```
@@ -145,16 +142,18 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { User } from "../models/user.model.js";
 
 export const registerUser = asyncHandler(async (req, res) => {
-  const { username, email, password } = req.body;
+  // Simplified: the videotube model also needs fullName and avatar.
+  // The full version is in the CRUD chapter.
+  const { userName, email, password } = req.body ?? {};
 
   // 1. Validation check
-  if (!username || !email || !password) {
-    throw new ApiError(400, "All fields (username, email, password) are required");
+  if (!userName || !email || !password) {
+    throw new ApiError(400, "All fields (userName, email, password) are required");
   }
 
   // 2. Check if user already exists
   const existingUser = await User.findOne({
-    $or: [{ username }, { email }],
+    $or: [{ userName }, { email }],
   });
 
   if (existingUser) {
@@ -163,7 +162,7 @@ export const registerUser = asyncHandler(async (req, res) => {
 
   // 3. Create user in database
   const user = await User.create({
-    username,
+    userName,
     email,
     password,
   });

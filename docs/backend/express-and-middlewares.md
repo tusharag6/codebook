@@ -157,15 +157,19 @@ export const errorHandler = (err, req, res, next) => {
 
   let status = err.statusCode || 500;
   if (err.name === "MulterError" || err.name === "ValidationError") status = 400;
-  if (err.code === 11000) status = 409; // MongoDB duplicate key
+  let message = err.message;
+  if (err.code === 11000) {
+    status = 409; // MongoDB duplicate key
+    message = "Resource already exists"; // the raw message shows index names and values
+  }
 
   if (status >= 500) console.error(err); // log the real cause on the server
 
   res.status(status).json({
     success: false,
     // Never leak internal details on a 500
-    message: status >= 500 ? "Internal Server Error" : err.message,
-    errors: err.errors ?? [],
+    message: status >= 500 ? "Internal Server Error" : message,
+    errors: status >= 500 ? [] : (err.errors ?? []),
   });
 };
 ```
