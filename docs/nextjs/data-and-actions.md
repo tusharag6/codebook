@@ -34,11 +34,11 @@ export default function MenuPage() {
 }
 ```
 
-`fetch` is **not cached by default**.
+`fetch` is **not cached by default**. Without `cacheComponents`, a page that reads nothing from the request can still be pre-rendered, so the fetch runs once at `next build`.
 
 ## Caching
 
-With `cacheComponents: true` in `next.config.ts`, you opt in with the `"use cache"` directive.
+With `cacheComponents: true` and `partialPrefetching: true` in `next.config.ts`, you opt in with the `"use cache"` directive.
 
 ```ts
 // lib/teas.ts
@@ -104,7 +104,7 @@ export async function GET() {
 
 ## Proxy
 
-`proxy.ts` in the project root runs before a request reaches a route. It was called **middleware** before Next.js 16. Use it for redirects and quick checks, and still check permissions where the data is read.
+`proxy.ts` in the project root (or `src/proxy.ts` if you use `src/`) runs before a request reaches a route. It was called **middleware** before Next.js 16. Use it for redirects and quick checks, and still check permissions where the data is read.
 
 ## Deploying
 

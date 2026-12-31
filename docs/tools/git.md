@@ -74,7 +74,8 @@ Edit the file to what it should be, remove the markers, then `git add` it and `g
 
 ```
 node_modules/
-.env
+.env*
+!.env.example
 dist/
 ```
 

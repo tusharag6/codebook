@@ -125,7 +125,7 @@ img {
 }
 
 h1 {
-  font-size: clamp(1.5rem, 4vw, 3rem); /* min, preferred, max */
+  font-size: clamp(1.5rem, 1rem + 2vw, 3rem); /* min, preferred, max */
 }
 ```
 
@@ -162,7 +162,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }

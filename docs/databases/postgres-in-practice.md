@@ -52,6 +52,7 @@ A transaction must use **one** connection from the pool:
 if (!Number.isInteger(amount) || amount <= 0) throw new Error("Invalid amount");
 
 const client = await pool.connect();
+let broken; // set if the connection can't be reused
 try {
   await client.query("BEGIN");
   const debit = await client.query(
@@ -65,10 +66,11 @@ try {
 
   await client.query("COMMIT");
 } catch (error) {
-  await client.query("ROLLBACK");
+  // a failed ROLLBACK must not hide the original error
+  await client.query("ROLLBACK").catch((e) => (broken = e));
   throw error;
 } finally {
-  client.release();
+  client.release(broken); // passing an error discards the connection
 }
 ```
 
