@@ -145,7 +145,8 @@ const myCar = new Car("Tesla", "Model 3");
 
      deposit(amount) {
        // Public method
-       if (amount <= 0) throw new Error("Deposit must be positive");
+       // Number.isFinite also rejects NaN, Infinity and strings like "500"
+       if (!Number.isFinite(amount) || amount <= 0) throw new Error("Deposit must be a positive number");
        this.#balance += amount;
      }
 
@@ -212,8 +213,8 @@ const myCar = new Car("Tesla", "Model 3");
 
 ### Prototypes
 
-- In JavaScript, every object has a hidden link to another object, its **prototype**. You can read it with `Object.getPrototypeOf(obj)`.
-- Separately, **functions** (except arrow functions and methods) have a property named `prototype`. A plain object like `{}` does not have it.
+- In JavaScript, objects have a hidden link to another object (or `null`), their **prototype**. You can read it with `Object.getPrototypeOf(obj)`.
+- Separately, ordinary **functions** and **classes** have a property named `prototype` (arrow functions, methods and bound functions do not). A plain object like `{}` does not have it.
 - A prototype is essentially an object from which other objects inherit properties and methods.
 - When you create a function, JavaScript automatically adds a `prototype` property to it. This `prototype` property is an object that contains properties and methods that should be shared among all instances created by that constructor function.
 - **Example:** When you define a method on a constructor function's prototype, all instances of that constructor will have access to that method through prototype chaining.
