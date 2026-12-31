@@ -118,7 +118,7 @@ The **event loop** is a simple rule that runs forever:
 
 > If the call stack is empty, take the next job from a queue and put it on the stack.
 
-There are two queues that matter, and they do not have the same priority:
+This is the browser model (Node.js has event loop phases, plus a `process.nextTick` queue). Two kinds of queue matter, and they do not have the same priority:
 
 | Queue | What goes in it | Priority |
 | :--- | :--- | :--- |

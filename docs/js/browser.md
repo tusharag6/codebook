@@ -54,7 +54,7 @@ Listen to the form's **`submit`** event, not the button's click. Then Enter work
 
     const data = new FormData(form);
     const order = Object.fromEntries(data); // { name: "...", cups: "1" }
-    order.cups = Number(order.cups); // form values are always strings
+    order.cups = Number(order.cups); // text and number inputs give strings
 
     message.textContent = `${order.cups} chai for ${order.name}`;
     form.reset();
@@ -62,7 +62,7 @@ Listen to the form's **`submit`** event, not the button's click. Then Enter work
 </script>
 ```
 
-- `FormData` reads every field that has a `name`.
+- `FormData` reads the fields that have a `name`. Disabled fields and unticked checkboxes are skipped, and file inputs give `File` objects.
 - `textContent`, never `innerHTML`, for anything the user typed.
 
 ## Validation
@@ -85,10 +85,14 @@ The browser blocks `submit` and shows a message by itself.
 const password = document.querySelector("#password");
 const confirm = document.querySelector("#confirm");
 
-confirm.addEventListener("input", () => {
+function checkMatch() {
   const same = confirm.value === password.value;
   confirm.setCustomValidity(same ? "" : "Passwords do not match");
-});
+}
+
+// both fields: the user may go back and change the first one
+password.addEventListener("input", checkMatch);
+confirm.addEventListener("input", checkMatch);
 ```
 
 `setCustomValidity` with a non-empty string marks the field invalid. An empty string clears it.

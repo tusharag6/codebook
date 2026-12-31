@@ -68,10 +68,10 @@ export { default as Kettle } from "./Kettle.js";
 <script type="module" src="app.js"></script>
 ```
 
-- Import paths need the extension: `"./tea.js"`.
+- The browser requests the path exactly as written, so write the extension: `"./tea.js"`.
 - Module scripts are deferred and run in strict mode.
 - Top-level `this` is `undefined`, and top-level variables are not added to `window`.
-- They must be served over `http://`, not opened as a `file://`.
+- They must be served over `http://` or `https://` (use a local server while developing), not opened as a `file://`.
 
 ### In Node.js
 
@@ -149,7 +149,7 @@ const { brew } = require("./tea.cjs");
 | :--- | :--- | :--- |
 | Syntax | `import` / `export` | `require` / `module.exports` |
 | Loading | Analysed before running | While running |
-| `__dirname` | `import.meta.dirname` | `__dirname` |
+| `__dirname` | `import.meta.dirname` (Node 20.11+) | `__dirname` |
 | Works in browsers | Yes | No |
 
 - ES modules can import CommonJS modules.

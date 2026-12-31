@@ -77,7 +77,8 @@ class OutOfStockError extends Error {
 
 function order(item) {
   const stock = { chai: 3, coffee: 0 };
-  if (!stock[item]) throw new OutOfStockError(item);
+  // hasOwn: "toString" is not a drink, although every object has it
+  if (!Object.hasOwn(stock, item) || stock[item] < 1) throw new OutOfStockError(item);
   return "ordered";
 }
 
@@ -117,7 +118,7 @@ try {
 
 ## Errors in async code
 
-`try`/`catch` only catches errors from code that is **awaited** inside it.
+`try`/`catch` catches anything thrown directly inside it. For a promise, it only sees the failure if you **await** it inside the `try`.
 
 ```javascript
 const fail = async () => {
@@ -151,7 +152,7 @@ try {
 
 ### `return await`
 
-Inside a `try`, write `return await`, otherwise the function returns before the promise fails.
+Inside a `try`, write `return await`, otherwise the promise is handed back to the caller and the local `catch` never sees its failure.
 
 ```javascript
 const fail = async () => {

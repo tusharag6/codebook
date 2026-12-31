@@ -60,7 +60,7 @@ for (const [key, value] of stock) {
 
 ## `WeakMap` and `WeakSet`
 
-The keys must be objects, and they are held **weakly**: if nothing else uses the object, it can be garbage collected. They can't be listed or counted.
+The keys must be objects (or symbols not made with `Symbol.for`), and they are held **weakly**: if nothing else uses the object, it can be garbage collected. They can't be listed or counted.
 
 ```javascript
 const visits = new WeakMap();
@@ -112,6 +112,8 @@ console.log([10, 9, 1].toSorted()); // [1, 10, 9]
 ```
 
 ### Grouping
+
+`Object.groupBy` needs Node.js 21+ or a recent browser.
 
 ```javascript
 const drinks = [

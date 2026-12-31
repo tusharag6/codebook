@@ -120,7 +120,7 @@ Writing `chai.hot = false` creates chai's **own** property; `beverage` is not ch
 
 ## `prototype` vs `[[Prototype]]`
 
-- `[[Prototype]]`: the hidden link every object has. Read it with `Object.getPrototypeOf(obj)`.
+- `[[Prototype]]`: the hidden link an object has to another object (or `null`). Read it with `Object.getPrototypeOf(obj)`.
 - `Fn.prototype`: a normal property on a function. It becomes the `[[Prototype]]` of objects made with `new Fn()`.
 
 ```javascript
@@ -167,6 +167,8 @@ console.log(drink instanceof Tea); // true
 ## Quick check
 
 ```javascript
+"use strict"; // without it, a classic script gives the global object in nested()
+
 const user = {
   name: "tushar",
   normal() {
@@ -182,6 +184,6 @@ const user = {
 };
 
 console.log(user.normal()); // tushar
-console.log(user.arrow()); // undefined
-console.log(user.nested()); // undefined (this file is a module, so strict mode)
+console.log(user.arrow()); // "undefined" (typeof gives a string)
+console.log(user.nested()); // undefined
 ```

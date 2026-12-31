@@ -135,7 +135,7 @@ console.log(`/search?${params}`); // /search?q=masala+%26+ginger&page=2
 
 ### A small helper
 
-`fetch` only rejects on **network** errors. A `404` is a successful request as far as it is concerned.
+`fetch` does not reject on HTTP error statuses (it does on network errors, aborts and invalid requests). A `404` still gives you a `Response`, so check `response.ok`.
 
 ```javascript
 async function getJson(url, options) {
@@ -195,6 +195,7 @@ async function search(text) {
     const response = await fetch(`/search?q=${encodeURIComponent(text)}`, {
       signal: controller.signal,
     });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
     render(await response.json());
   } catch (error) {
     if (error.name !== "AbortError") showError(error);

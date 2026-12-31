@@ -69,7 +69,7 @@ test("applies a discount", () => {
 ```javascript
 import assert from "node:assert/strict";
 
-assert.equal(1 + 1, 2); // same value (===)
+assert.equal(1 + 1, 2); // same value (Object.is)
 assert.deepEqual({ a: [1] }, { a: [1] }); // same content
 assert.match("masala chai", /chai/);
 assert.throws(() => JSON.parse("x"), SyntaxError);

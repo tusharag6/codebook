@@ -108,7 +108,7 @@ const user = { name: "tushar", address: null };
 
 console.log(user.address?.city); // undefined
 console.log(user.profile?.avatar?.url); // undefined
-console.log(user.greet?.()); // undefined (call only if it exists)
+console.log(user.greet?.()); // undefined (skips null/undefined; other non-functions still throw)
 console.log(user.orders?.[0]); // undefined
 
 // Often used together with ??
