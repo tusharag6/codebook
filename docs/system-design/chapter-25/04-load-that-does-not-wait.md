@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Load that does not wait"
 mdx:
   format: md
 ---

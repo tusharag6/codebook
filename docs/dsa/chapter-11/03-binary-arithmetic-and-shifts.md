@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Binary arithmetic and shifts"
 mdx:
   format: md
 ---

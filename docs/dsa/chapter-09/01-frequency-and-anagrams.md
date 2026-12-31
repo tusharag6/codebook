@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Frequency and anagrams"
 mdx:
   format: md
 ---

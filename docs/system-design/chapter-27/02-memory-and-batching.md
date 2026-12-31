@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Memory and batching"
 mdx:
   format: md
 ---

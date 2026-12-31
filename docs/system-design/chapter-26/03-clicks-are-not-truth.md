@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Clicks are not truth"
 mdx:
   format: md
 ---

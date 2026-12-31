@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Skew and hotspots"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · What a bucket hides"
 mdx:
   format: md
 ---

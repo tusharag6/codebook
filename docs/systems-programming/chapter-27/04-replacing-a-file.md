@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Replacing a file"
 mdx:
   format: md
 ---

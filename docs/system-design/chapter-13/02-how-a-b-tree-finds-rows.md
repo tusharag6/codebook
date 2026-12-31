@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · How a b tree finds rows"
 mdx:
   format: md
 ---

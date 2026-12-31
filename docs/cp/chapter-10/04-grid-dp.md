@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Grid DP"
 mdx:
   format: md
 ---

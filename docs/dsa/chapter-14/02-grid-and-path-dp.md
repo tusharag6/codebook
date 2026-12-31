@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Grid and path DP"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Paste the page"
 mdx:
   format: md
 ---

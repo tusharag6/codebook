@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · KMP lps and z function"
 mdx:
   format: md
 ---

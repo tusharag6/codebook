@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Backoff jitter"
 mdx:
   format: md
 ---

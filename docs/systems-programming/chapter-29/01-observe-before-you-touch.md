@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Observe before you touch"
 mdx:
   format: md
 ---

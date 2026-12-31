@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Trie with backtracking grid"
 mdx:
   format: md
 ---

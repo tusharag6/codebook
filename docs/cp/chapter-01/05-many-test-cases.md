@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Many test cases"
 mdx:
   format: md
 ---

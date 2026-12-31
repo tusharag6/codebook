@@ -1,4 +1,5 @@
 ---
+sidebar_label: "07 · Split one counter"
 mdx:
   format: md
 ---

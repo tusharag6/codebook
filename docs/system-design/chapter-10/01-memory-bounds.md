@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Memory bounds"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Growing tables"
 mdx:
   format: md
 ---

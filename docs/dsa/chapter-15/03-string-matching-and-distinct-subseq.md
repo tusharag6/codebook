@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · String matching and distinct subseq"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Manuals and exit codes"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Wake people for pain"
 mdx:
   format: md
 ---

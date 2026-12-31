@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Deleting by writing"
 mdx:
   format: md
 ---

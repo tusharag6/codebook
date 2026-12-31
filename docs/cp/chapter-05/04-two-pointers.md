@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Two pointers"
 mdx:
   format: md
 ---

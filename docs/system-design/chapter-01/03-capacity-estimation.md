@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Capacity estimation"
 mdx:
   format: md
 ---

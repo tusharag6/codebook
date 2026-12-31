@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Palindrome partition and word break"
 mdx:
   format: md
 ---

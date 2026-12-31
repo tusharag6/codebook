@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Searching decimals"
 mdx:
   format: md
 ---

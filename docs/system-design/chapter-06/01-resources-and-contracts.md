@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Resources and contracts"
 mdx:
   format: md
 ---

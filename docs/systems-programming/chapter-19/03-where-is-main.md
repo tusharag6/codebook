@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Where is main"
 mdx:
   format: md
 ---

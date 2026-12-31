@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · The memory map"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Permissions and scripts"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Shell loop"
 mdx:
   format: md
 ---

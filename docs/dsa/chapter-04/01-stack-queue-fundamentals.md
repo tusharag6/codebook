@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Stack queue fundamentals"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Threats and trust boundaries"
 mdx:
   format: md
 ---

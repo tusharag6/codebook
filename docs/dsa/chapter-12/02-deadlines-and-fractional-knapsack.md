@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Deadlines and fractional knapsack"
 mdx:
   format: md
 ---

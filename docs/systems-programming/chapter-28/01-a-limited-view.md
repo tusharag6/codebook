@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · A limited view"
 mdx:
   format: md
 ---

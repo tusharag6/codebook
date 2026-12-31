@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Change an event without breaking readers"
 mdx:
   format: md
 ---

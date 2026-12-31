@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Prefix sums and hashmap"
 mdx:
   format: md
 ---

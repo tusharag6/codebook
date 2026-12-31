@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Write paths"
 mdx:
   format: md
 ---

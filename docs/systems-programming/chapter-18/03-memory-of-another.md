@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Memory of another"
 mdx:
   format: md
 ---

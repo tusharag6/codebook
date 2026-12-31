@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Greedy scheduling heaps"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Five store shapes"
 mdx:
   format: md
 ---

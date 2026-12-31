@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Inodes"
 mdx:
   format: md
 ---

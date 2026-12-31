@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Routing boundaries"
 mdx:
   format: md
 ---

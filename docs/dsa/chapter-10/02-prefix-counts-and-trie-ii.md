@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Prefix counts and trie ii"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Two heaps median"
 mdx:
   format: md
 ---

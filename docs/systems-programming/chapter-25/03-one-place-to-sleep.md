@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · One place to sleep"
 mdx:
   format: md
 ---

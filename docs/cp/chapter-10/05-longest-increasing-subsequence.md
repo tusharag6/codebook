@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Longest increasing subsequence"
 mdx:
   format: md
 ---

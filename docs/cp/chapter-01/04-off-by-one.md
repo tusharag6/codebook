@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Off by one"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Prefix sums"
 mdx:
   format: md
 ---

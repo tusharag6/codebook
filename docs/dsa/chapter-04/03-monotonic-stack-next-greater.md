@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Monotonic stack next greater"
 mdx:
   format: md
 ---

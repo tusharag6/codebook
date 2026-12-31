@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · DP state and 1D transitions"
 mdx:
   format: md
 ---

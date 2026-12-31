@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Shared libraries"
 mdx:
   format: md
 ---

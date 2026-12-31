@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Binary exponentiation and math"
 mdx:
   format: md
 ---

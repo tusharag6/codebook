@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Retrying without a stampede"
 mdx:
   format: md
 ---

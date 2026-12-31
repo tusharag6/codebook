@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Facts that must survive"
 mdx:
   format: md
 ---

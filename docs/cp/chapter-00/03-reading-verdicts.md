@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Reading verdicts"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Choosing a peer"
 mdx:
   format: md
 ---

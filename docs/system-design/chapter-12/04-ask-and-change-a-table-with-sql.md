@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Ask and change a table with SQL"
 mdx:
   format: md
 ---

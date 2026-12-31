@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Circuit breaker"
 mdx:
   format: md
 ---

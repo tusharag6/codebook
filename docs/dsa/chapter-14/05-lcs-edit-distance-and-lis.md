@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · LCS edit distance and LIS"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Interval DP MCM and burst balloons"
 mdx:
   format: md
 ---

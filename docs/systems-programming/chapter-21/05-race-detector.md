@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Race detector"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Dijkstra and negative weight paths"
 mdx:
   format: md
 ---

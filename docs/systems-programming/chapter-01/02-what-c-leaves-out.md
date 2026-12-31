@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · What C leaves out"
 mdx:
   format: md
 ---

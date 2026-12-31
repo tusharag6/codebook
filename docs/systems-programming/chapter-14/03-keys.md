@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Keys"
 mdx:
   format: md
 ---

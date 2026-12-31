@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Freshness"
 mdx:
   format: md
 ---

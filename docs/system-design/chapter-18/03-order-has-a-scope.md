@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Order has a scope"
 mdx:
   format: md
 ---

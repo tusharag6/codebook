@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Where a check stands"
 mdx:
   format: md
 ---

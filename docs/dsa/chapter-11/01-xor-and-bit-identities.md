@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Xor and bit identities"
 mdx:
   format: md
 ---

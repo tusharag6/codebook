@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Pick skip and subsets"
 mdx:
   format: md
 ---

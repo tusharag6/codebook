@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Signal handlers"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Counting and nCr"
 mdx:
   format: md
 ---

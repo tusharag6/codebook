@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Linked lists"
 mdx:
   format: md
 ---

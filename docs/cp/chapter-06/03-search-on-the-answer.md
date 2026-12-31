@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Search on the answer"
 mdx:
   format: md
 ---

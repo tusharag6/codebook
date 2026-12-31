@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · DFS BFS and Morris"
 mdx:
   format: md
 ---

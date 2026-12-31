@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Short counts"
 mdx:
   format: md
 ---

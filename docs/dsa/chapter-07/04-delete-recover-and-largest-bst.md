@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Delete recover and largest BST"
 mdx:
   format: md
 ---

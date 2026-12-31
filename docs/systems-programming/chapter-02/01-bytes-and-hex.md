@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Bytes and hex"
 mdx:
   format: md
 ---

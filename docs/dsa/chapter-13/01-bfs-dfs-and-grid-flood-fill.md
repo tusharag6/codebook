@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · BFS DFS and grid flood fill"
 mdx:
   format: md
 ---

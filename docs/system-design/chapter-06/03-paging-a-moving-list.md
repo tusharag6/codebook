@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Paging a moving list"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Priority queues"
 mdx:
   format: md
 ---

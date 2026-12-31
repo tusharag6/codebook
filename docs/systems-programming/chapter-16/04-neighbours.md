@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Neighbours"
 mdx:
   format: md
 ---

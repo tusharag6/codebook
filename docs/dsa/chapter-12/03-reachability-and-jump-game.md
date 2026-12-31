@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Reachability and jump game"
 mdx:
   format: md
 ---

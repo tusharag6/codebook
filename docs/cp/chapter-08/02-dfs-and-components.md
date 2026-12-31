@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · DFS and components"
 mdx:
   format: md
 ---

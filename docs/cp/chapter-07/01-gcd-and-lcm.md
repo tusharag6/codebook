@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · GCD and LCM"
 mdx:
   format: md
 ---

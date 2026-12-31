@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Fixed windows"
 mdx:
   format: md
 ---

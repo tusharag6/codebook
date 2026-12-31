@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Repair without a leader"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Token bucket"
 mdx:
   format: md
 ---

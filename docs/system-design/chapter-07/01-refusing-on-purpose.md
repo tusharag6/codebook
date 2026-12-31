@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Refusing on purpose"
 mdx:
   format: md
 ---

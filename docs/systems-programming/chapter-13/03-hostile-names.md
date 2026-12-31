@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Hostile names"
 mdx:
   format: md
 ---

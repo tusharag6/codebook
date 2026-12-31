@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · BST invariant and validate"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · LRU and LFU cache design"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Combination sum and reuse"
 mdx:
   format: md
 ---

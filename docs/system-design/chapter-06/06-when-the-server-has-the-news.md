@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · When the server has the news"
 mdx:
   format: md
 ---

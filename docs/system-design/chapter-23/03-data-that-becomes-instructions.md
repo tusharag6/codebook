@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Data that becomes instructions"
 mdx:
   format: md
 ---

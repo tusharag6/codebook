@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Stampedes and hot keys"
 mdx:
   format: md
 ---

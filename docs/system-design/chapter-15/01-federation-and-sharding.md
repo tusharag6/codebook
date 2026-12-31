@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Federation and sharding"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Two phase commit"
 mdx:
   format: md
 ---

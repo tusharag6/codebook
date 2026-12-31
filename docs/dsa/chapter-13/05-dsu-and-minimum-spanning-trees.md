@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · DSU and minimum spanning trees"
 mdx:
   format: md
 ---

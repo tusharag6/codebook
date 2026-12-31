@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · A home for every record"
 mdx:
   format: md
 ---

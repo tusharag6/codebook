@@ -1,4 +1,5 @@
 ---
+sidebar_label: "07 · A lock that runs out"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Scan resistance"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Exec"
 mdx:
   format: md
 ---

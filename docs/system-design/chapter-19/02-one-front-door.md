@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · One front door"
 mdx:
   format: md
 ---

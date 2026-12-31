@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Who chooses the next step"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Union find"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Hand slow work to a queue"
 mdx:
   format: md
 ---

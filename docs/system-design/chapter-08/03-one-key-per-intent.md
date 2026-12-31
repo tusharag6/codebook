@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · One key per intent"
 mdx:
   format: md
 ---

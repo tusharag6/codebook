@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Reading big files"
 mdx:
   format: md
 ---

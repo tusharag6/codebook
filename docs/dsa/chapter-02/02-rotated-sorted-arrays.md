@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Rotated sorted arrays"
 mdx:
   format: md
 ---

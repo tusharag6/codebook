@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Histogram and area bounds"
 mdx:
   format: md
 ---

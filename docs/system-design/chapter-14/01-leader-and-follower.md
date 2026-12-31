@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Leader and follower"
 mdx:
   format: md
 ---

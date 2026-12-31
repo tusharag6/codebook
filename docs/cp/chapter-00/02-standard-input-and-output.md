@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Standard input and output"
 mdx:
   format: md
 ---

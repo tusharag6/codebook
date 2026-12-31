@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Trees and rooting"
 mdx:
   format: md
 ---

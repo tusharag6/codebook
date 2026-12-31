@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Wake ups"
 mdx:
   format: md
 ---

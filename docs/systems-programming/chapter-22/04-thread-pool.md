@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Thread pool"
 mdx:
   format: md
 ---

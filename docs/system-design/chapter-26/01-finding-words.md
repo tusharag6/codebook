@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Finding words"
 mdx:
   format: md
 ---

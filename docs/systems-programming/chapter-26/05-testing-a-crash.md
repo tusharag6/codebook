@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Testing a crash"
 mdx:
   format: md
 ---

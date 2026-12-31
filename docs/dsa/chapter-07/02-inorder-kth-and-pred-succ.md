@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Inorder kth and pred succ"
 mdx:
   format: md
 ---

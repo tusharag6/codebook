@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Vectors"
 mdx:
   format: md
 ---

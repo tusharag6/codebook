@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Difference array"
 mdx:
   format: md
 ---

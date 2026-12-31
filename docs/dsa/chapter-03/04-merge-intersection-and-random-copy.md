@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Merge intersection and random copy"
 mdx:
   format: md
 ---

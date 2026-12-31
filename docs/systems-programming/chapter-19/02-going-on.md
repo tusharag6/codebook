@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Going on"
 mdx:
   format: md
 ---

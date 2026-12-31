@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · How sure are you"
 mdx:
   format: md
 ---

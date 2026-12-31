@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Words from the command line"
 mdx:
   format: md
 ---

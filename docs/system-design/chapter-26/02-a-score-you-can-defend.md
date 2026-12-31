@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · A score you can defend"
 mdx:
   format: md
 ---

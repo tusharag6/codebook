@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Split in name only"
 mdx:
   format: md
 ---

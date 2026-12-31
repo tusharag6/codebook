@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · The stack"
 mdx:
   format: md
 ---

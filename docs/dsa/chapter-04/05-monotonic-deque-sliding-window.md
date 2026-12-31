@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Monotonic deque sliding window"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Cache lines"
 mdx:
   format: md
 ---

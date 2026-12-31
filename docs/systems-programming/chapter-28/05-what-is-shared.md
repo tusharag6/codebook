@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · What is shared"
 mdx:
   format: md
 ---

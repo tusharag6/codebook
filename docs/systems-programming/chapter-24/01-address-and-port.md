@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Address and port"
 mdx:
   format: md
 ---

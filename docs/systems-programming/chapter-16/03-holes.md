@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Holes"
 mdx:
   format: md
 ---

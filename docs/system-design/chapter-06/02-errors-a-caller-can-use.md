@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Errors a caller can use"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · C strings"
 mdx:
   format: md
 ---

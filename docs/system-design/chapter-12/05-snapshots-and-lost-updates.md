@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Snapshots and lost updates"
 mdx:
   format: md
 ---

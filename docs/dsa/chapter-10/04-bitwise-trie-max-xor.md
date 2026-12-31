@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Bitwise trie max xor"
 mdx:
   format: md
 ---

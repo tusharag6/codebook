@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Read a query plan"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Spare capacity"
 mdx:
   format: md
 ---

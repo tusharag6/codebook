@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · IDs without asking"
 mdx:
   format: md
 ---

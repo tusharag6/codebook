@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Messages in a stream"
 mdx:
   format: md
 ---

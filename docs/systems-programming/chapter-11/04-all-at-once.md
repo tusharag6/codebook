@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · All at once"
 mdx:
   format: md
 ---

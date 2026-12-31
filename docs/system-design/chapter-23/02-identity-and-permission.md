@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Identity and permission"
 mdx:
   format: md
 ---

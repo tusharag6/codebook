@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Saga orchestration"
 mdx:
   format: md
 ---

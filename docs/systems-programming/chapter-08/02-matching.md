@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Matching"
 mdx:
   format: md
 ---

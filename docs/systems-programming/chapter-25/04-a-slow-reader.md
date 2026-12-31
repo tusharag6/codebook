@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · A slow reader"
 mdx:
   format: md
 ---

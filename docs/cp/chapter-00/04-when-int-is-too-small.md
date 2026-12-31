@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · When int is too small"
 mdx:
   format: md
 ---

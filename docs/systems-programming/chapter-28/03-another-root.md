@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Another root"
 mdx:
   format: md
 ---

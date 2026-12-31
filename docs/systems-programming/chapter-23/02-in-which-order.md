@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · In which order"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · First redis commands"
 mdx:
   format: md
 ---

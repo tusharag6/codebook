@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Negative numbers"
 mdx:
   format: md
 ---

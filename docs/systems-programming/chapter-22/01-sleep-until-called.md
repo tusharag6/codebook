@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Sleep until called"
 mdx:
   format: md
 ---

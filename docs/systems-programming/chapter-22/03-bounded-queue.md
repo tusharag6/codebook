@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Bounded queue"
 mdx:
   format: md
 ---

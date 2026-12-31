@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Strongly connected components Kosaraju"
 mdx:
   format: md
 ---

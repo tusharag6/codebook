@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Counting without drowning"
 mdx:
   format: md
 ---

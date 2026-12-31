@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Walking an archive"
 mdx:
   format: md
 ---

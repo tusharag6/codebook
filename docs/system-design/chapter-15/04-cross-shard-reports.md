@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Cross shard reports"
 mdx:
   format: md
 ---

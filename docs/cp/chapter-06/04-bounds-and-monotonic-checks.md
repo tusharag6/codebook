@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Bounds and monotonic checks"
 mdx:
   format: md
 ---

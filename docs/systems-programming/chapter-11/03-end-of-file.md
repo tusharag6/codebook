@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · End of file"
 mdx:
   format: md
 ---

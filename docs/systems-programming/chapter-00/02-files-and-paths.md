@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Files and paths"
 mdx:
   format: md
 ---

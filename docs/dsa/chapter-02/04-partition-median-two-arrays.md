@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Partition median two arrays"
 mdx:
   format: md
 ---

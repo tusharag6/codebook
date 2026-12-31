@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Reversal and k group"
 mdx:
   format: md
 ---

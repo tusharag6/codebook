@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · LCA and root to node"
 mdx:
   format: md
 ---

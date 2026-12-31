@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Torn writes"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · When redis stops"
 mdx:
   format: md
 ---

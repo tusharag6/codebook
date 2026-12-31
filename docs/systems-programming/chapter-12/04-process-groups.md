@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Process groups"
 mdx:
   format: md
 ---

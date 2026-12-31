@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Dead variables"
 mdx:
   format: md
 ---

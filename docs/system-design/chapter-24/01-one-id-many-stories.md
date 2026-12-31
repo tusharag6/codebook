@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · One ID many stories"
 mdx:
   format: md
 ---

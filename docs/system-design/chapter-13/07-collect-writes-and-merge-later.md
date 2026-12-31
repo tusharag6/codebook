@@ -1,4 +1,5 @@
 ---
+sidebar_label: "07 · Collect writes and merge later"
 mdx:
   format: md
 ---

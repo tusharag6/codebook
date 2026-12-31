@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Two dimensional prefix"
 mdx:
   format: md
 ---

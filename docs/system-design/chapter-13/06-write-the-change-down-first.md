@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Write the change down first"
 mdx:
   format: md
 ---

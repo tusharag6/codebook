@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Patterns from small cases"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Every stop has a reason"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Transactional outbox"
 mdx:
   format: md
 ---

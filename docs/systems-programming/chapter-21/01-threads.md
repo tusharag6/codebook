@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Threads"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Binary search and bounds"
 mdx:
   format: md
 ---

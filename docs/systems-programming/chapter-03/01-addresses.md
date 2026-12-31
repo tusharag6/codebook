@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Addresses"
 mdx:
   format: md
 ---

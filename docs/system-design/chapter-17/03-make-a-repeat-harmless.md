@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Make a repeat harmless"
 mdx:
   format: md
 ---

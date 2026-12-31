@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Testing with Vitest"
 mdx:
   format: md
 ---

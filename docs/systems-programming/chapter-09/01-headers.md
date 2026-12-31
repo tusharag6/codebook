@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Headers"
 mdx:
   format: md
 ---

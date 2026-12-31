@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Topological sort Kahn and DFS"
 mdx:
   format: md
 ---

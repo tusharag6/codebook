@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Resharding"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · GDB"
 mdx:
   format: md
 ---

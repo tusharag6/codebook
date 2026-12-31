@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Scan or look up"
 mdx:
   format: md
 ---

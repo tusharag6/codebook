@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Interval scheduling exchange"
 mdx:
   format: md
 ---

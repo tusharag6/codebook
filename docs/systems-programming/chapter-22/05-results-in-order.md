@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Results in order"
 mdx:
   format: md
 ---

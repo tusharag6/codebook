@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · The wrong design"
 mdx:
   format: md
 ---

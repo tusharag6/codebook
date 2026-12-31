@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Nobody is stuck"
 mdx:
   format: md
 ---

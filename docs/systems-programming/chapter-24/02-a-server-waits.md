@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · A server waits"
 mdx:
   format: md
 ---

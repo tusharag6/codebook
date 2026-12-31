@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Checks and costs"
 mdx:
   format: md
 ---

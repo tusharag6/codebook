@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Pieces from the kernel"
 mdx:
   format: md
 ---

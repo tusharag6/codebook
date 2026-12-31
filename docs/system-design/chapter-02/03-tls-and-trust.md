@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · TLS and trust"
 mdx:
   format: md
 ---

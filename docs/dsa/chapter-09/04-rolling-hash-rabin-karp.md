@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Rolling hash Rabin Karp"
 mdx:
   format: md
 ---

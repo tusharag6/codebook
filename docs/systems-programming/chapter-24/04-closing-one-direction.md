@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Closing one direction"
 mdx:
   format: md
 ---

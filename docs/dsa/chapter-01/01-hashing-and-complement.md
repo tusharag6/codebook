@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Hashing and complement"
 mdx:
   format: md
 ---

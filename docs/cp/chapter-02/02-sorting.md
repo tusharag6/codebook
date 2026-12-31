@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Sorting"
 mdx:
   format: md
 ---

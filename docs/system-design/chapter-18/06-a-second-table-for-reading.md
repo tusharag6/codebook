@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · A second table for reading"
 mdx:
   format: md
 ---

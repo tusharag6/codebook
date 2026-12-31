@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Dummy head and pointer hygiene"
 mdx:
   format: md
 ---

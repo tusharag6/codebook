@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Sliding window"
 mdx:
   format: md
 ---

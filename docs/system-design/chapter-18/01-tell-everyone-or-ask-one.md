@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Tell everyone or ask one"
 mdx:
   format: md
 ---

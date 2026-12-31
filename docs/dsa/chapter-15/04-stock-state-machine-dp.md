@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Stock state machine DP"
 mdx:
   format: md
 ---

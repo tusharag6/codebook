@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Count the operations"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Pipes"
 mdx:
   format: md
 ---

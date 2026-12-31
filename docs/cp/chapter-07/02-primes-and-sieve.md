@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Primes and sieve"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · BFS shortest paths"
 mdx:
   format: md
 ---

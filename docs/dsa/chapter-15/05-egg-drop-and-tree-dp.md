@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Egg drop and tree DP"
 mdx:
   format: md
 ---

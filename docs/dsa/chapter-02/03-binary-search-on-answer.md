@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Binary search on answer"
 mdx:
   format: md
 ---

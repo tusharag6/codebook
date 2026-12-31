@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · STL containers and complexity"
 mdx:
   format: md
 ---

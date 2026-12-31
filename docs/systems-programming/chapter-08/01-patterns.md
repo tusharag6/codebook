@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Patterns"
 mdx:
   format: md
 ---

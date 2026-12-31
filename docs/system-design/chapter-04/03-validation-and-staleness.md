@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Validation and staleness"
 mdx:
   format: md
 ---

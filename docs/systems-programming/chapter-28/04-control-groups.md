@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Control groups"
 mdx:
   format: md
 ---

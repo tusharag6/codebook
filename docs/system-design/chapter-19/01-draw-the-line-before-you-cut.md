@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Draw the line before you cut"
 mdx:
   format: md
 ---

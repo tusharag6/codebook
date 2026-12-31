@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Text is bytes"
 mdx:
   format: md
 ---

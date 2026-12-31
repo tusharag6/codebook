@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · When a subscriber falls behind"
 mdx:
   format: md
 ---

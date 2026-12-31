@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Read it again"
 mdx:
   format: md
 ---

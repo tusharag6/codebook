@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Results"
 mdx:
   format: md
 ---

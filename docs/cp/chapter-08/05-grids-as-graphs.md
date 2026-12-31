@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Grids as graphs"
 mdx:
   format: md
 ---

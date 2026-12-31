@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · From text to program"
 mdx:
   format: md
 ---

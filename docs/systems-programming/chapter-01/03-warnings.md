@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Warnings"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Subtree values"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Lost updates"
 mdx:
   format: md
 ---

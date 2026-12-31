@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Opening to write"
 mdx:
   format: md
 ---

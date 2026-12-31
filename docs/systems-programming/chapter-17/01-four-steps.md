@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Four steps"
 mdx:
   format: md
 ---

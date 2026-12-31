@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · A release you can undo"
 mdx:
   format: md
 ---

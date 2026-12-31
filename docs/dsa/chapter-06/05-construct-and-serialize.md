@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Construct and serialize"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Virtual addresses"
 mdx:
   format: md
 ---

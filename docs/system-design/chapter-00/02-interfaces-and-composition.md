@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Interfaces and composition"
 mdx:
   format: md
 ---

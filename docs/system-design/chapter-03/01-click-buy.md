@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Click buy"
 mdx:
   format: md
 ---

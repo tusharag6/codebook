@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · What write promises"
 mdx:
   format: md
 ---

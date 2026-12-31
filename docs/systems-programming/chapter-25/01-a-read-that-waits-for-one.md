@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · A read that waits for one"
 mdx:
   format: md
 ---

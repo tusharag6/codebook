@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Refuse before you drown"
 mdx:
   format: md
 ---

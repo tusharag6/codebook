@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Edge and origin"
 mdx:
   format: md
 ---

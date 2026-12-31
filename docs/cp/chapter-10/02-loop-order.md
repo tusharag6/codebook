@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Loop order"
 mdx:
   format: md
 ---

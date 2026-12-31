@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Acknowledge after the work"
 mdx:
   format: md
 ---

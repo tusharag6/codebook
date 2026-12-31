@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Unbounded knapsack and coin change"
 mdx:
   format: md
 ---

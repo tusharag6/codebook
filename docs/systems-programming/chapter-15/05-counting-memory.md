@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Counting memory"
 mdx:
   format: md
 ---

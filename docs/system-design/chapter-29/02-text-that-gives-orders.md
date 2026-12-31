@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Text that gives orders"
 mdx:
   format: md
 ---

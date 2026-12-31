@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Locks"
 mdx:
   format: md
 ---

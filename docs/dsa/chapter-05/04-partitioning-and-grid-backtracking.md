@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Partitioning and grid backtracking"
 mdx:
   format: md
 ---

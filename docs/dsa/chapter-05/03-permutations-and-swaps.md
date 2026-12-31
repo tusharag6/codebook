@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Permutations and swaps"
 mdx:
   format: md
 ---

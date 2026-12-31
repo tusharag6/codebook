@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Recursion for search"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Search a sorted list"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Modular arithmetic"
 mdx:
   format: md
 ---

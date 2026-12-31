@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Name a thing or call a function"
 mdx:
   format: md
 ---

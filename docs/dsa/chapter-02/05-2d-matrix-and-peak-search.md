@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · 2D matrix and peak search"
 mdx:
   format: md
 ---

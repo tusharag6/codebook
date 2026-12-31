@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · One legal order"
 mdx:
   format: md
 ---

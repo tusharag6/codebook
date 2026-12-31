@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Subset sum and 01 knapsack"
 mdx:
   format: md
 ---

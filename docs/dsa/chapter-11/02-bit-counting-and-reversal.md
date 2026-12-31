@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Bit counting and reversal"
 mdx:
   format: md
 ---

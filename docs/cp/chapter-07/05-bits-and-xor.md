@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Bits and xor"
 mdx:
   format: md
 ---

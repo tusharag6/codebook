@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Redirection"
 mdx:
   format: md
 ---

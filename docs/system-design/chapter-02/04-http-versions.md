@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · HTTP versions"
 mdx:
   format: md
 ---

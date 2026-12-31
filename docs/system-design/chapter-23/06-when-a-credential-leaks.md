@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · When a credential leaks"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Which limit"
 mdx:
   format: md
 ---

@@ -1,4 +1,4 @@
 {
-  "label": "Chapter 21 — Protect checkout from a slow dependency",
+  "label": "21 · Timeouts, Backoff, Jitter & Circuit Breakers",
   "position": 22
 }

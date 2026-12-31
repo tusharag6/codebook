@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Same input other answer"
 mdx:
   format: md
 ---

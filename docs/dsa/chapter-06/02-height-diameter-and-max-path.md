@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Height diameter and max path"
 mdx:
   format: md
 ---

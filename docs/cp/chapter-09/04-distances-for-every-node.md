@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Distances for every node"
 mdx:
   format: md
 ---

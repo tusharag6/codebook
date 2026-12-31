@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Many files"
 mdx:
   format: md
 ---

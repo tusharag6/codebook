@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Stop retrying the hopeless job"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Quorum overlap"
 mdx:
   format: md
 ---

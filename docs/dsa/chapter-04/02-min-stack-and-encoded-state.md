@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Min stack and encoded state"
 mdx:
   format: md
 ---

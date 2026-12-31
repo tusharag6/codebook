@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Electing one leader"
 mdx:
   format: md
 ---

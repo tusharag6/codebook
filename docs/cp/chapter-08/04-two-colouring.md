@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Two colouring"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · What the record must say"
 mdx:
   format: md
 ---

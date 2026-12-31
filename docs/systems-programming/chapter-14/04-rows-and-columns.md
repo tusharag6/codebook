@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Rows and columns"
 mdx:
   format: md
 ---

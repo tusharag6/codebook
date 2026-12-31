@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Kadane and running extremes"
 mdx:
   format: md
 ---

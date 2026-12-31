@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Write skew and serializable"
 mdx:
   format: md
 ---

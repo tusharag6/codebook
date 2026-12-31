@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Ring and virtual nodes"
 mdx:
   format: md
 ---

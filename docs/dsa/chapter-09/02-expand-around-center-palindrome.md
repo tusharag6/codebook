@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Expand around center palindrome"
 mdx:
   format: md
 ---

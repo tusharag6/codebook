@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Splitting work"
 mdx:
   format: md
 ---

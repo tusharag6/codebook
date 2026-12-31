@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Invalidation races"
 mdx:
   format: md
 ---

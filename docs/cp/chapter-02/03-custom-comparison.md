@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Custom comparison"
 mdx:
   format: md
 ---

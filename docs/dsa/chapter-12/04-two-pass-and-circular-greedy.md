@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Two pass and circular greedy"
 mdx:
   format: md
 ---

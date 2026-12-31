@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · The crash in the middle"
 mdx:
   format: md
 ---

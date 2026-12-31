@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · Walking folders"
 mdx:
   format: md
 ---

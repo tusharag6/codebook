@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Changing a contract"
 mdx:
   format: md
 ---

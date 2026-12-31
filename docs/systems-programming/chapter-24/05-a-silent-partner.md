@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · A silent partner"
 mdx:
   format: md
 ---

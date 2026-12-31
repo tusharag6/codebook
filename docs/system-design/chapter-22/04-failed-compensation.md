@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Failed compensation"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Sweep line"
 mdx:
   format: md
 ---

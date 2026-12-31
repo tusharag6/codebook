@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · A problem is a contract"
 mdx:
   format: md
 ---

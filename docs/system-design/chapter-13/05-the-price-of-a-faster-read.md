@@ -1,4 +1,5 @@
 ---
+sidebar_label: "05 · The price of a faster read"
 mdx:
   format: md
 ---

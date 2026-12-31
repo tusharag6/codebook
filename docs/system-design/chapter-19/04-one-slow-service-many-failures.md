@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · One slow service many failures"
 mdx:
   format: md
 ---

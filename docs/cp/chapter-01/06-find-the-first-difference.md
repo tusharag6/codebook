@@ -1,4 +1,5 @@
 ---
+sidebar_label: "06 · Find the first difference"
 mdx:
   format: md
 ---

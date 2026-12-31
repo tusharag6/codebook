@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · Guesses that can lose"
 mdx:
   format: md
 ---

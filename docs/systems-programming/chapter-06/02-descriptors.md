@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Descriptors"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · Numbers that do not fit"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "04 · What happened and why"
 mdx:
   format: md
 ---

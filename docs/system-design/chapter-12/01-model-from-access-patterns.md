@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Model from access patterns"
 mdx:
   format: md
 ---

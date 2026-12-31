@@ -1,4 +1,5 @@
 ---
+sidebar_label: "03 · Column order in an index"
 mdx:
   format: md
 ---

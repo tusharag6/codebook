@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Oop mental model"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Cache aside"
 mdx:
   format: md
 ---

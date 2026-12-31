@@ -1,4 +1,5 @@
 ---
+sidebar_label: "02 · First position that works"
 mdx:
   format: md
 ---

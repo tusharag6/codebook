@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Try everything"
 mdx:
   format: md
 ---

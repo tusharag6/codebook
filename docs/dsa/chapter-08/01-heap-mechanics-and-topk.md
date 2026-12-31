@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Heap mechanics and TopK"
 mdx:
   format: md
 ---

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Network partitions"
 mdx:
   format: md
 ---

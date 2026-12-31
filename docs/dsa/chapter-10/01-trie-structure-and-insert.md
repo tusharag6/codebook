@@ -1,4 +1,5 @@
 ---
+sidebar_label: "01 · Trie structure and insert"
 mdx:
   format: md
 ---
