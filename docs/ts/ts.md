@@ -165,3 +165,6 @@ Follow these notes sequentially to master TypeScript from core fundamentals to a
 | 11 | [Declaration files & .d.ts](declaration-files-and-dts.md) | Ambient declarations (`declare`), DefinitelyTyped (`@types`), untyped packages, assets, and type augmentation. |
 | 12 | [Network requests & typed APIs](network-requests-and-apis.md) | Typing Axios and Fetch, handling HTTP errors with `axios.isAxiosError`, and generic API client wrappers. |
 | 13 | [TypeScript in React](typescript-in-react.md) | Component props, `ReactNode` children, `useState`, synthetic events, forms, hooks (`useRef`, `useReducer`, `useContext`), and generic components. |
+| 14 | [Utility types](utility-types.md) | `Required`, `Readonly`, `Exclude`, `Extract`, `ReturnType`, `Parameters`, and `Awaited`. |
+| 15 | [Advanced type-level programming](advanced-types.md) | Mapped types, conditional types, `infer`, and template literal types. |
+| 16 | [Modules & `import type`](modules-and-import-type.md) | Type-only imports, `verbatimModuleSyntax`, file extensions, and path aliases. |
