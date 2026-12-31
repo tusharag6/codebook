@@ -14,6 +14,7 @@ export type ListedNote = {
   topic: string;
   chapter: string | null;
   chapterHref: string | null;
+  module: string | null;
   readingTime: string;
 };
 
@@ -50,11 +51,12 @@ export default function NoteList({ notes }: { notes: ListedNote[] }) {
         type="search"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder={`Search ${notes.length} note titles`}
+        placeholder="Search note titles"
         aria-label="Search note titles"
         className="mb-4 w-full max-w-3xl rounded-[6px] border border-input bg-card px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <div role="group" aria-label="Filter notes by topic" className="flex flex-wrap gap-2 pb-4">
+      {/* The shelf is the way in; these switch subject once one is open. */}
+      <div role="group" aria-label="Filter notes by topic" className={cn("flex flex-wrap gap-2 pb-4", !selected && "hidden")}>
         {[null, ...topics].map((key) => {
           const active = selected === key;
           return (
@@ -86,7 +88,7 @@ export default function NoteList({ notes }: { notes: ListedNote[] }) {
                   className="absolute inset-0 rounded-[6px] bg-slate-950 dark:bg-[var(--ax-btn-bg)]"
                 />
               )}
-              <span className="relative z-10">{key ?? `All (${notes.length})`}</span>
+              <span className="relative z-10">{key ?? "All"}</span>
             </Link>
           );
         })}
@@ -104,61 +106,74 @@ export default function NoteList({ notes }: { notes: ListedNote[] }) {
         ) : selected ? (
           <Subject name={selected} notes={notes.filter((n) => n.topic === selected)} />
         ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {topics.map((name) => {
-              const inTopic = notes.filter((n) => n.topic === name);
-              const chapters = new Set(inTopic.map((n) => n.chapter).filter(Boolean)).size;
-              return (
-                <li key={name}>
-                  <button
-                    type="button"
-                    onClick={() => show(name)}
-                    className={cn(
-                      "group block w-full cursor-pointer rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-slate-300 dark:hover:border-[var(--ax-accent)]/45",
-                      FOCUS_RING
-                    )}
-                  >
-                    <span className="flex items-baseline justify-between gap-4">
-                      <span className="text-xl font-semibold tracking-tight">{name}</span>
-                      <ArrowRight className="w-4 h-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </span>
-                    <span className="mt-1.5 block font-mono text-xs text-muted-foreground">
-                      {inTopic.length} {inTopic.length === 1 ? "note" : "notes"}
-                      {chapters > 0 && ` · ${chapters} chapters`}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <Shelf notes={notes} topics={topics} onPick={show} />
         )}
       </div>
     </div>
   );
 }
 
-/** One subject: a chapter opens as one page with all its lessons. */
+const SPINES = ["#c2410c", "#1d4ed8", "#047857", "#7e22ce", "#be123c", "#0e7490", "#a16207", "#4338ca", "#15803d", "#b91c1c", "#6d28d9", "#0369a1"];
+
+/** Each subject is a book: the thicker it is, the more notes it holds. */
+function Shelf({ notes, topics, onPick }: { notes: ListedNote[]; topics: string[]; onPick: (topic: string) => void }) {
+  return (
+    <ul className="mt-4 flex flex-wrap items-end gap-x-1 gap-y-6">
+      {topics.map((name, i) => {
+        const count = notes.filter((n) => n.topic === name).length;
+        return (
+          <li key={name}>
+            <button
+              type="button"
+              onClick={() => onPick(name)}
+              style={{ backgroundColor: SPINES[i % SPINES.length], width: 34 + count / 4, height: 210 + (i % 4) * 18 }}
+              className={cn(
+                "flex rotate-180 cursor-pointer items-center rounded border-b-8 border-double border-white/50 px-2 py-3 text-white shadow-sm transition-[translate] [writing-mode:vertical-rl] hover:-translate-y-2 motion-reduce:transition-none",
+                FOCUS_RING
+              )}
+            >
+              <span>{name}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A subject as a track list: each roadmap module is one side of the record. */
 function Subject({ name, notes }: { name: string; notes: ListedNote[] }) {
-  const chapters = [...new Set(notes.map((n) => n.chapter))];
+  const sides = [...new Set(notes.map((n) => n.module))];
   return (
     <section className="mt-6">
       <h2 className="text-2xl font-semibold tracking-tight">{name}</h2>
-      {chapters.map((chapter) => {
-        const inChapter = notes.filter((n) => n.chapter === chapter);
-        return chapter ? (
-          <Link
-            key={chapter}
-            href={inChapter[0].chapterHref!}
-            prefetch={false}
-            className={cn("group flex items-baseline justify-between gap-4 border-b border-border py-4 font-medium", FOCUS_RING_LINK)}
-          >
-            <span className="group-hover:underline underline-offset-4">{chapter}</span>
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">
-              {inChapter.length} {inChapter.length === 1 ? "lesson" : "lessons"}
-            </span>
-          </Link>
-        ) : (
-          <Rows key="none" notes={inChapter} />
+      {sides.map((side, i) => {
+        const inSide = notes.filter((n) => n.module === side);
+        // A chapter is one track; subjects without chapters list their notes as tracks.
+        const tracks = inSide.filter((n, at) => !n.chapter || inSide.findIndex((o) => o.chapter === n.chapter) === at);
+        return (
+          <div key={side ?? "all"} className="mt-7">
+            {side && (
+              <h3 className="mb-1 flex flex-wrap items-baseline gap-x-3 font-mono text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-[color:var(--ax-accent)]">
+                <span>Side {String.fromCharCode(65 + i)}</span>
+                <span className="tracking-normal normal-case text-slate-950 dark:text-[color:var(--ax-ink)]">{side}</span>
+              </h3>
+            )}
+            <ul className="divide-y divide-border">
+              {tracks.map((track) => {
+                const [, number, title] = (track.chapter ?? track.title).match(/^(\d+) · (.+)$/) ?? [null, null, track.chapter ?? track.title];
+                return (
+                  <li key={track.href}>
+                    <Link href={track.chapterHref ?? track.href} prefetch={false} className={cn("group flex items-baseline gap-4 py-3", FOCUS_RING_LINK)}>
+                      {number && <span className="font-mono text-xs text-muted-foreground">{number}</span>}
+                      <span className="flex-1 group-hover:underline underline-offset-4">{title}</span>
+                      {!track.chapter && <span className="shrink-0 font-mono text-xs text-muted-foreground">{track.readingTime}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         );
       })}
     </section>

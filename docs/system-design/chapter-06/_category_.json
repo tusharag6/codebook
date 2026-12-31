@@ -1,4 +1,5 @@
 {
   "label": "06 · API Design: REST, RPC, gRPC & WebSockets",
-  "position": 7
+  "position": 7,
+  "module": "APIs, Communication & Traffic Protection"
 }

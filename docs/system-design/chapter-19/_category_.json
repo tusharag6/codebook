@@ -1,4 +1,5 @@
 {
   "label": "19 · Monoliths, Microservices, API Gateways & Service Discovery",
-  "position": 20
+  "position": 20,
+  "module": "Asynchronous Systems & Architecture Evolution"
 }

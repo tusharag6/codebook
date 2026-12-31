@@ -27,6 +27,7 @@ export type Note = {
   title: string;
   topic: string;
   chapter: string | null;
+  module: string | null;
   readingTime: string;
 };
 
@@ -49,11 +50,11 @@ function slugFor(file: string): string[] {
   return parts;
 }
 
-function category(dir: string): { label: string; position: number } {
+function category(dir: string): { label: string; position: number; module: string | null } {
   const json = path.join(DOCS, dir, "_category_.json");
   const data = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, "utf8")) : {};
   const name = path.posix.basename(dir);
-  return { label: data.label ?? LABELS[name] ?? name, position: data.position ?? 999 };
+  return { label: data.label ?? LABELS[name] ?? name, position: data.position ?? 999, module: data.module ?? null };
 }
 
 const read = (file: string) => matter(fs.readFileSync(path.join(DOCS, file), "utf8"));
@@ -79,6 +80,7 @@ export const getNotes = cache(function getNotes(): Note[] {
         title: data.sidebar_label ?? heading ?? stripNumber(name),
         topic: topic.label,
         chapter: chapter?.label ?? null,
+        module: chapter?.module ?? null,
         readingTime: `${Math.max(1, Math.round(words / 200))} min read`,
       };
       const order = [topic.position, topic.label, chapter?.position ?? 0, 

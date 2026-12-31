@@ -1,4 +1,5 @@
 {
   "label": "06 · Asking the Kernel: System Calls and File Descriptors",
-  "position": 7
+  "position": 7,
+  "module": "Files"
 }

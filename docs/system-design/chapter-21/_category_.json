@@ -1,4 +1,5 @@
 {
   "label": "21 · Timeouts, Backoff, Jitter & Circuit Breakers",
-  "position": 22
+  "position": 22,
+  "module": "Reliability, Security & Production Engineering"
 }

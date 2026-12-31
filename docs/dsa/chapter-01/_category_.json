@@ -1,4 +1,5 @@
 {
   "label": "01 · Arrays, Hashing, Prefix Sums, Kadane's, Two Pointers, Sliding Window & Intervals",
-  "position": 2
+  "position": 2,
+  "module": "Arrays, Hashing & Linear Scans"
 }

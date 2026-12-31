@@ -1,4 +1,5 @@
 {
   "label": "05 · Reverse Proxies, L4/L7 Load Balancing & Failover",
-  "position": 6
+  "position": 6,
+  "module": "Networking, Request Lifecycle & Edge"
 }

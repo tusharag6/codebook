@@ -1,4 +1,5 @@
 {
   "label": "23 · Atomics and a Concurrency Debugging Lab",
-  "position": 24
+  "position": 24,
+  "module": "Threads and Network"
 }

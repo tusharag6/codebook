@@ -1,4 +1,5 @@
 {
   "label": "08 · Idempotency Keys & Safe Retries",
-  "position": 9
+  "position": 9,
+  "module": "APIs, Communication & Traffic Protection"
 }

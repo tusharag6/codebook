@@ -59,6 +59,19 @@ function topics(track) {
   return found;
 }
 
+// Which module each chapter belongs to, from the "## Module N — Name" sections of ROADMAP.md.
+function modules(track) {
+  const roadmap = fs.readFileSync(path.join(labs, track, 'ROADMAP.md'), 'utf8');
+  const found = new Map();
+  for (const section of roadmap.split(/^## /m)) {
+    const name = section.match(/^Module \d+ — (.+?)(?: *\*\(.*)?\r?$/m)?.[1].replace(/`/g, '');
+    if (!name) continue;
+    for (const [, number] of section.matchAll(/^\| *\*\*(\d+)\*\* *\|/gm))
+      if (!found.has(number)) found.set(number, name);
+  }
+  return found;
+}
+
 // Links between copied pages are repointed; links to anything left behind become plain text.
 function rewrite(markdown, from, to) {
   const relative = (target) => path.posix.relative(path.posix.dirname(to), target);
@@ -91,8 +104,8 @@ const write = (file, content) => {
   fs.mkdirSync(path.dirname(path.join(docs, file)), {recursive: true});
   fs.writeFileSync(path.join(docs, file), content);
 };
-const category = (dir, label, position) =>
-  write(`${dir}/_category_.json`, `${JSON.stringify({label, position}, null, 2)}\n`);
+const category = (dir, label, position, module) =>
+  write(`${dir}/_category_.json`, `${JSON.stringify({label, position, module}, null, 2)}\n`);
 
 Object.entries(TRACKS).forEach(([track, label], i) => {
   fs.rmSync(path.join(docs, track), {recursive: true, force: true});
@@ -101,11 +114,12 @@ Object.entries(TRACKS).forEach(([track, label], i) => {
 });
 
 const names = Object.fromEntries(Object.keys(TRACKS).map((track) => [track, topics(track)]));
+const groups = Object.fromEntries(Object.keys(TRACKS).map((track) => [track, modules(track)]));
 for (const dir of chapters) {
   const [track, chapter] = dir.split('/');
   const number = chapter.split('-').pop();
   const topic = names[track].get(number);
-  category(dir, topic ? `${number} · ${topic}` : `Chapter ${number}`, Number(number) + 1);
+  category(dir, topic ? `${number} · ${topic}` : `Chapter ${number}`, Number(number) + 1, groups[track].get(number));
 }
 
 for (const [from, to] of pages) {
