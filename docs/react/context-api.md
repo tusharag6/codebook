@@ -99,6 +99,17 @@ export default App;
   - **Effect Hook**: `useEffect` updates the HTML element's class based on the selected theme, ensuring the UI reflects the theme change.
   - **Provider Usage**: `ThemeProvider` wraps the app and passes the themeMode, `lightTheme`, and `darkTheme` functions to the rest of the application.
 
+- **Tailwind setup (important):** by default, `dark:` classes follow the operating system setting, so toggling a `dark` class does nothing. In Tailwind v4, tell it to use the class:
+
+```css
+/* App.css (or index.css) */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+  (In Tailwind v3, set `darkMode: "class"` in `tailwind.config.js`.)
+
 - ThemeBtn
 
 ```javascript

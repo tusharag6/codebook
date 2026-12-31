@@ -110,18 +110,21 @@ npm create vite@latest
      return <h1>Hello, {props.name}</h1>;
    }
    ```
-   - **Default Props**: You can define default values for props in case they are not provided.
+   - **Default Props**: Give a prop a default value with normal JavaScript default parameters. It is used when the prop is not passed (or is `undefined`).
    ```javascript
-   Greeting.defaultProps = {
-     name: "Guest",
-   };
+   function Greeting({ name = "Guest" }) {
+     return <h1>Hello, {name}</h1>;
+   }
    ```
-   - **Prop Types**: Prop types help to enforce the types of props a component should receive.
-   ```javascript
-   Greeting.propTypes = {
-     name: PropTypes.string,
-   };
+   - **Prop Types**: To enforce the types of props, use TypeScript. The mistake shows up in your editor, before the code runs.
+   ```typescript
+   type GreetingProps = { name?: string };
+
+   function Greeting({ name = "Guest" }: GreetingProps) {
+     return <h1>Hello, {name}</h1>;
+   }
    ```
+   - **Older code:** you will see `Greeting.defaultProps` and `Greeting.propTypes`. **React 19 ignores both** on function components (`defaultProps` still works on class components).
 
 
 
@@ -195,5 +198,5 @@ npm create vite@latest
 #### **Key Points:**
 
 - The custom rendering function provides a manual way to render elements, similar to how React does it internally.
-- `React.createElement` is used under the hood in JSX to create React elements.
-- `ReactDOM.render` (or `createRoot().render`) is the standard way to render React elements into the DOM in a React application.
+- JSX is compiled into function calls that create React elements: `React.createElement` with the classic transform, or functions from `react/jsx-runtime` with the automatic one (used by the Vite setup).
+- `createRoot().render()` is the standard way to render React elements into the DOM. Older code uses `ReactDOM.render`, which was **removed in React 19**.
