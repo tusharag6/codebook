@@ -15,7 +15,7 @@ There are two primary paradigms for uploading files to cloud storage:
 ```
 Approach 1: Server-Mediated Upload (Industry Standard for Custom Processing)
 [Client / Browser] ──── (multipart/form-data) ───> [Node.js / Express Server]
-                                                            │ (Stored temporarily in /public/temp)
+                                                            │ (Stored temporarily in /temp)
                                                             ▼
                                                    [Cloudinary / AWS S3]
                                                             │ (Returns CDN URL)
@@ -55,7 +55,7 @@ import fs from "fs";
 
 ### What is Linking and Unlinking in POSIX / OS File Systems?
 1. **Inodes & Data Blocks**: Operating systems do not store files purely by their names. Disk data is indexed by an **inode** (index node) that tracks block addresses, file size, permissions, and owner.
-2. **Hard Links**: A directory entry (e.g., `./public/temp/avatar-123.png`) is simply a **hard link** pointing to that inode. An inode maintains a `link_count` tracking how many filenames reference it.
+2. **Hard Links**: A directory entry (e.g., `./temp/avatar-123.png`) is simply a **hard link** pointing to that inode. An inode maintains a `link_count` tracking how many filenames reference it.
 3. **Unlinking (`fs.unlink` / `fs.unlinkSync`)**:
    - `fs.unlink(path)` removes the directory entry (the link) from the file system.
    - The OS decrements the inode's link count.
@@ -99,7 +99,7 @@ const uploadOnCloudinary = async (localFilePath) => {
     // File uploaded successfully: remove the temporary local file
     fs.unlinkSync(localFilePath);
 
-    return response;
+    return response; // use response.secure_url (https), not response.url
   } catch (error) {
     // Upload failed: remove the local file to avoid orphan temporary files
     if (fs.existsSync(localFilePath)) {
@@ -122,17 +122,30 @@ Express cannot parse `multipart/form-data` natively. **Multer** is a dedicated m
 ```javascript
 // src/middlewares/multer.middleware.js
 import multer from "multer";
+import fs from "node:fs";
+import { randomUUID } from "node:crypto";
+import { ApiError } from "../utils/ApiError.js";
+
+// NOT inside public/, so express.static can never serve an uploaded file
+const TEMP_DIR = "./temp";
+fs.mkdirSync(TEMP_DIR, { recursive: true });
+
+// Allowed types, and the extension WE give each one
+const ALLOWED = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
 
 // Configure disk storage engine
 const storage = multer.diskStorage({
   // Determines which directory to store incoming files
   destination: function (req, file, cb) {
-    cb(null, "./public/temp");
+    cb(null, TEMP_DIR);
   },
-  // Generates a unique filename to prevent file name collisions
+  // Random name: no collisions, and nothing from the client's filename
   filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, file.fieldname + "-" + uniqueSuffix + "-" + file.originalname);
+    cb(null, randomUUID() + ALLOWED[file.mimetype]);
   },
 });
 
@@ -140,14 +153,39 @@ export const upload = multer({
   storage,
   limits: {
     fileSize: 10 * 1024 * 1024, // 10 MB maximum file size limit
+    files: 2,
+  },
+  // Reject other file types before they touch the disk
+  fileFilter: function (req, file, cb) {
+    if (!Object.hasOwn(ALLOWED, file.mimetype)) {
+      return cb(new ApiError(415, "Only JPEG, PNG and WebP images are allowed"));
+    }
+    cb(null, true);
   },
 });
+
+// Deletes whatever is still on disk once the request is over, success or failure
+export const removeTempFiles = (req, res, next) => {
+  res.on("close", () => {
+    const files = [req.file, ...Object.values(req.files ?? {}).flat()];
+    for (const file of files.filter(Boolean)) {
+      fs.rm(file.path, { force: true }, () => {});
+    }
+  });
+  next();
+};
 ```
+
+> [!WARNING]
+> **Never trust the upload**: `originalname` and `mimetype` are both sent by the client. Don't build file paths from the name, and if the file type really matters, check the file's first bytes (its "magic numbers") with a library such as `file-type`.
+
+> [!NOTE]
+> **Why `removeTempFiles`?** `uploadOnCloudinary` only deletes files it was asked to upload. If the request fails earlier (a missing field, a duplicate email), the files would stay in `temp/` forever. Put this middleware before `upload` in the route.
 
 ### Explaining Multer Options
 
-1. **`destination`**: Specifies the folder path where uploaded files are written. If a string is provided, Multer creates the path. If a callback function is provided, you have programmatic control based on `req` or `file`.
-2. **`filename`**: Generates the saved file's name. By default, Multer generates a random string without an extension. Appending a timestamp or random suffix (`Date.now() + Math.random()`) prevents files with the same original name from overwriting each other.
+1. **`destination`**: Specifies the folder path where uploaded files are written. If a string is provided, Multer creates the folder. If a callback function is provided, you have programmatic control based on `req` or `file`, but **you must create the folder yourself** (we use `fs.mkdirSync`).
+2. **`filename`**: Generates the saved file's name. By default, Multer generates a random string without an extension. We use `randomUUID()` plus an extension chosen from the allowed type, so two uploads never overwrite each other and the client cannot control the name.
 3. **`flush`**: An optional boolean. When set to `true`, Multer forces an `fsync` call to immediately flush file data from the OS page cache to physical disk. This prevents data loss in the event of an immediate server crash, but carries a minor I/O performance penalty.
 
 ### Why is `null` the First Argument in `cb(null, destination)`?
@@ -156,7 +194,7 @@ Multer adheres strictly to Node.js's **Error-First Callback Convention**:
 cb(error, result);
 ```
 - If an error occurs (e.g., invalid file format, folder permissions error), pass the error as the first argument: `cb(new Error("Invalid destination"), null)`.
-- If everything is valid, pass `null` as the error: `cb(null, "./public/temp")`.
+- If everything is valid, pass `null` as the error: `cb(null, "./temp")`.
 
 ---
 
@@ -176,12 +214,13 @@ Multer provides different handler methods depending on how many files and fields
 ```javascript
 // src/routes/user.routes.js
 import { Router } from "express";
-import { upload } from "../middlewares/multer.middleware.js";
+import { upload, removeTempFiles } from "../middlewares/multer.middleware.js";
 import { registerUser } from "../controllers/user.controller.js";
 
 const router = Router();
 
 router.route("/register").post(
+  removeTempFiles,
   // Middleware handles avatar (1 file) and coverImage (1 file)
   upload.fields([
     { name: "avatar", maxCount: 1 },

@@ -76,7 +76,7 @@ Historically, developers prefixed custom, non-standard headers with `X-` (e.g., 
 - `Access-Control-Allow-Headers`: Permitted request headers in preflight requests.
 
 ### Essential Production Security Headers
-- **`Content-Security-Policy` (CSP)**: Mitigates Cross-Site Scripting (XSS) and packet sniffing by restricting where scripts, styles, and images can load from.
+- **`Content-Security-Policy` (CSP)**: Mitigates Cross-Site Scripting (XSS) by restricting where scripts, styles, and images can load from.
 - **`Strict-Transport-Security` (HSTS)**: Forces web browsers to interact with the domain strictly via encrypted `HTTPS`.
 - **`X-Frame-Options: DENY`**: Protects against **Clickjacking** by forbidding the site from being loaded within `<iframe>` tags.
 - **`Cross-Origin-Opener-Policy` (COOP)** & **`Cross-Origin-Embedder-Policy` (COEP)**: Isolates browser execution contexts against cross-origin Spectre attacks.

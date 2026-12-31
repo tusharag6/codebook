@@ -91,7 +91,7 @@ const japaneseAuthorsReport = await Author.aggregate([
           $map: {
             input: "$books",
             as: "book",
-            in: { $multiply: ["$$book.price", "$$$book.copiesSold"] },
+            in: { $multiply: ["$$book.price", "$$book.copiesSold"] },
           },
         },
       },
@@ -396,6 +396,8 @@ export const Video = mongoose.model("Video", videoSchema);
 
 ```javascript
 // src/controllers/video.controller.js
+import mongoose from "mongoose";
+import { ApiError } from "../utils/ApiError.js";
 import { Video } from "../models/video.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -406,12 +408,14 @@ export const getAllVideos = asyncHandler(async (req, res) => {
   // 1. Build dynamic pipeline stages
   const pipeline = [];
 
-  if (query) {
+  if (typeof query === "string" && query) {
+    // Escape regex characters, so user input is searched as plain text
+    const safe = query.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     pipeline.push({
       $match: {
         $or: [
-          { title: { $regex: query, $options: "i" } },
-          { description: { $regex: query, $options: "i" } },
+          { title: { $regex: safe, $options: "i" } },
+          { description: { $regex: safe, $options: "i" } },
         ],
       },
     });
@@ -421,14 +425,18 @@ export const getAllVideos = asyncHandler(async (req, res) => {
     $match: { isPublished: true },
   });
 
+  // Only these fields can be sorted on
+  const SORTABLE = ["createdAt", "views", "duration", "title"];
+  const sortField = SORTABLE.includes(sortBy) ? sortBy : "createdAt";
+
   pipeline.push({
-    $sort: { [sortBy]: sortType === "asc" ? 1 : -1 },
+    $sort: { [sortField]: sortType === "asc" ? 1 : -1 },
   });
 
   // 2. Configure pagination options
   const options = {
-    page: parseInt(page, 10),
-    limit: parseInt(limit, 10),
+    page: Math.max(parseInt(page, 10) || 1, 1),
+    limit: Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50), // never more than 50
   };
 
   // 3. Execute aggregatePaginate
@@ -439,3 +447,38 @@ export const getAllVideos = asyncHandler(async (req, res) => {
   );
 });
 ```
+
+### Cursor Pagination: for Deep or Infinite Lists
+
+The plugin above still uses `$skip` and `$limit` underneath. It gives you page numbers and totals, which is fine for the first pages, but page 25,000 is just as slow.
+
+A **cursor** remembers the last item the client saw and asks for what comes after it, so the database jumps straight there using the index.
+
+```javascript
+// GET /api/v1/videos/feed?cursor=<last video id>&limit=10
+export const getVideoFeed = asyncHandler(async (req, res) => {
+  const { cursor } = req.query;
+  const size = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+  const filter = { isPublished: true };
+
+  if (cursor) {
+    if (!mongoose.isValidObjectId(cursor)) throw new ApiError(400, "Invalid cursor");
+    filter._id = { $lt: cursor }; // ObjectIds increase with time
+  }
+
+  // Ask for one extra to know whether there is a next page
+  const videos = await Video.find(filter).sort({ _id: -1 }).limit(size + 1).lean();
+  const hasMore = videos.length > size;
+  if (hasMore) videos.pop();
+
+  return res.status(200).json(
+    new ApiResponse(200, { videos, nextCursor: hasMore ? videos.at(-1)._id : null })
+  );
+});
+```
+
+| | Page numbers (`skip`) | Cursor |
+| :--- | :--- | :--- |
+| **Jump to page 7** | Yes | No |
+| **Speed on deep pages** | Gets slower | Stays fast |
+| **New items added while scrolling** | Items repeat or get missed | No repeats |

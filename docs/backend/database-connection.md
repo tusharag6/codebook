@@ -98,27 +98,18 @@ export default connectDB;
 
 ```javascript
 // src/index.js
-import dotenv from "dotenv";
+import "dotenv/config"; // MUST be the first import
 import connectDB from "./db/index.js";
 import app from "./app.js";
-
-// Load environment variables immediately
-dotenv.config({
-  path: "./.env",
-});
 
 const PORT = process.env.PORT || 8000;
 
 // Connect to Database, then start listening for requests
 connectDB()
   .then(() => {
-    // Listen for Express application errors
-    app.on("error", (error) => {
-      console.error("Express Server Error:", error);
-      throw error;
-    });
-
-    app.listen(PORT, () => {
+    // Express 5 passes startup errors (e.g. port already in use) to this callback
+    app.listen(PORT, (error) => {
+      if (error) throw error;
       console.log(`🚀 Server is running at http://localhost:${PORT}`);
     });
   })
@@ -127,6 +118,10 @@ connectDB()
     process.exit(1);
   });
 ```
+
+> [!CAUTION]
+> **Why `import "dotenv/config"` and not `dotenv.config()`?**
+> ES module imports are **hoisted**: every imported file runs completely before the first line of `index.js` does. With `dotenv.config()` written below the imports, `app.js` (CORS) and `cloudinary.js` read `process.env` while it is still empty. `import "dotenv/config"` loads `.env` as an import itself, so keeping it first fixes the order.
 
 ---
 

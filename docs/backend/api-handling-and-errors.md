@@ -11,7 +11,10 @@ In a production application, error handling and response structures cannot be le
 ## 1. The `asyncHandler` Higher-Order Function
 
 ### The Problem
-In Express, any unhandled promise rejection inside an asynchronous controller crashes the server or hangs the client unless wrapped in a `try / catch` block. Writing repetitive `try / catch` statements across hundreds of controllers creates boilerplate code and increases the risk of human error.
+In **Express 4**, a rejected promise inside an asynchronous controller is never passed to the error handler: the client hangs and Node can crash unless the code is wrapped in a `try / catch` block. Writing repetitive `try / catch` statements across hundreds of controllers creates boilerplate code and increases the risk of human error.
+
+> [!NOTE]
+> **Express 5** (what `npm install express` gives you now) passes rejected promises from handlers to `next(err)` by itself. The `asyncHandler` wrapper is still worth knowing: you will see it in many codebases and it is required on Express 4.
 
 ### Understanding Higher-Order Functions & Currying
 A **Higher-Order Function (HOF)** is a function that accepts another function as an argument, returns a function, or both.
@@ -32,7 +35,9 @@ export const asyncHandler = (fn) => async (req, res, next) => {
   try {
     await fn(req, res, next);
   } catch (error) {
-    res.status(error.statusCode || error.code || 500).json({
+    // Don't use error.code here: database codes like 11000 are not HTTP
+    // statuses, and res.status(11000) throws.
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Internal Server Error",
     });
@@ -100,6 +105,10 @@ export { ApiError };
 - **`this.statusCode`**: Carries standard HTTP status codes (`400 Bad Request`, `401 Unauthorized`, `404 Not Found`, etc.).
 - **`this.errors`**: An array containing detailed validation failures (e.g., from validator libraries like Zod or Joi).
 - **`Error.captureStackTrace(this, this.constructor)`**: A V8 engine optimization. It creates a `.stack` property on the error instance, omitting the internal lines of the `ApiError` constructor itself to keep stack traces concise and actionable.
+
+---
+
+`ApiError` only becomes a JSON response if an **error-handling middleware** is registered after your routes. Without it, Express replies with an HTML error page. The one we use is in [Express & Middlewares](express-and-middlewares.md).
 
 ---
 
