@@ -41,7 +41,9 @@ export default function MenuPage() {
 With `cacheComponents: true` in `next.config.ts`, you opt in with the `"use cache"` directive.
 
 ```ts
+// lib/teas.ts
 import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/lib/db";
 
 export async function getTeas() {
   "use cache";
@@ -51,7 +53,7 @@ export async function getTeas() {
 }
 ```
 
-After changing data, call `updateTag("teas")` in a Server Action (the user sees their change at once), or `revalidateTag("teas", "max")` to refresh in the background.
+Have `TeaList` above call `getTeas()` instead of `fetch`, so the list is refreshed when the tag is. After changing data, call `updateTag("teas")` in a Server Action (the user sees their change at once), or `revalidateTag("teas", "max")` to refresh in the background.
 
 ## Server Actions
 

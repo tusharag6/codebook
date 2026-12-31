@@ -53,14 +53,14 @@ const price = 25;
 >>>>>>> feat/login
 ```
 
-Edit the file to what it should be, remove the markers, then `git add` it and `git commit`. `git merge --abort` gives up.
+Edit the file to what it should be, remove the markers, then `git add` it and `git commit`. `git merge --abort` gives up. Commit or stash your work **before** merging, or abort may not be able to restore it.
 
 ## Undoing
 
 | Situation | Command |
 | :--- | :--- |
 | Unstage a file | `git restore --staged app.js` |
-| Throw away edits to a file (**can't undo**) | `git restore app.js` |
+| Throw away **unstaged** edits to a file (**can't undo**) | `git restore app.js` |
 | Undo a commit that is already pushed | `git revert <hash>` |
 | Undo the last local commit, keep the changes | `git reset --soft HEAD~1` |
 | Put work aside | `git stash`, later `git stash pop` |

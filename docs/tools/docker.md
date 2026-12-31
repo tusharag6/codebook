@@ -19,12 +19,14 @@ A container is not a virtual machine: it shares the host's kernel, so it starts 
 
 ```bash
 docker build -t chai-api .                       # build an image
-docker run --env-file .env -p 8000:8000 chai-api # host port : container port
+docker run --env-file .env -p 127.0.0.1:8000:8000 chai-api # host port : container port
 docker ps                                        # running containers
 docker logs -f <container>
 docker exec -it <container> sh                   # look inside
 docker stop <container>
 ```
+
+Without `127.0.0.1:`, the port is open on **every** network interface. Do that only when others should reach it.
 
 ## Dockerfile
 
@@ -60,7 +62,7 @@ node_modules
 services:
   api:
     build: .
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"] # this machine only
     environment:
       MONGODB_URI: mongodb://db:27017 # "db" is the service name below
     depends_on: [db]

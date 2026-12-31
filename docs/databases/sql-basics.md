@@ -33,6 +33,8 @@ CREATE TABLE orders (
 | `UNIQUE` | No duplicates |
 | `CHECK` | A condition holds |
 
+`REFERENCES`, `UNIQUE` and `CHECK` let `NULL` through, so add `NOT NULL` when a value is required.
+
 Use `NUMERIC` for money, not floating point.
 
 ## Insert, select, update, delete
@@ -79,7 +81,7 @@ SELECT u.name, COUNT(o.id) AS orders, COALESCE(SUM(o.price), 0) AS total
 FROM users u
 LEFT JOIN orders o ON o.user_id = u.id
 GROUP BY u.id, u.name
-HAVING COUNT(o.id) >= 0
+HAVING COUNT(o.id) >= 1
 ORDER BY total DESC;
 ```
 

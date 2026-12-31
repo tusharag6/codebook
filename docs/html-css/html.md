@@ -105,4 +105,4 @@ Don't skip heading levels, and don't use tables for layout.
 - [ ] Enough colour contrast
 - [ ] Meaning is not shown by colour alone
 
-Native elements give you most of this for free. Add ARIA attributes only when no HTML element fits.
+Native elements give you most of this for free. Use ARIA to fill the gaps, such as `aria-label` when there is no visible label.

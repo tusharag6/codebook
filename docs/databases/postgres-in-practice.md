@@ -21,10 +21,11 @@ EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 1;
 BEGIN;
 UPDATE wallets SET balance = balance - 100 WHERE id = 1 AND balance >= 100;
 UPDATE wallets SET balance = balance + 100 WHERE id = 2;
-COMMIT; -- or ROLLBACK to undo both
+-- COMMIT only if EACH update changed one row, otherwise ROLLBACK
+COMMIT;
 ```
 
-**ACID**: Atomic, Consistent, Isolated, Durable. Your code must still check that the first `UPDATE` changed one row, and roll back if it did not.
+**ACID**: Atomic, Consistent, Isolated, Durable. A transaction does not know that an update matching **no rows** is a mistake. Your code must check **both** updates and roll back, or money is lost or created.
 
 ## Calling it from Node.js
 
@@ -47,6 +48,9 @@ const { rows } = await pool.query("SELECT id, name FROM users WHERE email = $1",
 A transaction must use **one** connection from the pool:
 
 ```js
+// a negative amount would reverse the transfer and skip the balance check
+if (!Number.isInteger(amount) || amount <= 0) throw new Error("Invalid amount");
+
 const client = await pool.connect();
 try {
   await client.query("BEGIN");

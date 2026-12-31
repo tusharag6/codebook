@@ -24,7 +24,7 @@ selector {
 
 ## The cascade and specificity
 
-When two rules set the same property:
+When two rules of the same origin and importance set the same property (and no `@layer` is involved):
 
 1. **Specificity** wins: id > class > element.
 2. If equal, the **later** rule wins.
@@ -51,8 +51,8 @@ Every element is a box: **content → padding → border → margin**.
 | :--- | :--- |
 | `px` | Fixed |
 | `rem` | Root font size (respects user settings) |
-| `em` | Element's font size |
-| `%` | Parent |
+| `em` | Element's font size (in `font-size`: the parent's) |
+| `%` | Depends on the property, often the parent |
 | `vw`, `dvh` | Viewport |
 
 ## Flexbox: one direction
@@ -101,7 +101,7 @@ As many columns as fit, with no media query.
 | `relative` | Nudged from its place; anchor for children |
 | `absolute` | Placed against the nearest positioned ancestor |
 | `fixed` | Stays on screen |
-| `sticky` | Scrolls, then sticks |
+| `sticky` | Scrolls, then sticks (needs e.g. `top: 0`) |
 
 ## Responsive design
 

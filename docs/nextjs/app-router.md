@@ -23,6 +23,8 @@ app/
     └── [id]/page.tsx   # /menu/42
 ```
 
+`error.tsx` must be a **Client Component**. It does not catch errors from the `layout.tsx` next to it; `global-error.tsx` covers the root layout.
+
 ```tsx
 // app/layout.tsx
 export default function RootLayout({ children }: { children: React.ReactNode }) {
