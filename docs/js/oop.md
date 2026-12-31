@@ -137,24 +137,32 @@ const myCar = new Car("Tesla", "Model 3");
 
    ```javascript
    class BankAccount {
+     #balance; // Private field: the # makes it really private
+
      constructor(balance) {
-       this._balance = balance; // Private property
+       this.#balance = balance;
      }
 
      deposit(amount) {
        // Public method
-       this._balance += amount;
+       // Number.isFinite also rejects NaN, Infinity and strings like "500"
+       if (!Number.isFinite(amount) || amount <= 0) throw new Error("Deposit must be a positive number");
+       this.#balance += amount;
      }
 
      getBalance() {
-       return this._balance;
+       return this.#balance;
      }
    }
 
    const account = new BankAccount(1000);
    account.deposit(500);
    console.log(account.getBalance()); // Outputs: 1500
+   console.log(account.balance); // undefined
+   // account.#balance; // SyntaxError outside the class
    ```
+
+   - You will also see `this._balance` in older code. The underscore is only a **naming convention** that says "please don't touch"; anyone can still read and change it.
 
 3. **Inheritance**
 
@@ -205,7 +213,8 @@ const myCar = new Car("Tesla", "Model 3");
 
 ### Prototypes
 
-- In JavaScript, every function and object has a prototype property.
+- In JavaScript, objects have a hidden link to another object (or `null`), their **prototype**. You can read it with `Object.getPrototypeOf(obj)`.
+- Separately, ordinary **functions** and **classes** have a property named `prototype` (arrow functions, methods and bound functions do not). A plain object like `{}` does not have it.
 - A prototype is essentially an object from which other objects inherit properties and methods.
 - When you create a function, JavaScript automatically adds a `prototype` property to it. This `prototype` property is an object that contains properties and methods that should be shared among all instances created by that constructor function.
 - **Example:** When you define a method on a constructor function's prototype, all instances of that constructor will have access to that method through prototype chaining.
@@ -239,7 +248,7 @@ createUser.prototype.increment = function () {
 ```javascript
 const chai = new createUser("chai", 25);
 chai.increment();
-chai.printMe(); // Outputs: price is 26
+console.log(chai.score); // Outputs: 26
 ```
 
 **Practical Example:**
@@ -272,6 +281,7 @@ In the example above:
 
 - **Prototype Inheritance:** JavaScript uses prototypes to implement inheritance. Every object in JavaScript has a prototype, which is another object from which it inherits properties and methods.
 - **Object Prototype Extension:** You can extend the capabilities of all objects or specific types (like arrays) by adding methods to their prototype. This allows all instances of that type to access the new methods.
+- **Learn it, but don't do it in real code:** a method added to a built-in prototype affects every library in your app, can clash with a future JavaScript method, and (on `Object.prototype`) shows up in every `for...in` loop. Write a normal function, or your own class, instead.
 
 ```javascript
 let myHeros = ["thor", "spiderman"];
@@ -317,19 +327,26 @@ const Teacher = {
   makeVideo: true,
 };
 
-Teacher.__proto__ = User;
+Teacher.__proto__ = User; // old style, you will see it in existing code
 console.log(Teacher.name); // Outputs: chai
 ```
 
 - **Modern Syntax:** The modern way to set prototypes is by using `Object.setPrototypeOf`.
 
 ```javascript
+const TeachingSupport = { isAvailable: false };
+
 Object.setPrototypeOf(TeachingSupport, Teacher);
+console.log(TeachingSupport.makeVideo); // Outputs: true (from Teacher)
+
+// Even better: set the prototype while creating the object
+const TASupport = Object.create(TeachingSupport);
+console.log(TASupport.isAvailable); // Outputs: false
 ```
 
 - This allows `TeachingSupport` to inherit properties and methods from `Teacher`.
 
-**3. String Prototype Extension:**
+**3. String Prototype Extension (for learning):**
 
 - **Custom Methods for Strings:** You can add custom methods to the `String.prototype` to enhance string capabilities for all string instances.
 

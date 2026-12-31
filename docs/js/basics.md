@@ -42,7 +42,12 @@ n = 12.345;
 
 Special numeric values include `Infinity`, `-Infinity`, and `NaN`.
 
-Number capacity: \(2^{53} - 1\)
+Safe integer limit: integers are exact only up to `2^53 - 1` (`Number.MAX_SAFE_INTEGER`). `number` can hold much bigger values (up to `Number.MAX_VALUE`, about `1.8e308`), but they lose precision.
+
+```jsx
+console.log(Number.MAX_SAFE_INTEGER); // 9007199254740991
+console.log(9007199254740991 + 2); // 9007199254740992 (wrong! should be ...993)
+```
 
 ##### ii. BigInt
 
@@ -100,9 +105,7 @@ alert(age); // Shows "undefined"
 
 The `symbol` type is used to create unique identifiers for objects.
 
-##### viii. Object
-
-Objects are a non-primitive data type used for storing collections of data and more complex entities.
+So there are **seven primitive types**: `number`, `bigint`, `string`, `boolean`, `null`, `undefined` and `symbol`. The eighth data type, `object`, is not a primitive.
 
 #### Non-Primitive Data Types
 
@@ -291,7 +294,7 @@ String can also be created `String` constructor:
 const gameName = new String("tushar-ta-com");
 
 // Accessing individual characters
-console.log(gameName[0]); // "h"
+console.log(gameName[0]); // "t"
 
 // Accessing properties and methods
 console.log(gameName.__proto__); // String prototype
@@ -300,6 +303,8 @@ console.log(gameName.toUpperCase()); // "TUSHAR-TA-COM"
 console.log(gameName.charAt(2)); // "s"
 console.log(gameName.indexOf("s")); // 2
 ```
+
+> **Note:** `new String()` is shown here to look at the prototype. It creates a wrapper **object**, not a string (`typeof gameName` is `"object"`, and `new String("a") === "a"` is `false`). In real code write `const gameName = "tushar-ta-com";` — all the same methods work.
 
 #### String Methods
 
@@ -342,6 +347,8 @@ console.log(balance.toString().length); // 3
 console.log(balance.toFixed(1)); // "100.0"
 ```
 
+> **Note:** Same as strings, `new Number()` makes an object. Prefer the primitive: `const balance = 100;`
+
 #### Number Methods
 
 ```jsx
@@ -375,8 +382,12 @@ console.log(myDate.toLocaleString()); // Locale-specific date and time string
 console.log(typeof myDate); // "object"
 
 // Creating specific dates
-let myCreatedDate = new Date("01-14-2023");
-console.log(myCreatedDate.toLocaleString()); // "14/01/2023, 00:00:00"
+let myCreatedDate = new Date(2023, 0, 14); // year, month (0 = January), day
+console.log(myCreatedDate.toLocaleString("en-IN")); // "14/1/2023, 12:00:00 am"
+
+// For strings, use the ISO format "YYYY-MM-DDTHH:mm:ss".
+// Formats like "01-14-2023" are not standard and can give Invalid Date.
+let fromString = new Date("2023-01-14T00:00:00");
 ```
 
 #### Timestamps
@@ -507,7 +518,7 @@ console.log(Array.isArray("tushar")); // false
 - **Array.from:** Creates an array from an iterable.
 
 ```javascript
-console.log(Array.from("tushar")); // ["H", "i", "t", "e", "s", "h"]
+console.log(Array.from("tushar")); // ["t", "u", "s", "h", "a", "r"]
 ```
 
 - **Array.of:** Creates an array from arguments.
@@ -553,10 +564,19 @@ console.log(JsUser[mySym]); // "mykey1"
 - **Object.freeze:** Prevents modification to the object.
 
 ```javascript
+const settings = { theme: "dark", editor: { fontSize: 14 } };
+Object.freeze(settings);
+
+settings.theme = "light"; // Ignored (in strict mode and modules: TypeError)
+settings.newKey = 1; // Also not allowed
+console.log(settings.theme); // "dark"
+
+// Freeze is shallow: nested objects can still change
+settings.editor.fontSize = 18;
+console.log(settings.editor.fontSize); // 18
+
+// We keep JsUser unfrozen, so we can add methods to it below
 JsUser.email = "tushar@chatgpt.com";
-Object.freeze(JsUser);
-JsUser.email = "tushar@microsoft.com"; // Will not change due to freeze
-console.log(JsUser.email); // "tushar@chatgpt.com"
 ```
 
 #### Methods in Objects
@@ -571,8 +591,11 @@ JsUser.greetingTwo = function () {
   console.log(`Hello JS user, ${this.name}`);
 };
 
-console.log(JsUser.greeting()); // "Hello JS user"
-console.log(JsUser.greetingTwo()); // "Hello JS user, tushar"
+JsUser.greeting(); // "Hello JS user"
+JsUser.greetingTwo(); // "Hello JS user, tushar"
+
+// Careful: console.log(JsUser.greeting()) would print the message and then
+// "undefined", because the function returns nothing.
 ```
 
 #### Working with Multiple Objects
@@ -592,8 +615,9 @@ console.log(obj3); // {1: "a", 2: "b", 3: "a", 4: "b"}
 - **Keys, Values, Entries:**
 
 ```javascript
-console.log(Object.keys(JsUser)); // ["name", "full name", "age", "location", "email", "isLoggedIn", "lastLoginDays"]
-console.log(Object.values(JsUser)); // ["tushar", "tushar agrawal", 18, "Jaipur", "tushar@chatgpt.com", false, ["Monday", "Saturday"]]
+console.log(Object.keys(JsUser)); // ["name", "full name", "age", "location", "email", "isLoggedIn", "lastLoginDays", "greeting", "greetingTwo"]
+// Symbol keys like mySym are not listed
+console.log(Object.values(JsUser)); // ["tushar", "tushar agrawal", 18, "Jaipur", "tushar@chatgpt.com", false, ["Monday", "Saturday"], function, function]
 console.log(Object.entries(JsUser)); // [["name", "tushar"], ["full name", "tushar agrawal"], ...]
 ```
 
@@ -817,10 +841,12 @@ console.log(window.foo); // Foo
 console.log(window.bar); // undefined
 ```
 
+This is true in a normal browser `<script>`. Inside an ES module or a Node.js file, top-level `var` does **not** create a global property.
+
 #### Redeclaration
 
 - **`var` Allows Redeclaration:**
-  In strict mode, `var` allows you to redeclare the same variable within the same scope.
+  `var` allows you to redeclare the same variable within the same scope, even in strict mode.
 
 - **`let` Does Not Allow Redeclaration:**
   `let` raises a `SyntaxError` if you try to redeclare the same variable in the same scope.
@@ -928,12 +954,21 @@ const user = {
   },
 };
 
-user.greet(); // Output: undefined
+user.greet(); // NOT "tushar"
 ```
+
+What it prints depends on where the code runs, because the arrow takes `this` from outside the object:
+
+| Where | Top-level `this` | `user.greet()` |
+| :--- | :--- | :--- |
+| Browser `<script>` | `window` | `""` (that's `window.name`) |
+| Node.js file (CommonJS) | `{}` | `undefined` |
+| ES module | `undefined` | `TypeError` |
 
 ```javascript
 const chai = () => {
-  console.log(this); // output : {}, because it takes outer context instead of chai() context
+  console.log(this); // Node (CommonJS): {}  |  Browser script: window  |  ES module: undefined
+  // In all three, it is the OUTER this, not something belonging to chai()
 };
 
 chai();
