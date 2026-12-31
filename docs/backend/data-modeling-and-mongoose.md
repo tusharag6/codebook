@@ -60,7 +60,7 @@ import mongoose, { Schema } from "mongoose";
 // 1. Define Schema
 const userSchema = new Schema(
   {
-    username: {
+    userName: {
       type: String,
       required: [true, "Username is required"],
       unique: true,
@@ -263,14 +263,14 @@ Instead of embedding arrays inside user documents, each subscription exists as a
 ```javascript
 // ANTI-PATTERN: DO NOT DO THIS FOR UNBOUNDED LISTS!
 const userSchema = new Schema({
-  username: String,
+  userName: String,
   subscribers: [{ type: Schema.Types.ObjectId, ref: "User" }], // DANGEROUS!
 });
 ```
 
 1. **MongoDB's 16MB BSON Document Limit**:
    - Each `ObjectId` is 12 bytes. If a creator gains millions of subscribers, the array will exceed MongoDB's maximum document size (16 megabytes) and crash your application.
-2. **Write Performance & Document Relocation**:
-   - Continuously pushing elements to an embedded array causes document growth. When a document outgrows its allocated disk memory block, MongoDB must physically relocate it on disk, severely impacting write throughput.
+2. **Write Performance**:
+   - MongoDB's storage engine (WiredTiger) rewrites the whole document when it is updated, and an index on an array has one entry per element. The bigger the array grows, the more every push costs in memory, disk and replication.
 3. **Infinite Scalability with Junction Collections**:
    - A dedicated `Subscription` collection can store hundreds of millions of individual subscription rows effortlessly, with indexed read/write performance.

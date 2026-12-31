@@ -46,7 +46,7 @@ JavaScript was originally built to run only within web browsers. A **runtime env
 | **Engine** | Google V8 (C++) | JavaScriptCore (WebKit/Zig) | Google V8 (Rust) |
 | **Event Loop** | `libuv` | Custom native event loop | Tokio (Rust) |
 | **Default Module System** | CommonJS (supports ESM) | Native ESM & CJS | Native ESM |
-| **TypeScript Support** | Requires transpiler (e.g., `tsc`, `esbuild`) | Out-of-the-box native execution | Out-of-the-box native execution |
+| **TypeScript Support** | Strips types natively (Node 22.18+ / 23.6+); `tsc` still needed to type check | Out-of-the-box native execution | Out-of-the-box native execution |
 | **Ecosystem & Maturity**| Industry standard, largest package ecosystem | Ultra-fast startup, growing rapidly | Secure by default with permissions |
 
 ---
@@ -57,8 +57,8 @@ A clean, modular folder hierarchy prevents circular dependencies and separates c
 
 ```
 my-backend-app/
-├── public/                 # Static assets (favicons, temp files, uploads)
-│   └── temp/               # Temporary disk storage for incoming file uploads
+├── public/                 # Static assets (favicons, images); everything here is public
+├── temp/                   # Temporary uploads (outside public/, never served)
 ├── src/
 │   ├── db/                 # Database initialization and connection logic
 │   │   └── index.js
@@ -111,7 +111,7 @@ By default, Node.js uses CommonJS (`require` and `module.exports`). To use moder
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "nodemon -r dotenv/config --experimental-json-modules src/index.js"
+    "dev": "nodemon src/index.js"
   }
 }
 ```
@@ -148,9 +148,10 @@ Create a `.env` file at the root:
 ```env
 PORT=8000
 MONGODB_URI=mongodb+srv://username:password@cluster0.mongodb.net
-CORS_ORIGIN=*
+# the frontend's exact origin: "*" does not work with credentials (cookies)
+CORS_ORIGIN=http://localhost:5173
 ACCESS_TOKEN_SECRET=your_super_strong_access_secret_key_123!
-ACCESS_TOKEN_EXPIRY=1d
+ACCESS_TOKEN_EXPIRY=15m
 REFRESH_TOKEN_SECRET=your_super_strong_refresh_secret_key_456!
 REFRESH_TOKEN_EXPIRY=10d
 ```
@@ -159,15 +160,13 @@ Load configuration as early as possible in your application entrypoint:
 
 ```javascript
 // src/index.js
-import dotenv from "dotenv";
-
-dotenv.config({
-  path: "./.env",
-});
+import "dotenv/config"; // first line, before any import that reads process.env
 ```
 
+Imports run before the rest of the file, so calling `dotenv.config()` underneath them is too late for any module that reads `process.env` while loading.
+
 > [!WARNING]
-> Always add `.env` to your `.gitignore` immediately upon creating a project. Maintain a `.env.example` file with dummy values so teammates know which environment variables are required.
+> Always add `.env` (and the `temp/` upload folder) to your `.gitignore` immediately upon creating a project. Maintain a `.env.example` file with dummy values so teammates know which environment variables are required.
 
 ---
 

@@ -108,6 +108,7 @@ In production applications, global middlewares are centralized in `src/app.js` t
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -135,7 +136,42 @@ app.use(express.static("public"));
 // Enables reading (req.cookies) and manipulating secure browser cookies
 app.use(cookieParser());
 
+// 6. Routes go here
+// app.use("/api/v1/users", userRouter);
+
+// 7. Error handler: ALWAYS last, so errors from every route reach it
+app.use(errorHandler);
+
 export default app;
+```
+
+### The Global Error Handler
+
+Anything thrown in a route ends up here, so every error leaves the server in the same JSON shape.
+
+```javascript
+// src/middlewares/error.middleware.js
+export const errorHandler = (err, req, res, next) => {
+  // Part of the response is already sent: let Express close the connection
+  if (res.headersSent) return next(err);
+
+  let status = err.statusCode || 500;
+  if (err.name === "MulterError" || err.name === "ValidationError") status = 400;
+  let message = err.message;
+  if (err.code === 11000) {
+    status = 409; // MongoDB duplicate key
+    message = "Resource already exists"; // the raw message shows index names and values
+  }
+
+  if (status >= 500) console.error(err); // log the real cause on the server
+
+  res.status(status).json({
+    success: false,
+    // Never leak internal details on a 500
+    message: status >= 500 ? "Internal Server Error" : message,
+    errors: status >= 500 ? [] : (err.errors ?? []),
+  });
+};
 ```
 
 ### Deep Dive: Why Restrict Payload Limits to `16kb`?

@@ -11,7 +11,10 @@ In a production application, error handling and response structures cannot be le
 ## 1. The `asyncHandler` Higher-Order Function
 
 ### The Problem
-In Express, any unhandled promise rejection inside an asynchronous controller crashes the server or hangs the client unless wrapped in a `try / catch` block. Writing repetitive `try / catch` statements across hundreds of controllers creates boilerplate code and increases the risk of human error.
+In **Express 4**, a rejected promise inside an asynchronous controller is never passed to the error handler: the client hangs and Node can crash unless the code is wrapped in a `try / catch` block. Writing repetitive `try / catch` statements across hundreds of controllers creates boilerplate code and increases the risk of human error.
+
+> [!NOTE]
+> **Express 5** (what `npm install express` gives you now) passes rejected promises from handlers to `next(err)` by itself. The `asyncHandler` wrapper is still worth knowing: you will see it in many codebases and it is required on Express 4.
 
 ### Understanding Higher-Order Functions & Currying
 A **Higher-Order Function (HOF)** is a function that accepts another function as an argument, returns a function, or both.
@@ -32,10 +35,9 @@ export const asyncHandler = (fn) => async (req, res, next) => {
   try {
     await fn(req, res, next);
   } catch (error) {
-    res.status(error.statusCode || error.code || 500).json({
-      success: false,
-      message: error.message || "Internal Server Error",
-    });
+    // Hand it to the global error handler, which builds the response.
+    // Sending error.message from here could leak database details.
+    next(error);
   }
 };
 ```
@@ -103,6 +105,10 @@ export { ApiError };
 
 ---
 
+`ApiError` only becomes a JSON response if an **error-handling middleware** is registered after your routes. Without it, Express replies with an HTML error page. The one we use is in [Express & Middlewares](express-and-middlewares.md).
+
+---
+
 ## 3. Standardized Responses with `ApiResponse`
 
 Frontend clients thrive on predictability. Returning varying JSON shapes causes frontend state handling to become fragile. The `ApiResponse` class guarantees that every successful API response adheres to an identical schema.
@@ -136,16 +142,18 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { User } from "../models/user.model.js";
 
 export const registerUser = asyncHandler(async (req, res) => {
-  const { username, email, password } = req.body;
+  // Simplified: the videotube model also needs fullName and avatar.
+  // The full version is in the CRUD chapter.
+  const { userName, email, password } = req.body ?? {};
 
   // 1. Validation check
-  if (!username || !email || !password) {
-    throw new ApiError(400, "All fields (username, email, password) are required");
+  if (!userName || !email || !password) {
+    throw new ApiError(400, "All fields (userName, email, password) are required");
   }
 
   // 2. Check if user already exists
   const existingUser = await User.findOne({
-    $or: [{ username }, { email }],
+    $or: [{ userName }, { email }],
   });
 
   if (existingUser) {
@@ -154,7 +162,7 @@ export const registerUser = asyncHandler(async (req, res) => {
 
   // 3. Create user in database
   const user = await User.create({
-    username,
+    userName,
     email,
     password,
   });

@@ -41,7 +41,9 @@ Mongoose lifecycle hooks allow you to intercept document actions before or after
 
 > [!WARNING]
 > **The Critical `isModified` Guard**:
-> If a user updates their email or avatar and calls `user.save()`, you must not re-hash the existing password hash. Always check `if (!this.isModified("password")) return next();`.
+> If a user updates their email or avatar and calls `user.save()`, you must not re-hash the existing password hash. Always check `if (!this.isModified("password")) return;`.
+>
+> **Why no `next()`?** When the hook is an `async` function, Mongoose waits for the returned promise. **Mongoose 9 no longer passes `next` to the hook**, so calling `next()` there throws `TypeError: next is not a function`.
 
 ```javascript
 // Inside user.model.js
@@ -50,13 +52,26 @@ import bcrypt from "bcrypt";
 
 const userSchema = new Schema(
   {
-    username: {
+    userName: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
       trim: true,
     },
+    fullName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    avatar: {
+      type: String, // Cloudinary URL
+      required: true,
+    },
+    coverImage: {
+      type: String,
+    },
+    watchHistory: [{ type: Schema.Types.ObjectId, ref: "Video" }],
     email: {
       type: String,
       required: true,
@@ -76,13 +91,12 @@ const userSchema = new Schema(
 );
 
 // Pre-save hook: Hashes password before saving to DB
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   // Only hash the password if it has been modified or is new
-  if (!this.isModified("password")) return next();
+  if (!this.isModified("password")) return;
 
   // Await the asynchronous bcrypt hash operation
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 // Custom instance method to compare passwords during login
@@ -101,7 +115,7 @@ A **JWT (JSON Web Token)** is a compact, URL-safe means of representing claims t
        Header                    Payload                   Signature
 ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
 │  Algorithm & Typ │  .   │  Claims & Data   │  .   │ HMAC SHA256 of   │
-│  {"alg": "HS256"}│      │  {_id, username} │      │ Header + Payload │
+│  {"alg": "HS256"}│      │  {_id, userName} │      │ Header + Payload │
 └──────────────────┘      └──────────────────┘      └──────────────────┘
 ```
 
@@ -119,10 +133,10 @@ Why do production systems use two distinct tokens (**Access Token** and **Refres
 +----------------------+---------------------------------+--------------------------------+
 | Primary Purpose      | Authorize individual API calls  | Generate new access tokens     |
 | Lifespan             | Short (15 min - 2 hours)        | Long (7 - 30 days)             |
-| Database Storage     | Not stored in DB (100% Stateless)| Stored in User Document        |
+| Database Storage     | Not stored in DB (Stateless)    | Stored in User Document        |
 | Client Storage       | Memory or Secure httpOnly Cookie| Secure httpOnly Cookie         |
 | Verification Speed   | Instant (Signature check only)  | Signature check + DB matching  |
-| Revocation Window    | Until expiry (15m window max)   | Instantaneous (delete from DB) |
+| Revocation Window    | Until expiry (15m window max)   | At the next refresh (DB check) |
 +-----------------------------------------------------------------------------------------+
 ```
 
@@ -130,7 +144,8 @@ Why do production systems use two distinct tokens (**Access Token** and **Refres
 
 1. **Minimizing Database Workload (High Performance)**:
    - If every single request required a database lookup to check session state, high-traffic systems would experience severe database bottlenecks.
-   - **Access tokens solve this**: The backend mathematically verifies the cryptographic HMAC signature using `process.env.ACCESS_TOKEN_SECRET`. No database query is needed!
+   - **Access tokens solve this**: The backend mathematically verifies the cryptographic HMAC signature using `process.env.ACCESS_TOKEN_SECRET`. Checking the token itself needs no database query.
+   - Note: our `verifyJWT` middleware (section 8) still does one `findById` after the check. That is a choice we make so `req.user` is fresh and deleted users are locked out. If you only need the `_id` from the payload, you can skip it.
 
 2. **Mitigating Token Theft (Attack Surface Reduction)**:
    - If an attacker intercepts a stateless access token (e.g., via man-in-the-middle on an unencrypted network), the window of compromise is minimal because the token expires in 15 minutes.
@@ -138,7 +153,7 @@ Why do production systems use two distinct tokens (**Access Token** and **Refres
 
 3. **Immediate Revocation (The Kill Switch)**:
    - Purely stateless tokens cannot be revoked before they expire.
-   - The **Refresh Token** solves this: It is stored in the user's MongoDB document. If an account is compromised, the user logs out, or an admin bans the account, the server sets `user.refreshToken = undefined`. The next time the client attempts to refresh its access token, the database check fails, immediately locking out the attacker.
+   - The **Refresh Token** solves this: It is stored in the user's MongoDB document. If an account is compromised, the user logs out, or an admin bans the account, the server removes `refreshToken` from the user document. The next time the client attempts to refresh its access token, the database check fails and the attacker is locked out. An access token that was already issued keeps working until it expires, which is why it is short-lived.
 
 ---
 
@@ -168,7 +183,7 @@ The following diagram illustrates the complete round-trip lifecycle of access an
     │    (Cookie: accessToken)         │                                    │
     │─────────────────────────────────>│                                    │
     │                                  │ 7. verifyJWT checks signature      │
-    │ 8. HTTP 200 (Protected Data)    │    (No DB hit required!)           │
+    │ 8. HTTP 200 (Protected Data)    │    (then loads req.user from DB)   │
     │<─────────────────────────────────│                                    │
     │                                  │                                    │
     │        ... 15 minutes later: Access Token Expires ...                 │
@@ -190,7 +205,7 @@ The following diagram illustrates the complete round-trip lifecycle of access an
     │<─────────────────────────────────│                                    │
     │                                  │                                    │
     │ 15. POST /logout                 │                                    │
-    │─────────────────────────────────>│ 16. user.refreshToken = undefined  │
+    │─────────────────────────────────>│ 16. $unset refreshToken            │
     │                                  │───────────────────────────────────>│
     │ 17. res.clearCookie(...)         │<───────────────────────────────────│
     │<─────────────────────────────────│                                    │
@@ -204,6 +219,7 @@ Add custom generator methods directly to your Mongoose schema:
 
 ```javascript
 import jwt from "jsonwebtoken";
+import { randomUUID } from "node:crypto";
 
 // Method to generate short-lived Access Token
 userSchema.methods.generateAccessToken = function () {
@@ -211,11 +227,11 @@ userSchema.methods.generateAccessToken = function () {
     {
       _id: this._id,
       email: this.email,
-      username: this.username,
+      userName: this.userName,
     },
     process.env.ACCESS_TOKEN_SECRET,
     {
-      expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "1d",
+      expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "15m",
     }
   );
 };
@@ -229,6 +245,9 @@ userSchema.methods.generateRefreshToken = function () {
     process.env.REFRESH_TOKEN_SECRET,
     {
       expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "10d",
+      // A unique id per token. Without it, two tokens signed in the same second
+      // are identical, and "rotation" would hand back the old token.
+      jwtid: randomUUID(),
     }
   );
 };
@@ -269,7 +288,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 > [!NOTE]
 > **Why `validateBeforeSave: false`?**
-> When calling `user.save()`, Mongoose re-runs all schema validation rules by default. Because we only loaded the user to update `refreshToken` without supplying other fields or triggering pre-save hooks on already-hashed passwords, `{ validateBeforeSave: false }` ensures the operation succeeds efficiently.
+> When calling `user.save()`, Mongoose re-runs all schema validation rules by default. Here we only change `refreshToken`, so `{ validateBeforeSave: false }` skips validating the rest of the document. It does **not** skip `pre("save")` hooks: they still run, and the password is not hashed again because of the `isModified("password")` check.
 
 ---
 
@@ -330,7 +349,7 @@ When an access token expires, the client calls the refresh endpoint without requ
 // src/controllers/user.controller.js
 export const refreshAccessToken = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
-    req.cookies.refreshToken || req.body.refreshToken;
+    req.cookies?.refreshToken || req.body?.refreshToken; // req.body is undefined when nothing was sent
 
   if (!incomingRefreshToken) {
     throw new ApiError(401, "Unauthorized request: Refresh token is missing");
@@ -350,19 +369,26 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
       throw new ApiError(401, "Invalid refresh token");
     }
 
-    // 3. Security Check: Compare incoming token against the token saved in DB
-    if (incomingRefreshToken !== user?.refreshToken) {
+    // 3. Token Rotation: Create a fresh Access Token AND a fresh Refresh Token
+    const accessToken = user.generateAccessToken();
+    const newRefreshToken = user.generateRefreshToken();
+
+    // 4. Security Check: swap the tokens in ONE database step.
+    // It only matches if the incoming token is still the stored one.
+    const rotated = await User.findOneAndUpdate(
+      { _id: user._id, refreshToken: incomingRefreshToken },
+      { $set: { refreshToken: newRefreshToken } }
+    );
+
+    if (!rotated) {
       throw new ApiError(401, "Refresh token is expired or has already been used");
     }
 
     const options = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
     };
-
-    // 4. Token Rotation: Issue a fresh Access Token AND a fresh Refresh Token
-    const { accessToken, refreshToken: newRefreshToken } =
-      await generateAccessAndRefreshTokens(user._id);
 
     return res
       .status(200)
@@ -383,7 +409,9 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
 
 > [!IMPORTANT]
 > **What is Refresh Token Rotation?**
-> Notice that `generateAccessAndRefreshTokens` issues **both** a new access token and a **new refresh token**, invalidating the old refresh token in the database. If a malicious entity intercepts an old refresh token and attempts to use it, the database comparison `incomingRefreshToken !== user?.refreshToken` fails immediately.
+> Every refresh issues **both** a new access token and a **new refresh token**, and the old refresh token stops matching the database. If a malicious entity intercepts an old refresh token and tries to use it, the `findOneAndUpdate` filter finds nothing and the request fails.
+>
+> **Why one step instead of "read, compare, save"?** Two requests carrying the same token could both pass the comparison before either one saved. Putting the old token inside the update filter means only one of them can win.
 
 ---
 
@@ -393,12 +421,16 @@ A critical pitfall in password management is using `User.findByIdAndUpdate(userI
 
 > [!CAUTION]
 > **Bypassing Mongoose Lifecycle Hooks**:
-> `findByIdAndUpdate` is executed directly as a native MongoDB driver command. **It does NOT trigger `pre("save")` hooks!** If you use `findByIdAndUpdate` to update a password, it will be stored in your database as **unencrypted plain text**!
+> `findByIdAndUpdate` sends an update straight to MongoDB without building and saving a document. **It does NOT trigger `pre("save")` hooks!** If you use `findByIdAndUpdate` to update a password, it will be stored in your database as **unencrypted plain text**!
 
 ### The Correct Implementation:
 ```javascript
 export const changeCurrentPassword = asyncHandler(async (req, res) => {
-  const { oldPassword, newPassword } = req.body;
+  const { oldPassword, newPassword } = req.body ?? {};
+
+  if (typeof oldPassword !== "string" || typeof newPassword !== "string" || !newPassword.trim()) {
+    throw new ApiError(400, "Old and new password are required");
+  }
 
   // req.user._id is safely supplied by verifyJWT middleware
   const user = await User.findById(req.user?._id);
@@ -413,8 +445,11 @@ export const changeCurrentPassword = asyncHandler(async (req, res) => {
   // 2. Assign new plain-text password to document property
   user.password = newPassword;
 
-  // 3. Save document - THIS TRIGGERS the pre("save") hook which hashes user.password!
-  await user.save({ validateBeforeSave: false });
+  // 3. Log out other sessions: the old refresh token must stop working
+  user.refreshToken = undefined;
+
+  // 4. Save document - THIS TRIGGERS the pre("save") hook which hashes user.password!
+  await user.save();
 
   return res
     .status(200)
