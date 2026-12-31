@@ -1,4 +1,5 @@
 {
   "label": "10 · Tries (Prefix Trees)",
-  "position": 11
+  "position": 11,
+  "module": "Strings, Tries, Bits & Greedy"
 }

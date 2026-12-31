@@ -1,4 +1,5 @@
 {
   "label": "14 · Replication, Failover & Quorum Consistency",
-  "position": 15
+  "position": 15,
+  "module": "Databases, Modeling & Distributed Data"
 }

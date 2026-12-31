@@ -5,6 +5,7 @@ export default function Home() {
   const notes = getNotes().map((note) => ({
     href: readHref(note),
     chapterHref: chapterHref(note),
+    module: note.module,
     title: note.title,
     topic: note.topic,
     chapter: note.chapter,

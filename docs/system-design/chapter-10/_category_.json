@@ -1,4 +1,5 @@
 {
   "label": "10 · Cache Eviction: LRU Cache from Scratch",
-  "position": 11
+  "position": 11,
+  "module": "Caching & Distributed State"
 }

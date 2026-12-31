@@ -1,4 +1,5 @@
 {
   "label": "25 · One Thread, Many Connections",
-  "position": 26
+  "position": 26,
+  "module": "Threads and Network"
 }

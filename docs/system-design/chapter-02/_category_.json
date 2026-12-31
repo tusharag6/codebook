@@ -1,4 +1,5 @@
 {
   "label": "02 · Networking Fundamentals: DNS, TCP/IP, UDP, HTTP & TLS",
-  "position": 3
+  "position": 3,
+  "module": "Networking, Request Lifecycle & Edge"
 }

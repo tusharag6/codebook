@@ -1,4 +1,5 @@
 {
   "label": "07 · Rate Limiting & Traffic Protection",
-  "position": 8
+  "position": 8,
+  "module": "APIs, Communication & Traffic Protection"
 }

@@ -1,4 +1,5 @@
 {
   "label": "13 · Indexing, Denormalization & Query Optimization",
-  "position": 14
+  "position": 14,
+  "module": "Databases, Modeling & Distributed Data"
 }

@@ -1,4 +1,5 @@
 {
   "label": "21 · Threads, Races and Locks",
-  "position": 22
+  "position": 22,
+  "module": "Threads and Network"
 }
