@@ -196,7 +196,8 @@ async function typedFetch<T>(
   try {
     // Headers objects, arrays and plain objects all work this way
     const headers = new Headers(options?.headers);
-    if (!headers.has("Content-Type")) {
+    // only for string (JSON) bodies: fetch sets its own header for FormData
+    if (typeof options?.body === "string" && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
 
@@ -229,8 +230,6 @@ async function typedFetch<T>(
 }
 ```
 
-A **discriminated union** return type fixes that narrowing: declare the result as `{ ok: true; data: T } | { ok: false; error: string }` and check `result.ok`.
-
 ### Using the generic wrapper
 
 ```typescript
@@ -253,6 +252,8 @@ async function loadProfile(userId: string) {
   console.log(`Welcome, ${result.data?.name}`);
 }
 ```
+
+A **discriminated union** return type fixes that narrowing: declare the result as `{ ok: true; data: T | null } | { ok: false; error: string }` and check `result.ok` (`null` is the 204 case).
 
 ---
 

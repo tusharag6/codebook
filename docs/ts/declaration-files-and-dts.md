@@ -121,7 +121,7 @@ Packages that include built-in TypeScript declarations (such as `axios`, `zod`, 
 
 ### How TypeScript resolves @types
 
-When you `import` a package, the compiler finds its types in `node_modules/@types` automatically. **Global** types (like `process` from Node or `describe` from Jest) are different: since **TypeScript 6** nothing is included globally unless you list it in `types`. (Older versions included every package in `node_modules/@types` by default.) You control this in `tsconfig.json`:
+When you `import` a package, the compiler finds its types in `node_modules/@types` automatically. **Global** types (like `process` from Node or `describe` from Jest), and the declarations for Node's built-in modules such as `node:fs`, are different: since **TypeScript 6** nothing is included globally unless you list it in `types`. (Older versions included every package in `node_modules/@types` by default.) You control this in `tsconfig.json`:
 
 ```json title="tsconfig.json"
 {
